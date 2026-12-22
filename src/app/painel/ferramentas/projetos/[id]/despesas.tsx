@@ -44,6 +44,7 @@ export function DespesasDoProjeto({
   veReembolsos,
   veDiariasPessoal,
   veDiariasDiretoria,
+  custeiosQueAbre,
 }: {
   projetoId: string
   solicitacoes: SolicitacaoDoProjeto[]
@@ -58,6 +59,8 @@ export function DespesasDoProjeto({
   veReembolsos: boolean
   veDiariasPessoal: boolean
   veDiariasDiretoria: boolean
+  /** Custeios que esta pessoa abre (nível normal: só os que lançou). Os outros aparecem sem link. */
+  custeiosQueAbre: string[]
 }) {
   const daCompra = new Map<string, OrdemDoProjeto[]>()
   const doCusteio = new Map<string, OrdemDoProjeto[]>()
@@ -174,9 +177,13 @@ export function DespesasDoProjeto({
                 <CompraOuCusteio key={`u-${c.id}`}>
                   <TableRow>
                     <TableCell className="font-medium whitespace-nowrap">
-                      <Link href={`/painel/institucional/custeios/${c.id}`} className="text-primary hover:underline">
-                        {c.codigo ?? "—"}
-                      </Link>
+                      {custeiosQueAbre.includes(c.id) ? (
+                        <Link href={`/painel/institucional/custeios/${c.id}`} className="text-primary hover:underline">
+                          {c.codigo ?? "—"}
+                        </Link>
+                      ) : (
+                        (c.codigo ?? "—")
+                      )}
                     </TableCell>
                     <TableCell className="max-w-80">
                       <span className="line-clamp-2">

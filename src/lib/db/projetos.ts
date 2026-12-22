@@ -145,6 +145,8 @@ export type CusteioDoProjeto = {
   /** Valor previsto: a parcela vezes o número de parcelas. */
   valor: number
   parcelas: number
+  /** Quem lançou: o nível normal do custeio só abre os próprios (21/12/2026). */
+  criadoPorId: string | null
 }
 
 const SITUACOES_FORA_DO_GASTO = new Set(["Cancelada", "Estornado"])
@@ -180,7 +182,7 @@ async function custeiosDosProjetos(ids: string[]): Promise<Record<string, unknow
   const admin = await createAdminClient()
   const { data, error } = await admin
     .from("institucional_custeios")
-    .select("id, codigo, projeto_id, situacao, valor_parcela, num_parcelas, finalidade_id")
+    .select("id, codigo, projeto_id, situacao, valor_parcela, num_parcelas, finalidade_id, criado_por_id")
     .eq("emp_proprietaria_id", await tenantAtual())
     .in("projeto_id", ids)
     .not("excluido", "is", true)
@@ -374,6 +376,7 @@ async function gastosDosProjetos(projetoIds: string[]): Promise<{
       situacao: String(c.situacao ?? ""),
       valor,
       parcelas,
+      criadoPorId: texto(c.criado_por_id),
     })
     custeiosPorProjeto.set(pid, lista)
   }

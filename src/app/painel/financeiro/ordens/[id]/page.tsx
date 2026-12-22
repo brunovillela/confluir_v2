@@ -45,6 +45,7 @@ import { desfazerConferenciaDuplicidadeAction } from "../actions"
 import type { StatusAuditoria } from "@/lib/db/ordens-auditoria"
 import { TIPO_ORDEM_FOLHA } from "@/lib/contracheques-constantes"
 import { podeAcessar } from "@/lib/permissoes"
+import { custeioVisivelPara } from "@/lib/custeio-constantes"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 
 import { SituacaoBadge } from "../../situacao-badge"
@@ -217,6 +218,20 @@ export default async function OrdemPage({
   const urlNotaFiscal = x.arquivos.notaFiscal
   const rateio = x.rateio
   const pr = x.procedencia
+  // Custeio que esta pessoa não abre (nível normal do custeio: só os que ela
+  // lançou): o registro aparece, sem o link que daria em página não
+  // encontrada (21/12/2026).
+  const prHref =
+    ordem.custeio_id &&
+    !(
+      podeAcessar(sessao.permissoes, "custeio_institucional", [
+        "custeio_institucional_edicao",
+        "custeio_institucional_autorizacao",
+        "custeio_institucional_todos",
+      ]) && custeioVisivelPara(sessao.permissoes, String(sessao.usuario.id), pr.solicitante?.id ?? null)
+    )
+      ? null
+      : pr.href
   const pessoas = [pr.solicitante, ...pr.envolvidos].filter(
     (p): p is NonNullable<typeof p> => Boolean(p)
   )
@@ -501,8 +516,8 @@ export default async function OrdemPage({
           <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             {pr.titulo && (
               <Campo rotulo="Registro de origem">
-                {pr.href ? (
-                  <Link href={pr.href} className="text-primary hover:underline">
+                {prHref ? (
+                  <Link href={prHref} className="text-primary hover:underline">
                     {pr.titulo}
                   </Link>
                 ) : (
@@ -943,9 +958,9 @@ export default async function OrdemPage({
                 </Campo>
               ))}
             </div>
-            {pr.href && (
+            {prHref && (
               <Button variant="outline" size="sm" asChild className="mt-4">
-                <Link href={pr.href}>
+                <Link href={prHref}>
                   <FileSignature />
                   {contratoVinculado.origem === "aluguel" ? "Abrir o contrato de locação" : "Abrir o contrato"}
                 </Link>
@@ -975,9 +990,9 @@ export default async function OrdemPage({
                 </Campo>
               ))}
             </div>
-            {pr.href && (
+            {prHref && (
               <Button variant="outline" size="sm" asChild className="mt-4">
-                <Link href={pr.href}>
+                <Link href={prHref}>
                   <FileSignature />
                   Abrir o custeio
                 </Link>

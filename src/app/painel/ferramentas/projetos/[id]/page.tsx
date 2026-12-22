@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { requirePermissao } from "@/lib/auth"
+import { custeioVisivelPara } from "@/lib/custeio-constantes"
 import { demandaDoProjeto, listarPessoasAtribuiveis, listarTarefas, listarTarefasAvulsas } from "@/lib/db/nucleo"
 import { hojeSP } from "@/lib/db/comum"
 import { listarMarcos, listarTransferencias, obterProjeto, projetosAbertosParaTransferencia } from "@/lib/db/projetos"
@@ -401,6 +402,17 @@ export default async function ProjetoPage({
         veReembolsos={veReembolsos}
         veDiariasPessoal={podeAcessar(sessao.permissoes, "pessoal_gestao", ["pessoal_diarias"])}
         veDiariasDiretoria={podeAcessar(sessao.permissoes, "diretoria_diarias", ["configuracoes"])}
+        custeiosQueAbre={
+          podeAcessar(sessao.permissoes, "custeio_institucional", [
+            "custeio_institucional_edicao",
+            "custeio_institucional_autorizacao",
+            "custeio_institucional_todos",
+          ])
+            ? projeto.custeios
+                .filter((c) => custeioVisivelPara(sessao.permissoes, String(sessao.usuario.id), c.criadoPorId))
+                .map((c) => c.id)
+            : []
+        }
         transfere={transfere}
         destinos={destinos}
       />

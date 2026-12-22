@@ -21,9 +21,17 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Prontuário: o filiado beneficiário de custeio institucional ganha o quadro Custeios, com as parcelas e o que já foi pago, e a linha do tempo registra o custeio submetido para autorização, autorizado, reprovado ou cancelado.
 
+### Financeiro
+
+- Ordens de pagamento: a ordem de um custeio que você não pode abrir mostra o custeio de origem sem link, em vez de levar a uma página não encontrada.
+
 ### Saúde
 
 - CAT: a leitura do PDF pela IA passa a reconhecer os arquivos gerados pelo PDFCreator, cujo texto vem embaralhado, e lê esses PDFs pela imagem. Antes saíam nome, CPF, CNPJ e datas errados. O número da CAT do eSocial lido pela imagem não perde mais um zero.
+
+### Ferramentas
+
+- Projetos: nas despesas do projeto, o custeio que você não pode abrir aparece com o código, sem link.
 
 ### Institucional
 
