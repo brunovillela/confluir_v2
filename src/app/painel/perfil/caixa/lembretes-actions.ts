@@ -41,6 +41,7 @@ export async function salvarLembrete(_prev: EstadoForm, formData: FormData): Pro
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (!achou) return { erro: NAO_ACHOU }
   revalidatePath("/painel/perfil/caixa")
+  revalidatePath("/painel")
   return { ok: "Anotado." }
 }
 
@@ -58,5 +59,6 @@ export async function agirNoLembrete(_prev: EstadoForm, formData: FormData): Pro
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if (!achou) return { erro: NAO_ACHOU }
   revalidatePath("/painel/perfil/caixa")
+  revalidatePath("/painel")
   return {}
 }

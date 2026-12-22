@@ -6,7 +6,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 /**
  * Lembretes de quem pegou dinheiro do caixa. PESSOAL: toda leitura e gravação
- * leva o usuário da sessão no filtro; nenhuma outra tela lê esta tabela.
+ * leva o usuário da sessão no filtro; só Meu caixa e o cartão do Painel leem.
  */
 
 /** Em aberto (todos) e os últimos 30 devolvidos. */
@@ -36,6 +36,19 @@ export async function lembretesDoUsuario(
     devolvidoEm: (l.devolvido_em as string | null) ?? null,
   })
   return { abertos: (abertos.data ?? []).map(converter), devolvidos: (devolvidos.data ?? []).map(converter) }
+}
+
+/** Só os valores em aberto (cartão Meu caixa do Painel, do próprio usuário). */
+export async function lembretesAbertos(usuarioId: string): Promise<{ valor: number }[]> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("caixa_lembretes")
+    .select("valor")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("usuario_id", usuarioId)
+    .is("devolvido_em", null)
+  if (error) throw error
+  return (data ?? []).map((l) => ({ valor: Number(l.valor) }))
 }
 
 type DadosLembrete = { nome: string; valor: number; entregue_em: string; observacao: string | null }

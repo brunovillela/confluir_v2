@@ -6,7 +6,9 @@ import { Carrossel } from "@/components/painel/carrossel"
 import { CartaoHud, ListaHud } from "@/components/painel/hud"
 import { Badge } from "@/components/ui/badge"
 import type { SessaoPainel } from "@/lib/auth"
+import { totalComOutros } from "@/lib/caixa-lembretes"
 import { contaDoUsuario } from "@/lib/db/caixa"
+import { lembretesAbertos } from "@/lib/db/caixa-lembretes"
 import { ultimoResumo } from "@/lib/db/comunicacao"
 import { obterOrganizacao } from "@/lib/db/organizacao"
 import { resumoPainel, ultimasNoticias, type EventoDoDia } from "@/lib/db/painel"
@@ -66,7 +68,13 @@ export async function AbaDia({ sessao }: { sessao: SessaoPainel }) {
   const [resumo, noticias, meuCaixa, org, resumoIA, condutor, viagens, diarias] = await Promise.all([
     resumoPainel(uid),
     ultimasNoticias(9),
-    contaDoUsuario(uid).catch(() => ({ disponivel: false, detalhe: null })),
+    contaDoUsuario(uid)
+      .catch(() => ({ disponivel: false, detalhe: null }))
+      // Quem está com dinheiro (lembrete pessoal): só lê de quem tem caixa.
+      .then(async (c) => ({
+        ...c,
+        comOutros: c.detalhe ? totalComOutros(await lembretesAbertos(uid).catch(() => [])) : 0,
+      })),
     obterOrganizacao(),
     ultimoResumo().catch(() => null),
     buscarCondutorDoUsuario(uid).catch(() => null),
@@ -90,6 +98,11 @@ export async function AbaDia({ sessao }: { sessao: SessaoPainel }) {
               Meu caixa — {contaCaixa.nome}
             </p>
             <p className="hud-numero hud-numero-destaque mt-2 text-3xl font-semibold">{formatarMoeda(contaCaixa.saldo)}</p>
+            {meuCaixa.comOutros > 0 && (
+              <p className="text-muted-foreground mt-1 text-xs">
+                <span className="tabular-nums">{formatarMoeda(meuCaixa.comOutros)}</span> com outras pessoas
+              </p>
+            )}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {aportePendente && (
                 <Badge variant="warning">

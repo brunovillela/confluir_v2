@@ -8,7 +8,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Meu perfil
 
-- Meu caixa: o quadro Quem está com dinheiro guarda a quem você entregou dinheiro (nome, valor e data; a pessoa não precisa de cadastro), há quantos dias, e quanto deve haver na gaveta. É só um lembrete seu: ninguém mais vê, e o saldo, o extrato e a prestação de contas não mudam.
+- Meu caixa: o quadro Quem está com dinheiro guarda a quem você entregou dinheiro (nome, valor e data; a pessoa não precisa de cadastro), há quantos dias, e quanto deve haver na gaveta. É só um lembrete seu: ninguém mais vê, e o saldo, o extrato e a prestação de contas não mudam. O cartão Meu caixa do Painel mostra o total que está com outras pessoas.
 
 ### Aquisição
 
