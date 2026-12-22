@@ -21,6 +21,11 @@ erDiagram
     uuid responsavel_usuario_id FK
     uuid criada_por_usuario_id FK
   }
+  caixa_lembretes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid usuario_id FK
+  }
   caixa_movimentacoes {
     uuid id PK
     uuid conta_id FK
@@ -219,6 +224,7 @@ erDiagram
   banco_lancamentos }o--|| banco_extratos : "extrato_id"
   caixa_contas }o--o| usuarios : "criada_por_usuario_id"
   caixa_contas }o--|| usuarios : "responsavel_usuario_id"
+  caixa_lembretes }o--|| usuarios : "usuario_id"
   caixa_movimentacoes }o--o| caixa_movimentacoes : "transferida_de_mov_id"
   caixa_movimentacoes }o--o| ordens_pagamento : "ordem_pagamento_id"
   caixa_movimentacoes }o--o| usuarios : "criada_por_usuario_id"

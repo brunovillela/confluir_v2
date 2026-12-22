@@ -25,7 +25,7 @@
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
 | P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 63 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
-| P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 39 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 40 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
@@ -553,13 +553,14 @@
 
 **Observações.** Pendência: `financeiro_remessas.conteudo` guarda o arquivo CNAB inteiro (nome, CPF e conta de cada favorecido).
 
-<details><summary>Tabelas (39) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (40) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
 | [banco_extratos](../dados/dicionario/financeiro.md#banco_extratos) | identificacao | `importado_por` (identificacao) |
 | [banco_lancamentos](../dados/dicionario/financeiro.md#banco_lancamentos) | identificacao, financeiro | `descricao` (financeiro), `observacao` (identificacao), `conciliado_por` (identificacao) |
 | [caixa_contas](../dados/dicionario/financeiro.md#caixa_contas) | identificacao | `responsavel_usuario_id` (identificacao) |
+| [caixa_lembretes](../dados/dicionario/financeiro.md#caixa_lembretes) | identificacao, financeiro | `usuario_id` (nenhum), `nome` (identificacao), `valor` (financeiro), `entregue_em` (nenhum), `observacao` (identificacao), `devolvido_em` (nenhum) |
 | [caixa_movimentacoes](../dados/dicionario/financeiro.md#caixa_movimentacoes) | identificacao, financeiro | `descricao` (identificacao), `reconhecimento_motivo` (identificacao) |
 | [caixa_ocorrencias](../dados/dicionario/financeiro.md#caixa_ocorrencias) | identificacao | `descricao` (identificacao), `resolucao` (identificacao) |
 | [caixa_prestacoes](../dados/dicionario/financeiro.md#caixa_prestacoes) | identificacao | `observacao` (identificacao), `observacao_financeiro` (identificacao) |
@@ -599,7 +600,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: autônomos contratados; beneficiários das ordens; contatos de fornecedores; convidados (beneficiários); diretores; diretores (favorecidos); empregadores (público externo); favorecidos pessoa física; filiados; filiados (favorecidos); fornecedores; fornecedores pf; fornecedores pf (autônomos); funcionarios; funcionários; funcionários (contrapartes de pix; público externo (assinantes); público externo (cessionários; signatários); transferências); usuários do sistema.</sub>
+<sub>Titulares registrados no banco para estas tabelas: autônomos contratados; beneficiários das ordens; contatos de fornecedores; convidados (beneficiários); diretores; diretores (favorecidos); empregadores (público externo); favorecidos pessoa física; filiados; filiados (favorecidos); fornecedores; fornecedores pf; fornecedores pf (autônomos); funcionarios; funcionários; funcionários (contrapartes de pix; público externo (assinantes); público externo (cessionários; signatários); terceiros; transferências); usuários do sistema.</sub>
 
 <a id="p12"></a>
 ## P12. Institucional: custeios, viagens, linhas e patrimônio
@@ -965,4 +966,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 325 de 325 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 326 de 326 tabelas com dado pessoal atribuídas a 17 processos.

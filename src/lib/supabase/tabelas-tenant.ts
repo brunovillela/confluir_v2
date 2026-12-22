@@ -60,6 +60,7 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "login_tentativas",
   "caixa_contas",
   "empresa_contatos",
+  "caixa_lembretes", // 20261222204809_caixa_lembretes.sql
   "caixa_movimentacoes",
   "caixa_ocorrencias",
   "caixa_prestacoes",

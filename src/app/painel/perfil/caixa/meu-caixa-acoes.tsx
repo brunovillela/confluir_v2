@@ -120,8 +120,17 @@ function RecusarAporte({ movimentacaoId, valor }: { movimentacaoId: string; valo
   )
 }
 
-/** `bloqueio`: despesas sem reconhecimento resolvido — a prestação espera. */
-export function PrestarContas({ bloqueio = null }: { bloqueio?: string | null }) {
+/**
+ * `bloqueio`: despesas sem reconhecimento resolvido — a prestação espera.
+ * `comOutros`: lembrete de quem está com dinheiro (só avisa).
+ */
+export function PrestarContas({
+  bloqueio = null,
+  comOutros = null,
+}: {
+  bloqueio?: string | null
+  comOutros?: string | null
+}) {
   const [estado, formAction, pendente] = useActionState(prestarContas, {})
   const envio4 = useEnvioFormulario(formAction, estado, {
     antes: (e) => {
@@ -141,6 +150,11 @@ export function PrestarContas({ bloqueio = null }: { bloqueio?: string | null })
       {bloqueio && !estado.erro && (
         <Alert variant="warning">
           <AlertDescription>{bloqueio}</AlertDescription>
+        </Alert>
+      )}
+      {comOutros && (
+        <Alert variant="info">
+          <AlertDescription>Pelas suas anotações, há dinheiro com outras pessoas: {comOutros}.</AlertDescription>
         </Alert>
       )}
       <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
@@ -422,10 +436,12 @@ export function AcoesDoCaixa({
   contaAberta,
   bloqueio,
   ocorrencias,
+  comOutros = null,
 }: {
   contaAberta: boolean
   bloqueio: string | null
   ocorrencias: OcorrenciaCaixa[]
+  comOutros?: string | null
 }) {
   const abertas = ocorrencias.filter((o) => o.situacao !== "resolvida").length
   const dica = contaAberta ? undefined : "A conta precisa estar aberta"
@@ -462,7 +478,7 @@ export function AcoesDoCaixa({
             <DialogTitle>Prestar contas</DialogTitle>
             <DialogDescription>Fecha o ciclo: o Financeiro confere o dinheiro e as despesas.</DialogDescription>
           </DialogHeader>
-          <PrestarContas bloqueio={bloqueio} />
+          <PrestarContas bloqueio={bloqueio} comOutros={comOutros} />
         </DialogContent>
       </Dialog>
 

@@ -2,13 +2,14 @@
 
 # Financeiro
 
-32 tabelas. Diagrama: [er/financeiro.md](../er/financeiro.md).
+33 tabelas. Diagrama: [er/financeiro.md](../er/financeiro.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
 | [banco_extratos](#banco_extratos) | identificação | Cada registro é um extrato bancário da entidade importado na conciliação (OFX ou CSV), com conta, período, saldo final e quantos lançamentos… |
 | [banco_lancamentos](#banco_lancamentos) | financeiro, identificação | Lançamentos de extrato bancário da entidade importados para conciliação; cada um pode ser ligado a uma ordem de pagamento, comprovação ou co… |
 | [caixa_contas](#caixa_contas) | identificação | Caixas físicos (dinheiro em espécie) sob responsabilidade de um usuário, com saldo controlado pelas movimentações. Criados em Financeiro, Ca… |
+| [caixa_lembretes](#caixa_lembretes) | identificação, financeiro | Lembrete pessoal do responsável por um caixa: a quem entregou dinheiro. Não entra no saldo nem na prestação de contas. |
 | [caixa_movimentacoes](#caixa_movimentacoes) | financeiro, identificação | Entradas e saídas de um caixa físico: aportes, despesas pagas em espécie, transferências entre caixas. O responsável lança no Meu perfil e o… |
 | [caixa_ocorrencias](#caixa_ocorrencias) | identificação | Ocorrências relatadas pelo responsável de um caixa físico (diferença de valor, perda, furto) e a resolução dada pelo Financeiro. Sem registr… |
 | [caixa_prestacoes](#caixa_prestacoes) | identificação | Prestação de contas de um caixa físico aberta pelo responsável, com saldo declarado, e a decisão do Financeiro (aprovada, devolvida, desfeit… |
@@ -125,6 +126,30 @@ Caixas físicos (dinheiro em espécie) sob responsabilidade de um usuário, com 
 | `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
 
 Índices: `caixa_contas_pkey`, `caixa_contas_responsavel_idx`
+
+## caixa_lembretes
+
+Lembrete pessoal do responsável por um caixa: a quem entregou dinheiro. Não entra no saldo nem na prestação de contas.
+
+- **LGPD:** identificação, financeiro · titulares: terceiros
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `usuario_id` | uuid | não |  | → usuarios (**cascade**) | nenhum | Quem anotou; só ele vê. |
+| `nome` | text | não |  |  | identificação | Quem pegou o dinheiro, em texto livre (pode não ter cadastro). |
+| `valor` | numeric(15,2) | não |  |  | financeiro | Quanto está com a pessoa. |
+| `entregue_em` | date | não |  |  | nenhum | Dia em que o dinheiro foi entregue. |
+| `observacao` | text | sim |  |  | identificação | Anotação livre. |
+| `devolvido_em` | timestamp with time zone | sim |  |  | nenhum | Quando foi marcado como devolvido; null = em aberto. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `caixa_lembretes_valor_check` `CHECK ((valor > (0)::numeric))`
+
+Índices: `caixa_lembretes_pkey`, `caixa_lembretes_usuario_idx`
 
 ## caixa_movimentacoes
 

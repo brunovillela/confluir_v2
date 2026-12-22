@@ -2,7 +2,7 @@
 
 # Dicionário de dados do Confluir
 
-Gerado a partir do banco de produção (catálogo do Postgres + comentários). **528 tabelas** no schema `public`, **325** com dado pessoal (1727 colunas etiquetadas).
+Gerado a partir do banco de produção (catálogo do Postgres + comentários). **529 tabelas** no schema `public`, **326** com dado pessoal (1733 colunas etiquetadas).
 
 - Etiquetas LGPD: cada tabela termina o comentário com `[lgpd:<categorias>|titulares:<quem>]` e cada coluna com dado pessoal com `[lgpd:<categoria>]` (Onda A4).
 - Para mudar uma descrição ou classificação: migração com `comment on …` (`npm run db:nova`), aplicar, e `npm run db:dicionario`.
@@ -14,10 +14,10 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 
 | Categoria | Tabelas |
 |---|---|
-| identificação | 238 |
+| identificação | 239 |
 | **sensível: sindical** | 77 |
 | trabalhista | 69 |
-| financeiro | 52 |
+| financeiro | 53 |
 | **credencial (nunca exportar)** | 22 |
 | **sensível: saúde** | 19 |
 
@@ -33,7 +33,7 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 | Pessoal (RH da entidade) | 89 | 62 | [dicionario/pessoal.md](dicionario/pessoal.md) | [er/pessoal.md](er/pessoal.md) |
 | Saúde do trabalhador | 13 | 11 | [dicionario/saude.md](dicionario/saude.md) | [er/saude.md](er/saude.md) |
 | Jurídico | 5 | 4 | [dicionario/juridico.md](dicionario/juridico.md) | [er/juridico.md](er/juridico.md) |
-| Financeiro | 32 | 23 | [dicionario/financeiro.md](dicionario/financeiro.md) | [er/financeiro.md](er/financeiro.md) |
+| Financeiro | 33 | 24 | [dicionario/financeiro.md](dicionario/financeiro.md) | [er/financeiro.md](er/financeiro.md) |
 | Compras, fornecedores e contratos | 25 | 14 | [dicionario/compras.md](dicionario/compras.md) | [er/compras.md](er/compras.md) |
 | Institucional, diárias, viagens e patrimônio | 17 | 11 | [dicionario/institucional.md](dicionario/institucional.md) | [er/institucional.md](er/institucional.md) |
 | Hospedagem | 18 | 10 | [dicionario/hospedagem.md](dicionario/hospedagem.md) | [er/hospedagem.md](er/hospedagem.md) |

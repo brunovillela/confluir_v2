@@ -13,15 +13,18 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { requireSessaoPainel } from "@/lib/auth"
+import { resumoDosLembretes } from "@/lib/caixa-lembretes"
 import { contaDoUsuario } from "@/lib/db/caixa"
+import { lembretesDoUsuario } from "@/lib/db/caixa-lembretes"
 import {
   bloqueioPrestacao,
   despesasParaReconhecer,
   reconhecimentosEmAberto,
 } from "@/lib/db/caixa-reconhecimento"
-import { formatarDataHora, formatarMoeda } from "@/lib/formato"
+import { diaEmSaoPaulo, formatarDataHora, formatarMoeda } from "@/lib/formato"
 
 import { AvaliarDespesa } from "../despesas-caixa/formularios"
+import { QuemEstaComDinheiro } from "./lembretes"
 import { AcoesDoCaixa, ConfirmarAporte, DesfazerPrestacao } from "./meu-caixa-acoes"
 
 export const metadata: Metadata = { title: "Meu caixa — Confluir" }
@@ -76,9 +79,14 @@ export default async function MeuCaixaPage({
 
   const { conta, extrato, prestacoes, ocorrencias } = detalhe
   // Despesas sem reconhecimento resolvido travam a prestação de contas.
-  const [abertos, paraReconhecer] = await Promise.all([
+  const [abertos, paraReconhecer, lembretes] = await Promise.all([
     reconhecimentosEmAberto(conta.id),
     despesasParaReconhecer(String(sessao.usuario.id)),
+    // Acessório: se a leitura falhar, o caixa abre sem o quadro.
+    lembretesDoUsuario(sessao.usuario.id).catch((e) => {
+      console.error("lembretes do caixa:", e)
+      return null
+    }),
   ])
   const bloqueio = bloqueioPrestacao(abertos)
   const aportesPendentes = extrato.filter(
@@ -105,7 +113,7 @@ export default async function MeuCaixaPage({
           <SituacaoContaBadge situacao={conta.situacao} ativa={conta.ativa} />
         </div>
         <div className="mt-3">
-          <AcoesDoCaixa contaAberta={conta.situacao === "aberta"} bloqueio={bloqueio} ocorrencias={ocorrencias} />
+          <AcoesDoCaixa contaAberta={conta.situacao === "aberta"} bloqueio={bloqueio} ocorrencias={ocorrencias} comOutros={resumoDosLembretes(lembretes?.abertos ?? [])} />
         </div>
       </div>
 
@@ -224,6 +232,15 @@ export default async function MeuCaixaPage({
             {ultimaRejeitada.observacao_financeiro}
           </AlertDescription>
         </Alert>
+      )}
+
+      {lembretes && (
+        <QuemEstaComDinheiro
+          abertos={lembretes.abertos}
+          devolvidos={lembretes.devolvidos}
+          saldo={conta.saldo}
+          hoje={diaEmSaoPaulo() ?? ""}
+        />
       )}
 
       <Card>
