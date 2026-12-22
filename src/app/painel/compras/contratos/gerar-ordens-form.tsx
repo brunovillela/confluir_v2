@@ -99,9 +99,8 @@ export function GerarOrdensForm({
   )
   const [erroNota, setErroNota] = useState<string | null>(null)
   const [erroEnvio, setErroEnvio] = useState<string | null>(null)
-  // Um pagamento só: a nota pode ir junto (Ajudas, sem modo, não recebe nota aqui).
-  const parcelaUnica = modo === "parcelas" && Number(quantidade) === 1
-  const aceitaNota = avulso || parcelaUnica
+  // Um pagamento só (avulso, periodicidade única ou uma parcela): a nota pode ir junto.
+  const aceitaNota = periodicidade === "unica" || Number(quantidade) === 1
   const hojeIso = hoje.slice(0, 10)
   const noPassado = Boolean(primeiro) && primeiro < hojeIso
   const antesDaUltima = Boolean(primeiro && ultimoVencimento) && primeiro <= (ultimoVencimento ?? "")
@@ -319,7 +318,7 @@ export function GerarOrdensForm({
 
       {aceitaNota && (
         <div className="grid gap-1.5 md:max-w-xl">
-          <Label htmlFor="nota">Nota fiscal (opcional)</Label>
+          <Label htmlFor="nota">{modo ? "Nota fiscal (opcional)" : "Nota ou recibo (opcional)"}</Label>
           <Input
             id="nota"
             name="nota"
@@ -333,7 +332,9 @@ export function GerarOrdensForm({
           />
           <p id="nota_dica" className="text-muted-foreground text-xs">
             PDF ou imagem.{" "}
-            {avulso
+            {!modo
+              ? "Se ainda não tem o documento, gere a ordem assim mesmo e anexe depois, na linha dela."
+              : avulso
               ? "Se ainda não tem a nota, registre assim mesmo e anexe depois, na linha da ordem."
               : "Com a nota, a parcela no valor contratado já segue para pagamento; confira se o valor acima é o da nota. Sem ela, a parcela fica aguardando a nota."}
           </p>

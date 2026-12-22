@@ -104,6 +104,8 @@ export default async function AjudaPage({
     editar?: string
     geradas?: string
     puladas?: string
+    /** A nota foi anexada no próprio lançamento. */
+    comNota?: string
     finalizado?: string
     excluidas?: string
     emAberto?: string
@@ -238,7 +240,7 @@ export default async function AjudaPage({
         <Alert variant="success">
           <AlertDescription>
             {Number(brutos.geradas) > 0
-              ? `${brutos.geradas} ordem(ns) gerada(s). A situação de cada uma (Em autorização ou A pagar) está na lista de ordens abaixo.`
+              ? `${brutos.geradas} ordem(ns) gerada(s)${brutos.comNota ? ", com a nota anexada" : ""}. A situação de cada uma (Em autorização ou A pagar) está na lista de ordens abaixo.`
               : "Nenhuma ordem nova gerada."}
             {Number(brutos.puladas) > 0 &&
               ` ${brutos.puladas} vencimento(s) já tinham ordem e foram pulados.`}

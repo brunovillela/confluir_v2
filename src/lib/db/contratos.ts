@@ -1142,7 +1142,7 @@ export async function gerarOrdensContrato(
       ids,
       "documento_fiscal",
       usuario,
-      `Documento fiscal recebido no lançamento pelo contrato — seguiu para ${
+      `Documento fiscal recebido no lançamento — seguiu para ${
         autorizacao.situacao === SITUACAO_A_PAGAR ? "pagamento" : "autorização"
       }.`,
       // A análise da criação já viu a nota.

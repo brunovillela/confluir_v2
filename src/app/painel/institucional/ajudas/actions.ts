@@ -118,7 +118,12 @@ export async function gerarOrdensAjudaAction(
     return { erro: "Escolha a forma de pagamento." }
   }
 
+  // Opcional, só quando se gera uma ordem (única ou uma parcela).
+  const arquivoNota = formData.get("nota")
+  const nota = arquivoNota instanceof File && arquivoNota.size > 0 ? arquivoNota : null
+
   const { geradas, puladas, erro } = await gerarOrdensContrato(id, {
+    nota,
     periodicidade,
     valorParcela: (valorBruto ? parseValorBR(valorBruto) : 0) ?? 0,
     primeiroVencimento: texto(formData, "primeiro_vencimento"),
@@ -137,6 +142,7 @@ export async function gerarOrdensAjudaAction(
   const params = new URLSearchParams({
     geradas: String(geradas ?? 0),
     puladas: String(puladas ?? 0),
+    ...(nota ? { comNota: "1" } : {}),
   })
   redirect(`/painel/institucional/ajudas/${id}?${params.toString()}`)
 }
