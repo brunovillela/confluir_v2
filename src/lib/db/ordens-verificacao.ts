@@ -13,6 +13,8 @@ import { contaConferida } from "@/lib/bancos"
 import { mesmoTitular, validarCnpj, validarCpf } from "@/lib/cpf"
 import { regrasConfiguradas, type RegraConfigurada } from "@/lib/db/auditoria-regras"
 import { avisarOrdensEmAutorizacao, depoisDaResposta } from "@/lib/db/avisos"
+import { conferirNotaDaOrdem, notaGuardada } from "@/lib/db/nota-leitura"
+import { rotuloNota, type NotaLida } from "@/lib/nota-conferencia"
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
 import { FORMA_PAGA_NO_ATO } from "@/lib/db/financeiro"
 import { completarFormaPadrao, destinoDaForma, faltaDestinoBancario } from "@/lib/db/ordens-destino"
@@ -61,6 +63,8 @@ export type ContextoVerificacao = {
   comprovante?: string | null
   /** Hospedagem: a nota fica na fatura, não na ordem. Tributo: a guia. */
   notaFiscal?: string | null
+  /** Contrato/ajuda: o que a IA leu na nota anexada agora. Sem o contexto, vale a leitura guardada na trilha. */
+  notaLida?: NotaLida | null
   /**
    * Tributo: a guia ainda não está ligada à ordem quando ela é criada. Sem o
    * contexto (reavaliação), as regras leem a guia de tributo_lancamento_id.
@@ -714,6 +718,28 @@ async function verificarLinha(
           break
         }
         r(tem ? "ok" : "falha", tem ? "Anexado." : "Sem nota fiscal ou documento equivalente.")
+        break
+      }
+      case "nota_divergente": {
+        const arquivo = t(linha.arquivo_nota_fiscal)
+        if (!arquivo) {
+          r("na", "A ordem ainda não tem nota.")
+          break
+        }
+        const nota = "notaLida" in ctx ? ctx.notaLida : t(linha.id) ? await notaGuardada(t(linha.id)!, arquivo) : null
+        if (!nota) {
+          r("na", "A nota não foi lida pela IA: confira o valor e o emitente no arquivo.")
+          break
+        }
+        const { problemas, relacionadas } = await conferirNotaDaOrdem(nota, {
+          id: t(linha.id),
+          valor,
+          fornecedorId: fornId,
+          docFavorecido,
+        })
+        if (problemas.length) r("falha", `${rotuloNota(nota)}. ${problemas.join(" ")}`, relacionadas)
+        else if (nota.valorTotal === null && nota.valorLiquido === null) r("na", `${rotuloNota(nota)}: a IA não encontrou o valor; confira no arquivo.`)
+        else r("ok", `${rotuloNota(nota)}: o que foi lido confere com a ordem.`)
         break
       }
       case "contrato_vencido": {

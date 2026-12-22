@@ -337,6 +337,8 @@ export default async function ContratoPage({
                 : brutos.tipoGerado === "parcelas"
                   ? brutos.comNota === "pagar"
                     ? "Parcela gerada com a nota fiscal — já autorizada pela autorização do contrato, seguiu para pagamento."
+                    : brutos.comNota === "divergente"
+                    ? "Parcela gerada com a nota fiscal — a nota não confere com a ordem, por isso seguiu para autorização."
                     : brutos.comNota
                       ? "Parcela gerada com a nota fiscal — o valor é diferente do contratado, por isso seguiu para autorização."
                       : `${brutos.geradas} parcela(s) gerada(s) — já autorizadas pela autorização do contrato, aguardando a nota de cada competência.`

@@ -262,6 +262,16 @@ export const REGRAS_AUDITORIA: RegraCatalogo[] = [
     padrao: { "*": "alertar" },
   },
   {
+    codigo: "nota_divergente",
+    titulo: "Nota fiscal que não confere",
+    pergunta: "Aceita anexar uma nota com valor ou emitente diferente da ordem, ou que já está em outra ordem?",
+    explicacao:
+      "A IA lê a nota anexada e compara o valor (total ou líquido) e o CPF/CNPJ do emitente com a ordem, e procura a mesma nota em outra ordem do fornecedor. Registrada mesmo assim, a ordem passa pela autorização. Nota que a IA não consegue ler não gera alerta.",
+    origens: ["contrato"],
+    padrao: { contrato: "alertar" },
+    ia: true,
+  },
+  {
     codigo: "contrato_sem_documento",
     titulo: "Contrato sem documento assinado",
     pergunta: "Aceita pagamento de contrato que não tem o documento assinado anexado?",

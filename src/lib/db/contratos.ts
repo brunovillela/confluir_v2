@@ -4,6 +4,7 @@ import {
   inserirOrdensVerificadasCompat,
   type Confirmacao,
 } from "@/lib/db/ordens-verificacao"
+import { conferirNotaDaOrdem, lerNotaParaConferencia } from "@/lib/db/nota-leitura"
 import { receberDocumentoFiscal } from "@/lib/db/ordens-documento"
 import {
   camposAutorizacaoInicial,
@@ -875,6 +876,8 @@ export type ResultadoGeracao = {
   puladas?: number
   /** Situação em que nasceram (as ordens de uma geração nascem iguais). */
   situacao?: string
+  /** A nota anexada não confere com a ordem, e quem registrou confirmou. */
+  notaDivergente?: boolean
   erro?: string
   /** Análise da auditoria com o que confirmar ou ajustar — nada foi gravado. */
   apontamentos?: Apontamento[]
@@ -1047,6 +1050,12 @@ export async function gerarOrdensContrato(
   const departamentoId = texto(linha.departamento_id)
   const centroCustoId = texto(linha.centro_custo_id)
   const objeto = texto(linha.objeto) ?? "Contrato"
+  // A IA confere a nota com o que foi digitado. Se não bate, a ordem não segue
+  // direto para pagamento: quem autoriza vê o alerta e a justificativa.
+  const notaLida = nota ? await lerNotaParaConferencia(nota) : null
+  const notaDivergente = notaLida
+    ? (await conferirNotaDaOrdem(notaLida, { valor: params.valorParcela, fornecedorId })).problemas.length > 0
+    : false
   // Parcela ORDINÁRIA de valor FIXO (contrato não é sob demanda e a parcela é
   // o valor do contrato) já foi aprovada na assinatura: dispensa a alçada.
   // Valor variável ou pagamento extraordinário passa pela autorização.
@@ -1066,7 +1075,9 @@ export async function gerarOrdensContrato(
   const dataAut = linha.autorizacao_data ? String(linha.autorizacao_data).slice(0, 10).split("-").reverse().join("/") : null
   // Com a nota no lançamento, a parcela nasce onde a nota a levaria: "A pagar"
   // no valor autorizado, "Em autorização" nos demais.
-  const autorizacao: { situacao: string } & Record<string, unknown> = aguardando
+  const autorizacao: { situacao: string } & Record<string, unknown> = notaDivergente
+    ? camposAutorizacaoInicial(null)
+    : aguardando
     ? valorAutorizado
       ? {
           ...camposRecorrenteAutorizada(
@@ -1109,7 +1120,7 @@ export async function gerarOrdensContrato(
   }))
   const { data: criadas, error: erroIns } = await inserirOrdensVerificadasCompat(
     registros,
-    params.confirmacao ? { confirmacao: params.confirmacao } : {}
+    { ...(params.confirmacao ? { confirmacao: params.confirmacao } : {}), ...(nota ? { notaLida } : {}) }
   )
   if (erroIns) {
     await descartarArquivos()
@@ -1128,7 +1139,9 @@ export async function gerarOrdensContrato(
     "criada",
     usuario,
     `Gerada a partir do contrato ${texto(linha.codigo) ?? objeto}.${
-      aguardando
+      notaDivergente
+        ? " A nota anexada não confere com a ordem: passa pela autorização pontual."
+        : aguardando
         ? valorAutorizado
           ? ` Nasceu autorizada pela autorização do contrato${caminhoNota ? "" : "; aguarda o documento fiscal da competência"}.`
           : ` Valor diferente do autorizado no contrato: ${caminhoNota ? "" : "aguarda o documento fiscal e "}passa pela autorização pontual.`
@@ -1146,10 +1159,10 @@ export async function gerarOrdensContrato(
         autorizacao.situacao === SITUACAO_A_PAGAR ? "pagamento" : "autorização"
       }.`,
       // A análise da criação já viu a nota.
-      { arquivo_nota_fiscal: caminhoNota, reavaliada: true }
+      { arquivo_nota_fiscal: caminhoNota, reavaliada: true, ...(notaLida ? { nota: notaLida } : {}) }
     )
   }
-  return { geradas: novos.length, puladas, situacao: autorizacao.situacao }
+  return { geradas: novos.length, puladas, situacao: autorizacao.situacao, notaDivergente }
 }
 
 /**
@@ -1725,8 +1738,12 @@ export async function anexarNotaOrdemContrato(
     await admin.storage.from("compras").remove([r.caminho])
     return { erro: "Outra pessoa anexou a nota desta ordem agora há pouco. Atualize a página." }
   }
+  // Aqui não há tela de confirmação: se a nota não confere, a reavaliação que
+  // vem com o evento registra o alerta na ordem.
+  const notaLida = await lerNotaParaConferencia(arquivo)
   await registrarEvento(ordemId, "documento_fiscal", await usuarioDaTrilha(), `${onde}: nota fiscal anexada.`, {
     arquivo_nota_fiscal: r.caminho,
+    ...(notaLida ? { nota: notaLida } : {}),
   })
   return {}
 }

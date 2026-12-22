@@ -147,7 +147,7 @@ export async function gerarOrdensContratoAction(
   const arquivoNota = formData.get("nota")
   const nota = arquivoNota instanceof File && arquivoNota.size > 0 ? arquivoNota : null
 
-  const { geradas, puladas, situacao, erro, apontamentos } = await gerarOrdensContrato(id, {
+  const { geradas, puladas, situacao, notaDivergente, erro, apontamentos } = await gerarOrdensContrato(id, {
     nota,
     confirmacao: lerConfirmacao(formData),
     periodicidade,
@@ -176,7 +176,7 @@ export async function gerarOrdensContratoAction(
     geradas: String(geradas ?? 0),
     puladas: String(puladas ?? 0),
     tipoGerado: periodicidade === "unica" ? "avulso" : "parcelas",
-    ...(nota ? { comNota: situacao === "A pagar" ? "pagar" : "autorizar" } : {}),
+    ...(nota ? { comNota: situacao === "A pagar" ? "pagar" : notaDivergente ? "divergente" : "autorizar" } : {}),
   })
   redirect(`/painel/compras/contratos/${id}?${params.toString()}#ordens`)
 }
@@ -212,7 +212,7 @@ export async function receberDocumentoOrdemAction(
     ok:
       situacao === "A pagar"
         ? "Nota recebida — a parcela já estava autorizada e seguiu direto para pagamento."
-        : "Nota recebida — a ordem seguiu para autorização (valor diferente do autorizado ou parcela sem autorização).",
+        : "Nota recebida — a ordem seguiu para autorização (valor diferente do autorizado, nota que não confere ou parcela sem autorização).",
   }
 }
 

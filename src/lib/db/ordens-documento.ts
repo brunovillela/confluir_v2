@@ -4,6 +4,7 @@ import type { Apontamento } from "@/lib/auditoria-confirmacao"
 import { avisarOrdensEmAutorizacao, depoisDaResposta } from "@/lib/db/avisos"
 import { texto } from "@/lib/db/comum"
 import { subirComprovanteCompras } from "@/lib/db/compras"
+import { conferirNotaDaOrdem, lerNotaParaConferencia } from "@/lib/db/nota-leitura"
 import {
   camposAutorizacaoInicial,
   motivoDispensaContrato,
@@ -26,6 +27,8 @@ import { mensagemErro } from "@/lib/erro-amigavel"
  * - Ordem que nasceu AUTORIZADA (regra de 05/10): nota no mesmo valor → "A
  *   pagar"; valor diferente → a autorização é desfeita e a ordem vai para a
  *   autorização pontual (o que foi autorizado era outro valor).
+ * - Contrato e ajuda (22/12/2026): a IA confere a nota com a ordem. Se não bate
+ *   e quem registra confirma, a ordem também vai para a autorização pontual.
  * - Ordem anterior à regra (sem autorização): a regra antiga — parcela
  *   ordinária de valor fixo do contrato dispensa a alçada; o resto vai para
  *   autorização.
@@ -46,7 +49,7 @@ export async function receberDocumentoFiscal(
   const admin = await createAdminClient()
   const { data: o } = await admin
     .from("ordens_pagamento")
-    .select("id, situacao, valor_inicial_cobranca, contrato_id, custeio_id, autorizacao_esta_autorizado")
+    .select("id, situacao, valor_inicial_cobranca, contrato_id, custeio_id, beneficiario_fornecedor_id, autorizacao_esta_autorizado")
     .eq("id", ordemId)
     .eq("emp_proprietaria_id", empId)
     .not("excluido", "is", true)
@@ -60,10 +63,16 @@ export async function receberDocumentoFiscal(
   if (!(valor > 0)) return { erro: "Informe o valor do documento fiscal." }
   const mesmoValor = Math.abs(valor - valorAnterior) < 0.005
 
+  // Só contrato/ajuda: no custeio o documento pode ser outra formalização.
+  const notaLida = o.contrato_id ? await lerNotaParaConferencia(dados.arquivo) : null
+  const notaDivergente = notaLida
+    ? (await conferirNotaDaOrdem(notaLida, { id: ordemId, valor, fornecedorId: texto(o.beneficiario_fornecedor_id) })).problemas.length > 0
+    : false
+
   let campos: Record<string, unknown>
   let dispensa: string | null = null
   if (o.autorizacao_esta_autorizado === true) {
-    campos = mesmoValor
+    campos = mesmoValor && !notaDivergente
       ? { situacao: SITUACAO_A_PAGAR }
       : {
           situacao: SITUACAO_EM_AUTORIZACAO,
@@ -84,7 +93,7 @@ export async function receberDocumentoFiscal(
         .maybeSingle()
       const valorContrato = c?.valor === null || c?.valor === undefined ? null : Number(c.valor)
       const fixa = c && c.sob_demanda !== true && valorContrato !== null && Math.abs(valorContrato - valor) < 0.005
-      dispensa = fixa ? motivoDispensaContrato(texto(c.codigo)) : null
+      dispensa = fixa && !notaDivergente ? motivoDispensaContrato(texto(c.codigo)) : null
     }
     campos = camposAutorizacaoInicial(dispensa)
   }
@@ -96,6 +105,7 @@ export async function receberDocumentoFiscal(
   // A análise roda de novo sobre a ordem como ficará (com a nota e o valor).
   let analise = await reverificarOrdem(ordemId, novos, {
     notaFiscal: up.caminho,
+    ...(o.contrato_id ? { notaLida } : {}),
     confirmacao: dados.confirmacao ?? { codigos: [] },
   })
   if (analise.apontamentos && !dados.confirmacao) {
@@ -107,6 +117,7 @@ export async function receberDocumentoFiscal(
     }
     analise = await reverificarOrdem(ordemId, novos, {
       notaFiscal: up.caminho,
+      ...(o.contrato_id ? { notaLida } : {}),
       confirmacao: { codigos: analise.apontamentos.map((a) => a.codigo), semJustificativa: true },
     })
   }
@@ -139,9 +150,10 @@ export async function receberDocumentoFiscal(
     usuario,
     situacao === SITUACAO_A_PAGAR
       ? `Documento fiscal recebido ${dados.onde} — seguiu para pagamento.`
-      : `Documento fiscal recebido ${dados.onde} — seguiu para autorização${!mesmoValor && o.autorizacao_esta_autorizado ? " (valor diferente do autorizado)" : ""}.`,
+      : `Documento fiscal recebido ${dados.onde} — seguiu para autorização${!mesmoValor && o.autorizacao_esta_autorizado ? " (valor diferente do autorizado)" : notaDivergente ? " (a nota não confere com a ordem)" : ""}.`,
     {
       arquivo_nota_fiscal: up.caminho,
+      ...(notaLida ? { nota: notaLida } : {}),
       ...(!mesmoValor ? { valor_antes: valorAnterior, valor } : {}),
       // A análise já rodou antes de gravar (analise.registrar, logo abaixo).
       reavaliada: true,

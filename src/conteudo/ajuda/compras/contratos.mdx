@@ -210,7 +210,7 @@ Clique em **Gerar parcelas**: o formulário abre ali mesmo, acima dos quadros.
     Com **1** em **Quantas parcelas**, aparece o campo **Nota fiscal**: se já tem a
     nota, anexe ali mesmo (PDF ou imagem). A parcela no valor contratado vai direto
     para **A pagar**; com outro valor, num contrato de valor fixo, vai para
-    autorização. Confira se o valor da parcela é o da nota.
+    autorização.
   </Passo>
   <Passo titulo="Gere">
     O sistema cria as parcelas tendo o fornecedor do contrato como favorecido. Com
@@ -252,6 +252,23 @@ do contrato, anexe a **nota** de cada competência (PDF ou foto) e clique em
   a nota sem autorização e depois passa pela alçada.
 
 O pagamento avulso segue direto para autorização.
+
+### A IA confere a nota
+
+Sempre que uma nota é anexada pelo contrato, a IA lê o arquivo e compara com a ordem:
+
+- o **valor** (o total ou o líquido, depois das retenções);
+- o **CNPJ ou CPF de quem emitiu** (matriz e filial contam como o mesmo);
+- se a **mesma nota já está em outra ordem** do fornecedor — só entre as notas lidas a
+  partir de 22/12/2026;
+- se o arquivo é mesmo uma nota ou recibo, e não um boleto ou orçamento.
+
+Se algo não bate, a tela mostra **Nota fiscal que não confere** antes de gravar: ajuste,
+ou explique o motivo e registre mesmo assim. Nesse caso a ordem passa pela
+**autorização**, mesmo no valor contratado, e quem autoriza vê o alerta e o motivo. Em
+**Anexar nota**, não há essa tela: o alerta fica registrado na ordem.
+
+Quando a IA não consegue ler o arquivo, o lançamento segue sem alerta: confira você.
 
 ### Editar ou excluir uma ordem
 

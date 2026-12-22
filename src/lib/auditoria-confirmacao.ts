@@ -32,6 +32,7 @@ export const EXEMPLO_JUSTIFICATIVA: Record<string, string> = {
   vencimento_passado: "Ex.: compra paga no ato, lançada depois; o recibo é do dia 10.",
   descricao_ia: "Ex.: a finalidade está na observação; a quantidade é o serviço inteiro.",
   favorecido_documento: "Ex.: fornecedor do exterior, sem CNPJ; o documento dele está na nota.",
+  nota_divergente: "Ex.: a nota cobre dois pagamentos; este é o primeiro, o outro vence em janeiro.",
   sem_documento_fiscal: "Ex.: o fornecedor manda a nota na semana que vem; aviso quando chegar.",
   compra_valor_excedido: "Ex.: o frete foi cobrado à parte, como está no orçamento.",
   proposta_unica: "Ex.: só este fornecedor atende no prazo; os outros dois não responderam.",

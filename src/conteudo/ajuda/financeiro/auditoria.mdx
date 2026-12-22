@@ -164,6 +164,7 @@ ainda não foi personalizado.
 | Compras fracionadas | Aquisição | Alerta | Soma até o limite da aquisição direta; janela de 30 dias |
 | Sem nota fiscal | Aquisição, hospedagem, tributos | Alerta | — |
 | Contrato fora da vigência | Contratos, RPA, hospedagem, locação | Bloquear | Tolerância: 0 dia |
+| Nota fiscal que não confere (IA) | Contratos e ajudas | Alerta | — |
 | Contrato sem documento assinado | Contratos, RPA, hospedagem, locação | Alerta | — |
 | Valor diferente do contratado | Contratos, locação | Alerta | — |
 | Teto mensal por autônomo | RPA | Alerta | R$ 5.000 no mês |
@@ -259,6 +260,9 @@ não bloqueia e também pede confirmação.
 - **Contrato fora da vigência** — vencimento depois do fim (ou antes do
   início) da vigência; padrão: bloquear.
 - **Contrato sem documento assinado**.
+- **Nota fiscal que não confere** (contratos e ajudas) — a IA lê a nota anexada e
+  aponta valor ou emitente diferente da ordem, nota já usada em outra ordem ou
+  arquivo que não é nota. Registrada mesmo assim, a ordem passa pela autorização.
 - **Valor diferente do contratado** (contratos e locação).
 
 **Origens específicas**

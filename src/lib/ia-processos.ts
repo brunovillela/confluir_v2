@@ -80,6 +80,7 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   // Financeiro
   { chave: "financeiro.tributos_guia", titulo: "Leitura de guia de tributo", modulo: "financeiro", minutos: 5, semIA: "Digitar os dados da guia" },
   { chave: "financeiro.comprovantes_distribuicao", titulo: "Distribuição de comprovantes nas ordens", modulo: "financeiro", minutos: 15, semIA: "Achar a ordem de cada comprovante e anexar" },
+  { chave: "financeiro.nota_conferencia", titulo: "Conferência da nota fiscal com a ordem", modulo: "financeiro", minutos: 3, semIA: "Comparar a nota fiscal com a ordem de pagamento" },
   { chave: "financeiro.ordens_verificacao", titulo: "Verificação (auditoria) das ordens", modulo: "financeiro", minutos: 10, semIA: "Conferir a ordem contra as regras da auditoria" },
   // Pessoal
   { chave: "pessoal.contracheque_leitura", titulo: "Leitura da folha / contracheque em PDF", modulo: "pessoal", minutos: 30, semIA: "Digitar a folha ou o contracheque" },

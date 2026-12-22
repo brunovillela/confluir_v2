@@ -124,8 +124,9 @@ export function GerarOrdensForm({
     return (
       <Alert variant="warning">
         <AlertDescription>
-          Defina o {beneficiarioRotulo} para gerar ordens de pagamento — ele é o
-          favorecido das ordens.
+          {beneficiarioRotulo === "fornecedor"
+            ? "Defina o fornecedor para gerar ordens de pagamento — ele é o favorecido das ordens."
+            : "Defina a entidade apoiada para gerar ordens de pagamento — ela é a favorecida das ordens."}
         </AlertDescription>
       </Alert>
     )
@@ -331,12 +332,12 @@ export function GerarOrdensForm({
             }}
           />
           <p id="nota_dica" className="text-muted-foreground text-xs">
-            PDF ou imagem.{" "}
+            PDF ou imagem; a IA confere o valor e o emitente com a ordem.{" "}
             {!modo
               ? "Se ainda não tem o documento, gere a ordem assim mesmo e anexe depois, na linha dela."
               : avulso
               ? "Se ainda não tem a nota, registre assim mesmo e anexe depois, na linha da ordem."
-              : "Com a nota, a parcela no valor contratado já segue para pagamento; confira se o valor acima é o da nota. Sem ela, a parcela fica aguardando a nota."}
+              : "Com a nota, a parcela no valor contratado já segue para pagamento. Sem ela, a parcela fica aguardando a nota."}
           </p>
           {erroNota && <p className="text-destructive text-xs">{erroNota}</p>}
         </div>
@@ -366,7 +367,9 @@ export function GerarOrdensForm({
         )}{" "}
         {!modo && (
           <>
-            O {beneficiarioRotulo} do contrato é o favorecido. Vencimentos que já têm ordem deste contrato
+            {beneficiarioRotulo === "fornecedor"
+              ? "O fornecedor do contrato é o favorecido. Vencimentos que já têm ordem deste contrato"
+              : "A entidade apoiada é a favorecida. Vencimentos que já têm ordem desta ajuda"}{" "}
             são pulados — dá para rodar de novo sem duplicar.
           </>
         )}

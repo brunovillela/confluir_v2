@@ -242,6 +242,8 @@ export default async function AjudaPage({
             {Number(brutos.geradas) > 0
               ? `${brutos.geradas} ordem(ns) gerada(s)${brutos.comNota ? ", com a nota anexada" : ""}. A situação de cada uma (Em autorização ou A pagar) está na lista de ordens abaixo.`
               : "Nenhuma ordem nova gerada."}
+            {brutos.comNota === "divergente" &&
+              " Atenção: a nota não confere com a ordem, por isso ela passa pela autorização. O que não bateu está nos alertas da ordem."}
             {Number(brutos.puladas) > 0 &&
               ` ${brutos.puladas} vencimento(s) já tinham ordem e foram pulados.`}
           </AlertDescription>

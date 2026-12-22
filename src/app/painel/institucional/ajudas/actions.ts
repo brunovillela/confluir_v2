@@ -122,7 +122,7 @@ export async function gerarOrdensAjudaAction(
   const arquivoNota = formData.get("nota")
   const nota = arquivoNota instanceof File && arquivoNota.size > 0 ? arquivoNota : null
 
-  const { geradas, puladas, erro } = await gerarOrdensContrato(id, {
+  const { geradas, puladas, notaDivergente, erro } = await gerarOrdensContrato(id, {
     nota,
     periodicidade,
     valorParcela: (valorBruto ? parseValorBR(valorBruto) : 0) ?? 0,
@@ -142,7 +142,7 @@ export async function gerarOrdensAjudaAction(
   const params = new URLSearchParams({
     geradas: String(geradas ?? 0),
     puladas: String(puladas ?? 0),
-    ...(nota ? { comNota: "1" } : {}),
+    ...(nota ? { comNota: notaDivergente ? "divergente" : "1" } : {}),
   })
   redirect(`/painel/institucional/ajudas/${id}?${params.toString()}`)
 }

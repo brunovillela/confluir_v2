@@ -172,7 +172,7 @@ volta.
 ## Gerar as ordens de pagamento
 
 Na página da ajuda, abra **Gerar ordens de pagamento**. Se a ajuda não tem entidade,
-o cartão mostra “Defina o entidade apoiada para gerar ordens de pagamento”: use
+o cartão mostra “Defina a entidade apoiada para gerar ordens de pagamento”: use
 **Editar** primeiro.
 
 | Campo | O que é |
@@ -217,6 +217,11 @@ gerado outra vez). A periodicidade **Única** sempre cria uma ordem nova.
 </Aviso>
 
 ## Anexar as notas
+
+Ao receber o documento, a IA confere o valor e o CNPJ ou CPF do emitente com a ordem e
+procura a mesma nota em outra ordem da entidade. Se algo não bate, a ordem ganha o
+alerta **Nota fiscal que não confere**; gerada já com a nota, ela passa pela
+autorização mesmo no valor da ajuda.
 
 Vai gerar **uma ordem só** (periodicidade **Única**, ou **1** em **Parcelas**) e já tem
 a nota ou o recibo? Anexe no próprio formulário, em **Nota ou recibo (opcional)**. A

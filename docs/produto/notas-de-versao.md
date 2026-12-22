@@ -12,10 +12,12 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Financeiro
 
+- Auditoria das ordens: nova regra Nota fiscal que não confere, para contratos e ajudas. Começa em Aceitar com alerta e pode ser desligada ou passar a bloquear.
 - Contas de caixa: a conta com dinheiro, prestação aguardando, aporte a confirmar ou despesa a reconhecer não é mais desativada; a página diz o que falta. Se o responsável não puder prestar contas, dá para acertar o saldo, com motivo, e desativar.
 
 ### Aquisição
 
+- Contratos: ao anexar a nota fiscal, a IA confere o valor e o CNPJ ou CPF do emitente com a ordem e avisa se a mesma nota já está em outra ordem. Se algo não bate, a tela pede para ajustar ou explicar antes de gravar, e a ordem passa pela autorização em vez de seguir direto para pagamento.
 - Contratos: ao registrar um pagamento avulso, ou gerar uma única parcela, dá para anexar a nota fiscal no mesmo formulário (opcional). A parcela no valor contratado, com a nota, já segue para pagamento; sem a nota, tudo continua como antes e ela pode ser anexada depois.
 
 ### Pessoal
@@ -24,6 +26,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Institucional
 
+- Ajudas institucionais: a IA também confere a nota ou o recibo anexado; se não bate com a ordem, ela ganha um alerta e, quando gerada já com o documento, passa pela autorização.
 - Ajudas institucionais: ao gerar uma ordem só (periodicidade Única ou uma parcela), dá para anexar a nota ou o recibo no mesmo formulário (opcional).
 
 ## 21/12/2026 — Custeio: dois níveis de acesso e convidado do cadastro de fornecedores; Retrospectiva 2026: votos nas assembleias e prazo da faixa no painel; Pergunte à IA: ocultar por 7 dias
