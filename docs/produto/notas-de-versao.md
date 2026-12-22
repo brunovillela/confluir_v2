@@ -13,7 +13,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Financeiro
 
 - Auditoria das ordens: nova regra Nota fiscal que não confere, para contratos e ajudas. Começa em Aceitar com alerta e pode ser desligada ou passar a bloquear.
-- Contas de caixa: a conta com dinheiro, prestação aguardando, aporte a confirmar ou despesa a reconhecer não é mais desativada; a página diz o que falta. Se o responsável não puder prestar contas, dá para acertar o saldo, com motivo, e desativar.
+- Contas de caixa: a conta com dinheiro, prestação aguardando, aporte a confirmar ou despesa a reconhecer não é mais desativada; a página diz o que falta. Se o responsável não puder prestar contas, dá para acertar o saldo, com motivo, e desativar. E a conta só é reativada se a pessoa não tiver outra ativa.
 
 ### Aquisição
 

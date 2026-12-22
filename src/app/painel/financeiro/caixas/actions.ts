@@ -24,6 +24,19 @@ function revalidarCaixa(contaId?: string): void {
   revalidatePath("/painel")
 }
 
+/** A conta ativa da pessoa, fora a `exceto`: cada uma tem no máximo uma (Meu caixa só abre uma). */
+async function outraContaAtiva(responsavelId: string, exceto?: string) {
+  const admin = await createAdminClient()
+  let q = admin
+    .from("caixa_contas")
+    .select("id, nome")
+    .eq("responsavel_usuario_id", responsavelId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("ativa", true)
+  if (exceto) q = q.neq("id", exceto)
+  return q.limit(1).maybeSingle()
+}
+
 /** Autoriza uma pessoa a ter conta de caixa (permissão do Financeiro). */
 export async function criarContaCaixa(
   _prev: EstadoForm,
@@ -40,14 +53,7 @@ export async function criarContaCaixa(
 
   const admin = await createAdminClient()
 
-  const { data: existente } = await admin
-    .from("caixa_contas")
-    .select("id")
-    .eq("responsavel_usuario_id", responsavel)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .eq("ativa", true)
-    .limit(1)
-    .maybeSingle()
+  const { data: existente } = await outraContaAtiva(responsavel)
   if (existente) {
     return { erro: "Esta pessoa já tem uma conta de caixa ativa." }
   }
@@ -362,6 +368,20 @@ export async function alternarContaAtiva(
   const ativar = formData.get("ativar") === "1"
 
   const admin = await createAdminClient()
+  if (ativar) {
+    const { data: conta } = await admin
+      .from("caixa_contas")
+      .select("responsavel_usuario_id")
+      .eq("id", contaId)
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .maybeSingle()
+    if (!conta) return { erro: "Não foi possível conferir a conta. Tente de novo." }
+    const { data: outra, error: erroOutra } = await outraContaAtiva(conta.responsavel_usuario_id, contaId)
+    if (erroOutra) return { erro: "Não foi possível conferir a conta. Tente de novo." }
+    if (outra) {
+      return { erro: `A pessoa responsável já tem outra conta de caixa ativa ("${outra.nome}"). Desative-a antes de reativar esta.` }
+    }
+  }
   if (!ativar) {
     const detalhe = await detalheContaCaixa(contaId).catch(() => null)
     if (!detalhe) return { erro: "Não foi possível conferir a conta. Tente de novo." }
