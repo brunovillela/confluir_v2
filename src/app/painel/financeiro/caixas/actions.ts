@@ -7,8 +7,9 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
+import { faltaParaDesativar, podeAcertarEDesativar } from "@/lib/caixa-desativar"
 import { registroDaDiferenca } from "@/lib/caixa-diferenca"
-import { saldoDaConta } from "@/lib/db/caixa"
+import { detalheContaCaixa, estadoParaDesativar, saldoDaConta } from "@/lib/db/caixa"
 import { reconhecimentosEmAberto } from "@/lib/db/caixa-reconhecimento"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { parseValorBR } from "@/lib/valores"
@@ -345,18 +346,41 @@ export async function atualizarOcorrencia(
   redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)
 }
 
-/** Desativa/reativa uma conta de caixa. */
+/**
+ * Desativa/reativa uma conta de caixa. Com dinheiro ou pendência, só desativa
+ * com `acertar=1` e motivo (responsável que não pode prestar contas): o saldo
+ * vira acerto e o aporte não confirmado é cancelado.
+ */
 export async function alternarContaAtiva(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  await requirePermissao("financeiro_caixa", ["financeiro_caixa_admin"])
+  const sessao = await requirePermissao("financeiro_caixa", ["financeiro_caixa_admin"])
 
   const contaId = String(formData.get("conta_id") ?? "")
   if (!UUID.test(contaId)) return { erro: "Conta inválida." }
   const ativar = formData.get("ativar") === "1"
 
   const admin = await createAdminClient()
+  if (!ativar) {
+    const detalhe = await detalheContaCaixa(contaId).catch(() => null)
+    if (!detalhe) return { erro: "Não foi possível conferir a conta. Tente de novo." }
+    const estado = estadoParaDesativar(detalhe)
+    const falta = faltaParaDesativar(estado)
+    if (falta.length > 0) {
+      if (formData.get("acertar") !== "1" || !podeAcertarEDesativar(estado)) {
+        return { erro: `Antes de desativar, falta ${falta.join("; ")}.` }
+      }
+      const motivo = String(formData.get("motivo") ?? "").trim()
+      if (motivo.length < 5) {
+        return { erro: "Explique o que foi feito com o dinheiro e por que o responsável não presta contas.", campo: "motivo" }
+      }
+      const { erro } = await acertarEDesativar(contaId, sessao.usuario.id, motivo)
+      if (erro) return { erro }
+      revalidarCaixa(contaId)
+      redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)
+    }
+  }
   const { error } = await admin
     .from("caixa_contas")
     .update({ ativa: ativar, updated_at: new Date().toISOString() })
@@ -366,4 +390,59 @@ export async function alternarContaAtiva(
 
   revalidarCaixa(contaId)
   redirect(`/painel/financeiro/caixas/${contaId}?salvo=1`)
+}
+
+/**
+ * Desativa PRIMEIRO (conta desativada não recebe compra nem confirma aporte) e
+ * só então soma o saldo: nada entra entre a conta e o acerto. Falhou o acerto,
+ * a conta volta a ficar ativa.
+ */
+async function acertarEDesativar(contaId: string, usuarioId: string, motivo: string): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const agora = new Date().toISOString()
+  const { data: tomada, error } = await admin
+    .from("caixa_contas")
+    .update({ ativa: false, updated_at: agora })
+    .eq("id", contaId)
+    .eq("emp_proprietaria_id", emp)
+    .eq("ativa", true)
+    .neq("situacao", "prestacao_pendente")
+    .select("id")
+  if (error) return { erro: `Não foi possível desativar: ${mensagemErro(error)}` }
+  if (!tomada?.length) return { erro: "A conta mudou enquanto você decidia. Atualize a página." }
+
+  const reativar = () => admin.from("caixa_contas").update({ ativa: true }).eq("id", contaId).eq("emp_proprietaria_id", emp)
+  const saldo = await saldoDaConta(contaId).catch(() => null)
+  if (saldo === null) {
+    await reativar()
+    return { erro: "Não foi possível calcular o saldo da conta. Tente de novo." }
+  }
+  if (saldo !== 0) {
+    const { error: erroAcerto } = await admin.from("caixa_movimentacoes").insert({
+      conta_id: contaId,
+      tipo: "acerto",
+      situacao: "confirmada",
+      valor: saldo,
+      descricao: `Acerto na desativação da conta, sem prestação do responsável. ${motivo}`,
+      criada_por_usuario_id: usuarioId,
+      confirmada_em: agora,
+      emp_proprietaria_id: emp,
+    })
+    if (erroAcerto) {
+      await reativar()
+      return { erro: `Não foi possível lançar o acerto: ${mensagemErro(erroAcerto)}` }
+    }
+  }
+  // O dinheiro já está acertado: daqui em diante, falha só vai para o log.
+  const { error: erroAporte } = await admin
+    .from("caixa_movimentacoes")
+    .update({ situacao: "cancelada" })
+    .eq("conta_id", contaId)
+    .eq("tipo", "aporte")
+    .eq("situacao", "pendente")
+  if (erroAporte) console.error("[caixa] cancelar aporte pendente:", erroAporte)
+  const { error: erroFechar } = await admin.from("caixa_contas").update({ situacao: "fechada" }).eq("id", contaId)
+  if (erroFechar) console.error("[caixa] fechar conta desativada:", erroFechar)
+  return {}
 }

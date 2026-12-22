@@ -1,4 +1,5 @@
 import "server-only"
+import type { EstadoParaDesativar } from "@/lib/caixa-desativar"
 import { ehCreditoCaixa } from "@/lib/caixa-tipos"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -413,6 +414,16 @@ export async function detalheContaCaixa(
       resolvida_em: o.resolvida_em,
       created_at: o.created_at,
     })),
+  }
+}
+
+/** O que pesa na decisão de desativar a conta (lib/caixa-desativar.ts). */
+export function estadoParaDesativar({ conta, extrato }: DetalheConta): EstadoParaDesativar {
+  return {
+    saldo: conta.saldo,
+    prestacaoPendente: conta.situacao === "prestacao_pendente" || conta.prestacaoAguardando,
+    aportesPendentes: extrato.filter((m) => m.tipo === "aporte" && m.situacao === "pendente").length,
+    aReconhecer: extrato.filter((m) => m.situacao === "confirmada" && m.reconhecimento === "pendente").length,
   }
 }
 

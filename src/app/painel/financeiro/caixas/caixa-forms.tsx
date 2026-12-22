@@ -19,6 +19,7 @@ import {
 } from "./actions"
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import { formatarMoeda } from "@/lib/formato"
 import { SelectNativo } from "@/components/ui/select-nativo"
 
 export function NovaContaForm({
@@ -293,13 +294,95 @@ export function OcorrenciaAtualizar({
   )
 }
 
+/**
+ * Desativar/reativar. `falta`: o que resolver antes (dinheiro ou pendência na
+ * conta); `podeAcertar`: a saída para quando o responsável não pode prestar contas.
+ */
 export function AlternarContaAtiva({
   contaId,
   ativa,
+  falta = [],
+  podeAcertar = false,
+  saldo = 0,
 }: {
   contaId: string
   ativa: boolean
+  falta?: string[]
+  podeAcertar?: boolean
+  saldo?: number
 }) {
+  if (ativa && falta.length > 0) {
+    return (
+      <div className="grid gap-3 text-sm">
+        <div>
+          <p className="font-medium">Para desativar esta conta, falta:</p>
+          <ul className="text-muted-foreground mt-1 list-disc pl-5">
+            {falta.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </div>
+        {podeAcertar && (
+          <details>
+            <summary className="text-muted-foreground cursor-pointer">O responsável não pode mais fazer isso?</summary>
+            <AcertarEDesativar contaId={contaId} saldo={saldo} />
+          </details>
+        )}
+      </div>
+    )
+  }
+  return <BotaoContaAtiva contaId={contaId} ativa={ativa} />
+}
+
+function AcertarEDesativar({ contaId, saldo }: { contaId: string; saldo: number }) {
+  const [estado, formAction, pendente] = useActionState(alternarContaAtiva, {})
+  const comSaldo = Math.round(saldo * 100) !== 0
+  const envio = useEnvioFormulario(formAction, estado, {
+    antes: (e) => {
+      confirmarEnvio(
+        e,
+        comSaldo
+          ? `Desativar a conta e acertar ${formatarMoeda(saldo)}? O saldo é zerado sem a prestação de contas do responsável. O acerto não se desfaz.`
+          : "Desativar a conta com pendências? O aporte não confirmado é cancelado."
+      )
+    },
+  })
+  return (
+    <form action={formAction} {...envio} className="mt-3 grid gap-3 rounded-lg border p-3">
+      <input type="hidden" name="conta_id" value={contaId} />
+      <input type="hidden" name="ativar" value="0" />
+      <input type="hidden" name="acertar" value="1" />
+      <p className="text-muted-foreground">
+        Use só se a pessoa saiu ou está afastada, e depois de recolher o dinheiro.
+        {comSaldo && <> O saldo de {formatarMoeda(saldo)} vira acerto no extrato.</>} Aporte ainda não confirmado é cancelado.
+      </p>
+      {estado.erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{estado.erro}</AlertDescription>
+        </Alert>
+      )}
+      <div className="grid gap-1.5">
+        <Label htmlFor="motivo-desativar">O que foi feito com o dinheiro *</Label>
+        <Input
+          id="motivo-desativar"
+          name="motivo"
+          required
+          minLength={5}
+          maxLength={300}
+          placeholder="Responsável desligado; dinheiro conferido e recolhido por…"
+        />
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit" size="sm" variant="destructive" disabled={pendente}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Power />}
+          {comSaldo ? "Acertar e desativar" : "Desativar assim mesmo"}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function BotaoContaAtiva({ contaId, ativa }: { contaId: string; ativa: boolean }) {
   const [estado, formAction, pendente] = useActionState(alternarContaAtiva, {})
   const envio6 = useEnvioFormulario(formAction, estado, {
     antes: (e) => {

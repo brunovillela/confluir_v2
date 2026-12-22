@@ -10,6 +10,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Meu caixa: o quadro Quem está com dinheiro guarda a quem você entregou dinheiro (nome, valor e data; a pessoa não precisa de cadastro), há quantos dias, e quanto deve haver na gaveta. É só um lembrete seu: ninguém mais vê, e o saldo, o extrato e a prestação de contas não mudam. O cartão Meu caixa do Painel mostra o total que está com outras pessoas.
 
+### Financeiro
+
+- Contas de caixa: a conta com dinheiro, prestação aguardando, aporte a confirmar ou despesa a reconhecer não é mais desativada; a página diz o que falta. Se o responsável não puder prestar contas, dá para acertar o saldo, com motivo, e desativar.
+
 ### Aquisição
 
 - Contratos: ao registrar um pagamento avulso, ou gerar uma única parcela, dá para anexar a nota fiscal no mesmo formulário (opcional). A parcela no valor contratado, com a nota, já segue para pagamento; sem a nota, tudo continua como antes e ela pode ser anexada depois.

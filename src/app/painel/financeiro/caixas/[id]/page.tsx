@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/card"
 import { VoltarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
+import { faltaParaDesativar, podeAcertarEDesativar } from "@/lib/caixa-desativar"
 import { registroDaDiferenca, rotuloDaDiferenca } from "@/lib/caixa-diferenca"
-import { detalheContaCaixa } from "@/lib/db/caixa"
+import { detalheContaCaixa, estadoParaDesativar } from "@/lib/db/caixa"
 import { formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
@@ -317,7 +318,13 @@ export default async function ContaCaixaPage({
 
       {podeEditar && (
         <div className="border-t pt-4">
-          <AlternarContaAtiva contaId={conta.id} ativa={conta.ativa} />
+          <AlternarContaAtiva
+            contaId={conta.id}
+            ativa={conta.ativa}
+            falta={conta.ativa ? faltaParaDesativar(estadoParaDesativar(detalhe)) : []}
+            podeAcertar={podeAcertarEDesativar(estadoParaDesativar(detalhe))}
+            saldo={conta.saldo}
+          />
         </div>
       )}
     </>
