@@ -41,6 +41,7 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   // Pessoal › uso do painel fora do expediente (20261119203000_pessoal_uso_painel.sql).
   "pessoal_uso_painel",
   "pessoal_uso_justificativas", // 20261119230000_pessoal_uso_justificativas.sql
+  "pessoal_uso_vistos", // 20261222213000_pessoal_uso_vistos.sql
   "acordo_clausulas",
   "acordo_comparacao_pares",
   "acordo_comparacoes",

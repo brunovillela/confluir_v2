@@ -4,7 +4,7 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento
+## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento; Uso fora do expediente: marcar como visto
 
 ### Meu perfil
 
@@ -13,6 +13,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Aquisição
 
 - Contratos: ao registrar um pagamento avulso, ou gerar uma única parcela, dá para anexar a nota fiscal no mesmo formulário (opcional). A parcela no valor contratado, com a nota, já segue para pagamento; sem a nota, tudo continua como antes e ela pode ser anexada depois.
+
+### Pessoal
+
+- Controle de ponto → Uso fora do expediente: o botão Marcar como visto, com observação opcional, tira o funcionário do aviso da caixa de entrada. A página mostra quem viu e quando, com Desfazer. O aviso volta se surgir algo novo no mês: outro dia de uso em férias ou afastamento, ou mais 4 h fora do expediente.
 
 ### Institucional
 

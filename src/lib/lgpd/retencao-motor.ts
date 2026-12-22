@@ -428,7 +428,7 @@ const EXECUTORES: Record<string, Executor> = {
     },
   },
 
-  /** RT37: uso do painel fora do expediente e os motivos, após 5 anos. */
+  /** RT37: uso do painel fora do expediente, os motivos e os vistos, após 5 anos. */
   RT37: {
     async coletar(ctx, corte) {
       const usos = await lerPaginado((de, ate) =>
@@ -450,19 +450,30 @@ const EXECUTORES: Record<string, Executor> = {
           .order("id")
           .range(de, ate)
       )
+      // O visto é de um mês: sai quando foi marcado antes do corte.
+      const vistos = await lerPaginado((de, ate) =>
+        ctx.client
+          .from("pessoal_uso_vistos")
+          .select("id, usuario_id")
+          .eq("emp_proprietaria_id", ctx.tenantId)
+          .lt("visto_em", corte)
+          .order("id")
+          .range(de, ate)
+      )
       const pessoas = await pessoasDosUsuarios(
         ctx,
-        [...usos.linhas, ...motivos.linhas].map((l) => String(l.usuario_id))
+        [...usos.linhas, ...motivos.linhas, ...vistos.linhas].map((l) => String(l.usuario_id))
       )
       const candidato = (l: Record<string, unknown>): Candidato => ({
         id: String(l.id),
         ...(pessoas.get(String(l.usuario_id)) ?? {}),
       })
       return {
-        limiteAtingido: usos.limiteAtingido || motivos.limiteAtingido,
+        limiteAtingido: usos.limiteAtingido || motivos.limiteAtingido || vistos.limiteAtingido,
         grupos: [
           { tabela: "pessoal_uso_painel", candidatos: usos.linhas.map(candidato) },
           { tabela: "pessoal_uso_justificativas", candidatos: motivos.linhas.map(candidato) },
+          { tabela: "pessoal_uso_vistos", candidatos: vistos.linhas.map(candidato) },
         ],
       }
     },

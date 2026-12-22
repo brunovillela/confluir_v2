@@ -345,12 +345,12 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
     const usoFora: Fonte = {
       chave: "uso_fora_aviso",
       titulo: "Uso fora do expediente para olhar",
-      descricao: `Neste mês: acima de ${LIMITE_AVISO_MES_MIN / 60} h fora do expediente ou uso em férias e afastamentos`,
+      descricao: `Neste mês, ainda não vistos: acima de ${LIMITE_AVISO_MES_MIN / 60} h fora do expediente ou uso em férias e afastamentos`,
       href: "/painel/pessoal/ponto/fora-do-expediente",
       tabela: "pessoal_uso_painel",
       montar: (q) => head(q),
       contarCom: async () => {
-        const a = await avisosDeUsoDoMes().catch(() => null)
+        const a = await avisosDeUsoDoMes(amb.usuarioId).catch(() => null)
         if (!a) return null
         const partes = [
           a.acimaDoLimite ? `${a.acimaDoLimite} acima de ${LIMITE_AVISO_MES_MIN / 60} h no mês` : "",

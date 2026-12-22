@@ -325,6 +325,45 @@ export function temAvisoUso(a: AvisoUsoMes): boolean {
   return a.acimaDoLimite || a.diasEmAfastamento > 0
 }
 
+// ── Marcar como visto (22/12/2026) ───────────────────────────────────────────
+
+/** O que o aviso do mês mostrava: guardado no visto para saber se surgiu algo novo. */
+export type RetratoUso = {
+  considerado: number
+  /** Datas (AAAA-MM-DD) de férias ou afastamento com uso acima da tolerância. */
+  diasAfastamento: string[]
+}
+
+export function retratoDoMes(dias: DiaUso[]): RetratoUso {
+  return {
+    considerado: dias.reduce((s, d) => s + d.considerado, 0),
+    diasAfastamento: dias.filter((d) => d.fora.afastado > TOLERANCIA_DIARIA_MIN).map((d) => d.data),
+  }
+}
+
+/**
+ * O caso ainda pede olhar? Sem visto, sempre que há aviso. Com visto, só se
+ * surgiu algo novo: um dia de férias ou afastamento que não estava no retrato,
+ * o limite do mês ultrapassado pela primeira vez, ou mais um limite inteiro
+ * (LIMITE_AVISO_MES_MIN) além do que já tinha sido visto acima dele.
+ */
+export function pendenteDeVisto(agora: RetratoUso, visto: RetratoUso | null): boolean {
+  const acima = agora.considerado > LIMITE_AVISO_MES_MIN
+  if (!visto) return acima || agora.diasAfastamento.length > 0
+  if (agora.diasAfastamento.some((d) => !visto.diasAfastamento.includes(d))) return true
+  if (!acima) return false
+  return visto.considerado > LIMITE_AVISO_MES_MIN ? agora.considerado >= visto.considerado + LIMITE_AVISO_MES_MIN : true
+}
+
+/** O retrato a gravar: só o que a pessoa tinha na tela e que segue valendo no servidor. */
+export function retratoVisto(servidor: RetratoUso, mostrado: RetratoUso): RetratoUso {
+  const min = Number.isFinite(mostrado.considerado) ? Math.max(0, Math.round(mostrado.considerado)) : 0
+  return {
+    considerado: Math.min(servidor.considerado, min),
+    diasAfastamento: servidor.diasAfastamento.filter((d) => mostrado.diasAfastamento.includes(d)),
+  }
+}
+
 /** "AAAA-MM" de `de` até `ate`, inclusive, no máximo os `max` últimos. */
 export function mesesEntre(de: string, ate: string, max = 12): string[] {
   const meses: string[] = []

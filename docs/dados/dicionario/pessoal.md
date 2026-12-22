@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-89 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+90 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -93,6 +93,7 @@
 | [pessoal_treinamentos_alunos](#pessoal_treinamentos_alunos) | trabalhista | Participação de um funcionário num treinamento (datas e certificado), usada no controle de vencimentos. Espelho do Bubble; gravada em Pessoa… |
 | [pessoal_uso_justificativas](#pessoal_uso_justificativas) | trabalhista | Motivo que o funcionário informa para o uso do painel fora do expediente num dia (urgência, combinado com a chefia, plantão, compensação, ou… |
 | [pessoal_uso_painel](#pessoal_uso_painel) | identificação | Blocos contínuos de uso do painel por funcionário com jornada vinculada (sinal por minuto com a aba visível e em uso). Base do relatório de … |
+| [pessoal_uso_vistos](#pessoal_uso_vistos) | trabalhista | Uso do painel fora do expediente que a gestão do Pessoal marcou como visto, por funcionário e mês, com o retrato do que foi visto (22/12/202… |
 | [prestadores_servico](#prestadores_servico) | identificação | Prestador de serviço pessoa física (CPF, nome) ligado a um fornecedor. Sem uso encontrado no código (possível legado do Bubble). |
 | [prestcont_remessa](#prestcont_remessa) | financeiro | Remessa de prestação de contas de um beneficiário (planilha, período, valor total, ordem de pagamento). Sem uso encontrado no código (possív… |
 
@@ -2474,6 +2475,33 @@ Blocos contínuos de uso do painel por funcionário com jornada vinculada (sinal
 Checks: `pessoal_uso_painel_ordem` `CHECK ((fim >= inicio))`
 
 Índices: `pessoal_uso_painel_emp_inicio_idx`, `pessoal_uso_painel_pkey`, `pessoal_uso_painel_usuario_fim_idx`
+
+## pessoal_uso_vistos
+
+Uso do painel fora do expediente que a gestão do Pessoal marcou como visto, por funcionário e mês, com o retrato do que foi visto (22/12/2026).
+
+- **LGPD:** trabalhista · titulares: funcionarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `usuario_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Funcionário cujo uso foi visto. |
+| `competencia` | text | não |  |  |  | Mês (AAAA-MM) a que o visto se refere. |
+| `considerado_min` | integer | não | `0` |  | trabalhista | Minutos fora do expediente a considerar no mês quando foi visto. |
+| `dias_afastamento` | date[] | não | `'{}'::date[]` |  | trabalhista | Dias de férias ou afastamento com uso do painel quando foi visto. |
+| `observacao` | text | sim |  |  | trabalhista | Observação livre de quem viu (até 300 caracteres). |
+| `visto_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem marcou como visto. |
+| `visto_em` | timestamp with time zone | não | `now()` |  |  | Quando foi marcado como visto. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, usuario_id, competencia)`
+
+Checks: `pessoal_uso_vistos_competencia` `CHECK ((competencia ~ '^\d{4}-(0[1-9]|1[0-2])$'::text))`; `pessoal_uso_vistos_considerado` `CHECK ((considerado_min >= 0))`; `pessoal_uso_vistos_observacao_curta` `CHECK (((observacao IS NULL) OR (length(observacao) <= 300)))`
+
+Índices: `pessoal_uso_vistos_competencia_idx`, `pessoal_uso_vistos_pkey`, `pessoal_uso_vistos_um_por_mes`
 
 ## prestadores_servico
 

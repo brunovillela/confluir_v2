@@ -24,7 +24,7 @@
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
 | P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
-| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 63 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
+| P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 64 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 40 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
@@ -432,7 +432,7 @@
 <a id="p10"></a>
 ## P10. Pessoal: RH dos funcionários da entidade
 
-**Finalidade.** Gestão dos funcionários da própria entidade: cadastro, ponto, férias, folha e contracheques, diárias, benefícios, SST (ASO, atestados, treinamentos), envio do movimento à contabilidade e os marcos de acerto do banco de horas (`pessoal_ponto_acertos` e itens: quem teve o saldo zerado, quanto e por quê), o tempo de uso do painel fora do expediente (`pessoal_uso_painel`: só quem, início e fim de cada bloco de uso, sem página nem conteúdo; só de quem tem jornada vinculada) e o motivo que o funcionário informa para esse uso (`pessoal_uso_justificativas`); as batidas do relógio de ponto importadas do AFD (`pessoal_ponto_afd_arquivos`, `pessoal_ponto_batidas`: dia, hora e PIS ou CPF, como vieram, com o arquivo original; `pessoal_ponto_identificadores`: o PIS ligado ao funcionário); a autorização prévia de hora extra (`pessoal_ponto_autorizacoes_he`: quem, período, limite diário, motivo e quem autorizou); a justificativa do funcionário nos dias do ponto com ocorrência (`pessoal_ponto_justificativas`: o motivo, o que ele explicou, o comprovante — o de saúde só a gestão do Pessoal abre —, os horários que ele propôs e a decisão do coordenador ou do Pessoal, que pode corrigir as marcações ou abonar o dia); o pedido de compensação do banco de horas (`pessoal_ponto_compensacoes`: o dia, inteiro ou o intervalo, a observação, se foi informado depois do início, o último saldo conhecido e a decisão do coordenador ou do Pessoal); as horas extras pagas lidas do contracheque (linhas das rubricas de hora extra, com horas e valor em R$, guardadas no contracheque e no registro de ponto; o PDF é lido no servidor e a IA só recebe, quando o gestor pede, a linha de hora extra sem nome nem CPF — ou o contracheque inteiro, se a entidade ligar a leitura por imagem, desligada por padrão); e o plano de saúde (`pessoal_saude_*`): contrato, tabelas por faixa etária, regras de custeio, quem está no plano (titular, dependentes, agregados e ex-funcionários que o mantiveram, arts. 30 e 31 da Lei 9.656) e, se houver, a coparticipação do mês — só o valor, nunca o procedimento; e a fatura da operadora lida por IA (`pessoal_saude_faturas`: nome, carteirinha e valores de cada beneficiário, sem o arquivo e sem CPF) para conferir com o cálculo.
+**Finalidade.** Gestão dos funcionários da própria entidade: cadastro, ponto, férias, folha e contracheques, diárias, benefícios, SST (ASO, atestados, treinamentos), envio do movimento à contabilidade e os marcos de acerto do banco de horas (`pessoal_ponto_acertos` e itens: quem teve o saldo zerado, quanto e por quê), o tempo de uso do painel fora do expediente (`pessoal_uso_painel`: só quem, início e fim de cada bloco de uso, sem página nem conteúdo; só de quem tem jornada vinculada) o motivo que o funcionário informa para esse uso (`pessoal_uso_justificativas`) e o visto da gestão do Pessoal (`pessoal_uso_vistos`: quem viu, quando, a observação e o retrato do mês); as batidas do relógio de ponto importadas do AFD (`pessoal_ponto_afd_arquivos`, `pessoal_ponto_batidas`: dia, hora e PIS ou CPF, como vieram, com o arquivo original; `pessoal_ponto_identificadores`: o PIS ligado ao funcionário); a autorização prévia de hora extra (`pessoal_ponto_autorizacoes_he`: quem, período, limite diário, motivo e quem autorizou); a justificativa do funcionário nos dias do ponto com ocorrência (`pessoal_ponto_justificativas`: o motivo, o que ele explicou, o comprovante — o de saúde só a gestão do Pessoal abre —, os horários que ele propôs e a decisão do coordenador ou do Pessoal, que pode corrigir as marcações ou abonar o dia); o pedido de compensação do banco de horas (`pessoal_ponto_compensacoes`: o dia, inteiro ou o intervalo, a observação, se foi informado depois do início, o último saldo conhecido e a decisão do coordenador ou do Pessoal); as horas extras pagas lidas do contracheque (linhas das rubricas de hora extra, com horas e valor em R$, guardadas no contracheque e no registro de ponto; o PDF é lido no servidor e a IA só recebe, quando o gestor pede, a linha de hora extra sem nome nem CPF — ou o contracheque inteiro, se a entidade ligar a leitura por imagem, desligada por padrão); e o plano de saúde (`pessoal_saude_*`): contrato, tabelas por faixa etária, regras de custeio, quem está no plano (titular, dependentes, agregados e ex-funcionários que o mantiveram, arts. 30 e 31 da Lei 9.656) e, se houver, a coparticipação do mês — só o valor, nunca o procedimento; e a fatura da operadora lida por IA (`pessoal_saude_faturas`: nome, carteirinha e valores de cada beneficiário, sem o arquivo e sem CPF) para conferir com o cálculo.
 
 **Titulares.** Funcionários da entidade, dependentes (inclusive menores), prestadores autônomos.
 
@@ -455,7 +455,7 @@
 
 **Observações.** Comprovantes mandados ao bot do Telegram (recibo de reembolso, atestado) passam pelo Telegram e pela IA por iniciativa do próprio funcionário; o chat mostra só o período do atestado. A resenha do ponto envia à IA os indicadores de até 30 funcionários com os nomes trocados por códigos ("F01"), sem a contagem de atestados por pessoa (desde 04/12/2026). Pendências: `pessoal_folha_competencias.snapshot` guarda cópia de dados pessoais; documentos ainda no CDN do Bubble.
 
-<details><summary>Tabelas (63) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (64) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -520,6 +520,7 @@
 | [pessoal_treinamentos_alunos](../dados/dicionario/pessoal.md#pessoal_treinamentos_alunos) | trabalhista | `data_inicio` (trabalhista), `data_termino` (trabalhista), `certificado_url` (trabalhista) |
 | [pessoal_uso_justificativas](../dados/dicionario/pessoal.md#pessoal_uso_justificativas) | trabalhista | `usuario_id` (identificacao), `motivo` (trabalhista), `detalhe` (trabalhista) |
 | [pessoal_uso_painel](../dados/dicionario/pessoal.md#pessoal_uso_painel) | identificacao | `usuario_id` (identificacao) |
+| [pessoal_uso_vistos](../dados/dicionario/pessoal.md#pessoal_uso_vistos) | trabalhista | `usuario_id` (identificacao), `considerado_min` (trabalhista), `dias_afastamento` (trabalhista), `observacao` (trabalhista), `visto_por` (identificacao) |
 | [prestadores_servico](../dados/dicionario/pessoal.md#prestadores_servico) | identificacao | `cpf` (identificacao), `nome_completo` (identificacao), `nome_fantasia` (identificacao) |
 | [prestcont_remessa](../dados/dicionario/pessoal.md#prestcont_remessa) | financeiro | `planilha` (financeiro), `valor_total` (financeiro) |
 
@@ -966,4 +967,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 326 de 326 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 327 de 327 tabelas com dado pessoal atribuídas a 17 processos.

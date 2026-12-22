@@ -16,7 +16,9 @@ import {
   apurarUso,
   avisoDoMes,
   mesesEntre,
-  temAvisoUso,
+  pendenteDeVisto,
+  retratoDoMes,
+  retratoVisto,
   type AvisoUsoMes,
   diasDoPeriodo,
   resumirUso,
@@ -28,6 +30,7 @@ import {
   type JustificativaUso,
   type MotivoUso,
   type ResumoUso,
+  type RetratoUso,
 } from "@/lib/uso-fora-expediente"
 import { mensagemErro } from "@/lib/erro-amigavel"
 
@@ -206,10 +209,19 @@ export type LinhaUsoFora = {
   diasComMotivo: number
   /** Acima do limite do mês ou uso em férias e afastamentos. */
   aviso: AvisoUsoMes
+  retrato: RetratoUso
+  /** O que a gestão do Pessoal já marcou como visto neste mês. */
+  visto: VistoUso | null
+  /** Tem aviso ainda não visto (ou algo novo depois do visto). */
+  pendente: boolean
 }
+
+export type VistoUso = RetratoUso & { observacao: string | null; por: string | null; em: string }
 
 export type UsoForaDoMes = {
   disponivel: boolean
+  /** Dá para marcar como visto (a tabela existe). */
+  vistoDisponivel: boolean
   competencia: string
   linhas: LinhaUsoFora[]
   desde: string | null
@@ -225,13 +237,14 @@ export async function usoForaDoExpediente(competencia: string): Promise<UsoForaD
   ).catch(() => [])
   const ids = [...new Set(vinculos.map((v) => v.funcionario_id).filter(Boolean))]
   const blocos = await blocosDoPeriodo(ids, p)
-  if (!blocos) return { disponivel: false, competencia, linhas: [], desde: null }
-  const [jornadas, afast, nomesMap, desde, motivos] = await Promise.all([
+  if (!blocos) return { disponivel: false, vistoDisponivel: false, competencia, linhas: [], desde: null }
+  const [jornadas, afast, nomesMap, desde, motivos, vistos] = await Promise.all([
     jornadasVinculadas(ids),
     afastamentosDoPeriodo(ids, p),
     nomes(ids),
     registrandoDesde(),
     justificativasDoPeriodo(ids, p),
+    vistosDoMes(competencia),
   ])
   const feriados = await feriadosDoPeriodo(ids, p)
   const linhas = ids
@@ -243,6 +256,8 @@ export async function usoForaDoExpediente(competencia: string): Promise<UsoForaD
         afastamentos: afast.get(id) ?? new Map(),
       }).filter((d) => d.data >= p.de && d.data <= p.ate)
       const m = motivos.get(id)
+      const retrato = retratoDoMes(dias)
+      const visto = vistos?.get(id) ?? null
       return {
         usuarioId: id,
         nome: nomesMap.get(id) ?? "(sem nome)",
@@ -250,10 +265,13 @@ export async function usoForaDoExpediente(competencia: string): Promise<UsoForaD
         resumo: resumirUso(dias),
         diasComMotivo: dias.filter((d) => d.foraTotal > 0 && m?.has(d.data)).length,
         aviso: avisoDoMes(dias),
+        retrato,
+        visto,
+        pendente: pendenteDeVisto(retrato, visto),
       }
     })
     .sort((a, b) => b.resumo.considerado - a.resumo.considerado || b.resumo.foraTotal - a.resumo.foraTotal || a.nome.localeCompare(b.nome, "pt-BR"))
-  return { disponivel: true, competencia, linhas, desde }
+  return { disponivel: true, vistoDisponivel: vistos !== null, competencia, linhas, desde }
 }
 
 export type AvisosDeUso = { total: number; acimaDoLimite: number; emAfastamento: number }
@@ -261,17 +279,98 @@ export type AvisosDeUso = { total: number; acimaDoLimite: number; emAfastamento:
 /**
  * Para a caixa de entrada: quantos funcionários, no mês corrente, passaram do
  * limite de uso fora do expediente ou usaram o sistema em férias ou
- * afastamento. null = não deu para contar (sem a tabela).
+ * afastamento, e ainda não foram vistos (22/12/2026). `exceto` é quem está
+ * olhando: ninguém marca o próprio uso como visto, então o próprio não conta
+ * para si. null = não deu para contar (sem a tabela).
  */
-export async function avisosDeUsoDoMes(): Promise<AvisosDeUso | null> {
+export async function avisosDeUsoDoMes(exceto?: string | null): Promise<AvisosDeUso | null> {
   const dados = await usoForaDoExpediente(hojeEmSaoPaulo().slice(0, 7))
   if (!dados.disponivel) return null
-  const comAviso = dados.linhas.filter((l) => temAvisoUso(l.aviso))
+  const comAviso = dados.linhas.filter((l) => l.pendente && l.usuarioId !== exceto)
   return {
     total: comAviso.length,
     acimaDoLimite: comAviso.filter((l) => l.aviso.acimaDoLimite).length,
     emAfastamento: comAviso.filter((l) => l.aviso.diasEmAfastamento > 0).length,
   }
+}
+
+// ── Marcar como visto (22/12/2026) ───────────────────────────────────────────
+
+/** Vistos do mês: usuarioId → visto. null = sem a tabela. */
+async function vistosDoMes(competencia: string): Promise<Map<string, VistoUso> | null> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data, error } = await admin
+    .from("pessoal_uso_vistos")
+    .select("usuario_id, considerado_min, dias_afastamento, observacao, visto_por, visto_em")
+    .eq("emp_proprietaria_id", emp)
+    .eq("competencia", competencia)
+  if (error) {
+    if (!esquemaAusente(error)) console.error("[ponto] vistos do uso fora do expediente", error)
+    return null
+  }
+  const linhas = data ?? []
+  const quem = await nomes([...new Set(linhas.map((l) => l.visto_por).filter(Boolean).map(String))])
+  return new Map(
+    linhas.map((l) => [
+      String(l.usuario_id),
+      {
+        considerado: Number(l.considerado_min) || 0,
+        diasAfastamento: ((l.dias_afastamento ?? []) as string[]).map((d) => String(d).slice(0, 10)),
+        observacao: l.observacao ? String(l.observacao) : null,
+        por: l.visto_por ? (quem.get(String(l.visto_por)) ?? null) : null,
+        em: String(l.visto_em),
+      },
+    ])
+  )
+}
+
+/** Marca como visto o uso fora do mês de um funcionário. Devolve o erro, se houver. */
+export async function marcarUsoVisto(p: {
+  quemId: string
+  usuarioId: string
+  competencia: string
+  observacao: string
+  mostrado: RetratoUso
+}): Promise<string | null> {
+  const competencia = competenciaValida(p.competencia)
+  if (!competencia) return "Mês inválido."
+  if (p.usuarioId === p.quemId) return "Ninguém marca o próprio uso como visto: peça a outra pessoa da gestão do Pessoal."
+  const dados = await usoForaDoExpediente(competencia)
+  const linha = dados.linhas.find((l) => l.usuarioId === p.usuarioId)
+  if (!linha) return "Funcionário não encontrado neste mês."
+  if (!linha.pendente) return "Não há nada a marcar como visto para este funcionário. Atualize a página."
+  const retrato = retratoVisto(linha.retrato, p.mostrado)
+  const admin = await createAdminClient()
+  const { error } = await admin.from("pessoal_uso_vistos").upsert(
+    {
+      emp_proprietaria_id: await tenantAtual(),
+      usuario_id: p.usuarioId,
+      competencia,
+      considerado_min: retrato.considerado,
+      dias_afastamento: retrato.diasAfastamento,
+      observacao: p.observacao.replace(/\s+/g, " ").trim().slice(0, 300) || null,
+      visto_por: p.quemId,
+      visto_em: new Date().toISOString(),
+    },
+    { onConflict: "emp_proprietaria_id,usuario_id,competencia" }
+  )
+  return error ? "Não foi possível marcar como visto: " + mensagemErro(error) : null
+}
+
+/** Desfaz o visto do mês: o aviso volta a contar o funcionário. */
+export async function desmarcarUsoVisto(quemId: string, usuarioId: string, mes: string): Promise<string | null> {
+  const competencia = competenciaValida(mes)
+  if (!competencia) return "Mês inválido."
+  if (usuarioId === quemId) return "Ninguém mexe no visto do próprio uso: peça a outra pessoa da gestão do Pessoal."
+  const admin = await createAdminClient()
+  const { error } = await admin
+    .from("pessoal_uso_vistos")
+    .delete()
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("usuario_id", usuarioId)
+    .eq("competencia", competencia)
+  return error ? "Não foi possível desfazer: " + mensagemErro(error) : null
 }
 
 export type UsoForaDoFuncionario = {

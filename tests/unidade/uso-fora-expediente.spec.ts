@@ -7,8 +7,11 @@ import {
   diasDoPeriodo,
   horasDecimais,
   mesesEntre,
+  pendenteDeVisto,
   podeInformarMotivo,
   resumirUso,
+  retratoDoMes,
+  retratoVisto,
   rotuloMotivoUso,
   temAvisoUso,
   textoMinutos,
@@ -146,6 +149,34 @@ test.describe("uso fora do expediente", () => {
     const muito = apurarUso([bloco("2026-11-18", "17:00", "19:00"), bloco("2026-11-19", "17:00", "19:30")], jornada, semNada)
     expect(avisoDoMes(muito).acimaDoLimite).toBe(true)
     expect(temAvisoUso(avisoDoMes(muito))).toBe(true)
+  })
+
+  test("visto: só volta a pedir olhar quando surge algo novo", () => {
+    const r = (considerado: number, ...diasAfastamento: string[]) => ({ considerado, diasAfastamento })
+    // Sem visto, segue a regra do aviso.
+    expect(pendenteDeVisto(r(240), null)).toBe(false)
+    expect(pendenteDeVisto(r(241), null)).toBe(true)
+    expect(pendenteDeVisto(r(20, "2026-12-08"), null)).toBe(true)
+    // Visto acima do limite: só com mais 4 h.
+    expect(pendenteDeVisto(r(300), r(300))).toBe(false)
+    expect(pendenteDeVisto(r(539), r(300))).toBe(false)
+    expect(pendenteDeVisto(r(540), r(300))).toBe(true)
+    // Visto pelas férias, abaixo do limite: passar do limite é novidade.
+    expect(pendenteDeVisto(r(200, "2026-12-08"), r(20, "2026-12-08"))).toBe(false)
+    expect(pendenteDeVisto(r(250, "2026-12-08"), r(20, "2026-12-08"))).toBe(true)
+    // Outro dia de férias, mesmo com a mesma quantidade de dias.
+    expect(pendenteDeVisto(r(40, "2026-12-08", "2026-12-09"), r(20, "2026-12-08"))).toBe(true)
+    expect(pendenteDeVisto(r(20, "2026-12-09"), r(20, "2026-12-08"))).toBe(true)
+  })
+
+  test("visto: o retrato vem do uso e não inclui o que surgiu depois da tela", () => {
+    const ferias = { feriados: new Set<string>(), afastamentos: new Map([["2026-11-24", "Férias"], ["2026-11-25", "Férias"]]) }
+    const dias = apurarUso([bloco("2026-11-24", "10:00", "10:20"), bloco("2026-11-25", "10:00", "10:05")], jornada, ferias)
+    expect(retratoDoMes(dias)).toEqual({ considerado: 25, diasAfastamento: ["2026-11-24"] })
+    const servidor = { considerado: 400, diasAfastamento: ["2026-11-24", "2026-11-25"] }
+    expect(retratoVisto(servidor, { considerado: 300, diasAfastamento: ["2026-11-24"] })).toEqual({ considerado: 300, diasAfastamento: ["2026-11-24"] })
+    expect(retratoVisto(servidor, { considerado: 9999, diasAfastamento: ["2026-01-01"] })).toEqual({ considerado: 400, diasAfastamento: [] })
+    expect(retratoVisto(servidor, { considerado: NaN, diasAfastamento: [] })).toEqual({ considerado: 0, diasAfastamento: [] })
   })
 
   test("meses do relatório: do primeiro uso até hoje, no máximo 12", () => {

@@ -81,7 +81,7 @@ export const REGRAS_RETENCAO: readonly DefinicaoRegra[] = [
     codigo: "RT37",
     titulo: "Uso do sistema fora do expediente",
     descricao:
-      "Elimina os blocos de uso do painel (pessoal_uso_painel: quem, início e fim) e os motivos informados pelo funcionário (pessoal_uso_justificativas) mais antigos que o prazo.",
+      "Elimina os blocos de uso do painel (pessoal_uso_painel: quem, início e fim), os motivos informados pelo funcionário (pessoal_uso_justificativas) e os vistos da gestão do Pessoal (pessoal_uso_vistos) mais antigos que o prazo.",
     tabela: "pessoal_uso_painel",
     colunaAncora: "fim",
     prazoPadraoDias: 1826,

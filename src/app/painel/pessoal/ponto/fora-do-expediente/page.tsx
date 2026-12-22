@@ -23,6 +23,8 @@ import {
   textoOndeCaiu,
 } from "@/components/pessoal/uso-linha-do-dia"
 
+import { DesfazerVistoForm, MarcarVistoForm } from "./visto"
+
 export const metadata: Metadata = { title: "Uso fora do expediente — Confluir" }
 
 
@@ -128,7 +130,8 @@ export default async function UsoForaDoExpedientePage({
 }: {
   searchParams: Promise<{ mes?: string; funcionario?: string }>
 }) {
-  await requirePermissao("pessoal_gestao")
+  const sessao = await requirePermissao("pessoal_gestao")
+  const uid = String(sessao.usuario.id)
   const sp = await searchParams
   const atual = mesAtualSP()
   const mes = competenciaValida(sp.mes) ?? atual
@@ -212,7 +215,7 @@ export default async function UsoForaDoExpedientePage({
                 Clique no nome para ver o dia a dia. Variações de até {TOLERANCIA_DIARIA_MIN} minutos num dia de trabalho não
                 entram no &quot;a considerar&quot; (como no art. 58, § 1º, da CLT). A caixa de entrada avisa quem passa de{" "}
                 {LIMITE_AVISO_MES_MIN / 60} h a considerar no mês ou usa o sistema por mais de {TOLERANCIA_DIARIA_MIN} minutos
-                num dia de férias ou afastamento.
+                num dia de férias ou afastamento. Marcar como visto tira a pessoa desse aviso até surgir algo novo no mês.
               </CardDescription>
               {dados.linhas.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-2">
@@ -278,6 +281,35 @@ export default async function UsoForaDoExpedientePage({
                                 )}
                               </div>
                             )}
+                            {l.visto && (
+                              <div className="text-muted-foreground mt-1 text-xs">
+                                Visto por {l.visto.por ?? "—"} em{" "}
+                                {new Date(l.visto.em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" })}
+                                {l.visto.observacao && <>: {l.visto.observacao}</>}
+                                {l.usuarioId !== uid && (
+                                  <>
+                                    {" · "}
+                                    <DesfazerVistoForm usuarioId={l.usuarioId} nome={l.nome} mes={mes} />
+                                  </>
+                                )}
+                                {l.pendente && <div className="text-foreground font-medium">Há uso novo depois do visto.</div>}
+                              </div>
+                            )}
+                            {dados.vistoDisponivel &&
+                              l.pendente &&
+                              (l.usuarioId === uid ? (
+                                <p className="text-muted-foreground mt-1 text-xs">Outra pessoa da gestão do Pessoal marca o seu uso como visto.</p>
+                              ) : (
+                                <MarcarVistoForm
+                                  // Depois do visto, um uso novo abre um formulário novo.
+                                  key={`${mes}|${l.visto?.em ?? "novo"}`}
+                                  usuarioId={l.usuarioId}
+                                  nome={l.nome}
+                                  mes={mes}
+                                  considerado={l.retrato.considerado}
+                                  dias={l.retrato.diasAfastamento}
+                                />
+                              ))}
                           </TableCell>
                           <TableCell className="text-right tabular-nums">{textoMinutos(l.resumo.total)}</TableCell>
                           {CATEGORIAS_FORA.map((c) => (
