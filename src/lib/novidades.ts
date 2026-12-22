@@ -65,9 +65,10 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-22",
-    titulo: "Meu caixa: lembrete de quem está com dinheiro",
+    titulo: "Meu caixa: lembrete de quem está com dinheiro; Contratos: nota fiscal junto do lançamento do pagamento",
     itens: [
       { modulo: "Meu perfil", texto: "Meu caixa: o quadro Quem está com dinheiro guarda a quem você entregou dinheiro (nome, valor e data; a pessoa não precisa de cadastro), há quantos dias, e quanto deve haver na gaveta. É só um lembrete seu: ninguém mais vê, e o saldo, o extrato e a prestação de contas não mudam." },
+      { modulo: "Aquisição", texto: "Contratos: ao registrar um pagamento avulso, ou gerar uma única parcela, dá para anexar a nota fiscal no mesmo formulário (opcional). A parcela no valor contratado, com a nota, já segue para pagamento; sem a nota, tudo continua como antes e ela pode ser anexada depois." },
     ],
   },
   {

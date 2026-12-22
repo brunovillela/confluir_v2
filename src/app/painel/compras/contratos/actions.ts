@@ -143,7 +143,12 @@ export async function gerarOrdensContratoAction(
     return { erro: "Escolha a forma de pagamento." }
   }
 
-  const { geradas, puladas, erro, apontamentos } = await gerarOrdensContrato(id, {
+  // Opcional, só no pagamento avulso e na parcela única.
+  const arquivoNota = formData.get("nota")
+  const nota = arquivoNota instanceof File && arquivoNota.size > 0 ? arquivoNota : null
+
+  const { geradas, puladas, situacao, erro, apontamentos } = await gerarOrdensContrato(id, {
+    nota,
     confirmacao: lerConfirmacao(formData),
     periodicidade,
     valorParcela: (valorBruto ? parseValorBR(valorBruto) : 0) ?? 0,
@@ -163,10 +168,15 @@ export async function gerarOrdensContratoAction(
   if (erro) return { erro }
 
   revalidar(id)
+  if (nota) {
+    revalidatePath("/painel/financeiro/ordens")
+    revalidatePath("/painel/compras/avaliacoes")
+  }
   const params = new URLSearchParams({
     geradas: String(geradas ?? 0),
     puladas: String(puladas ?? 0),
     tipoGerado: periodicidade === "unica" ? "avulso" : "parcelas",
+    ...(nota ? { comNota: situacao === "A pagar" ? "pagar" : "autorizar" } : {}),
   })
   redirect(`/painel/compras/contratos/${id}?${params.toString()}#ordens`)
 }

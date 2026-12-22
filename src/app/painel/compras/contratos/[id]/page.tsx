@@ -121,6 +121,8 @@ export default async function ContratoPage({
     geradas?: string
     puladas?: string
     tipoGerado?: string
+    /** A nota foi junto: para onde a ordem seguiu. */
+    comNota?: string
     finalizado?: string
     excluidas?: string
     emAberto?: string
@@ -331,9 +333,13 @@ export default async function ContratoPage({
           <AlertDescription>
             {Number(brutos.geradas) > 0
               ? brutos.tipoGerado === "avulso"
-                ? "Pagamento avulso registrado — segue para a autorização pontual."
+                ? `Pagamento avulso registrado${brutos.comNota ? " com a nota fiscal" : ""} — segue para a autorização pontual.`
                 : brutos.tipoGerado === "parcelas"
-                  ? `${brutos.geradas} parcela(s) gerada(s) — já autorizadas pela autorização do contrato, aguardando a nota de cada competência.`
+                  ? brutos.comNota === "pagar"
+                    ? "Parcela gerada com a nota fiscal — já autorizada pela autorização do contrato, seguiu para pagamento."
+                    : brutos.comNota
+                      ? "Parcela gerada com a nota fiscal — o valor é diferente do contratado, por isso seguiu para autorização."
+                      : `${brutos.geradas} parcela(s) gerada(s) — já autorizadas pela autorização do contrato, aguardando a nota de cada competência.`
                   : `${brutos.geradas} ordem(ns) gerada(s) — as recorrentes já autorizadas, aguardando o documento fiscal; a única (extraordinária) segue para autorização.`
               : "Nenhuma ordem nova gerada."}
             {Number(brutos.puladas) > 0 &&

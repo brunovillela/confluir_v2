@@ -11,6 +11,7 @@ import {
   corrigirOrdem,
   motivoDispensaContrato,
   registrarEvento,
+  SITUACAO_A_PAGAR,
   SITUACAO_AGUARDANDO_DOCUMENTO,
   SITUACOES_ENCERRADAS,
   SITUACOES_NAO_AUTORIZADAS,
@@ -855,6 +856,12 @@ export type GerarOrdensParams = {
   confirmacao?: Confirmacao
   /** Pagamento avulso (periodicidade "única"): o que está sendo pago — vai na descrição. */
   motivoAvulso?: string | null
+  /**
+   * Nota fiscal enviada junto do lançamento (opcional, 22/12/2026) — só quando
+   * nasce UMA ordem: o pagamento avulso ou uma única parcela. A parcela já não
+   * espera o documento: segue para pagamento (valor autorizado) ou autorização.
+   */
+  nota?: File | null
   pagamento: (fornecedorId: string) => Promise<{
     detalhe?: DetalhePagamento
     boletos?: File[]
@@ -866,6 +873,8 @@ export type ResultadoGeracao = {
   geradas?: number
   /** Vencimentos que já tinham ordem deste contrato (idempotência). */
   puladas?: number
+  /** Situação em que nasceram (as ordens de uma geração nascem iguais). */
+  situacao?: string
   erro?: string
   /** Análise da auditoria com o que confirmar ou ajustar — nada foi gravado. */
   apontamentos?: Apontamento[]
@@ -983,7 +992,17 @@ export async function gerarOrdensContrato(
     .map((venc, i) => ({ venc, parcela: i + 1 }))
     .filter((x) => !jaTem.has(x.venc))
   const puladas = total - novos.length
-  if (novos.length === 0) return { geradas: 0, puladas }
+  const nota = params.nota ?? null
+  if (nota && total > 1) {
+    return { erro: "A nota fiscal só vai junto quando se lança um pagamento só. Gere as parcelas sem a nota e anexe a de cada competência depois." }
+  }
+  if (novos.length === 0) {
+    // Com nota, "nada gerado" perderia o arquivo sem ninguém perceber.
+    if (nota) {
+      return { erro: `Já existe parcela com vencimento em ${dataBR(alvos[0])}. Anexe a nota na linha dela, em vez de gerar outra.` }
+    }
+    return { geradas: 0, puladas }
+  }
 
   // Forma completa: sem ela (e sem o "para onde") a ordem não é paga.
   const pagamento = await params.pagamento(fornecedorId)
@@ -999,16 +1018,30 @@ export async function gerarOrdensContrato(
     }
   }
   const caminhosBoletos: string[] = []
+  let caminhoNota: string | null = null
+  // Nada foi gravado: os arquivos já enviados não ficam órfãos.
+  const descartarArquivos = async () => {
+    const caminhos = [...caminhosBoletos, ...(caminhoNota ? [caminhoNota] : [])]
+    if (caminhos.length) await admin.storage.from("compras").remove(caminhos)
+  }
   for (let i = 0; i < boletos.length; i++) {
     const r = await subirComprovanteCompras(
       `boletos/contratos/${contratoId}/${novos[i].venc}`,
       boletos[i]
     )
     if (r.erro || !r.caminho) {
-      if (caminhosBoletos.length) await admin.storage.from("compras").remove(caminhosBoletos)
+      await descartarArquivos()
       return { erro: r.erro ?? "Falha ao subir o boleto." }
     }
     caminhosBoletos.push(r.caminho)
+  }
+  if (nota) {
+    const r = await subirComprovanteCompras(`notas/contratos/${contratoId}/${novos[0].venc}`, nota)
+    if (r.erro || !r.caminho) {
+      await descartarArquivos()
+      return { erro: r.erro ?? "Falha ao subir a nota fiscal." }
+    }
+    caminhoNota = r.caminho
   }
 
   const departamentoId = texto(linha.departamento_id)
@@ -1031,13 +1064,22 @@ export async function gerarOrdensContrato(
   // mantém a regra antiga da parcela fixa.
   const valorAutorizado = linha.sob_demanda === true || ordinariaFixa
   const dataAut = linha.autorizacao_data ? String(linha.autorizacao_data).slice(0, 10).split("-").reverse().join("/") : null
-  const autorizacao = aguardando
+  // Com a nota no lançamento, a parcela nasce onde a nota a levaria: "A pagar"
+  // no valor autorizado, "Em autorização" nos demais.
+  const autorizacao: { situacao: string } & Record<string, unknown> = aguardando
     ? valorAutorizado
-      ? camposRecorrenteAutorizada(
-          `Parcela recorrente do contrato ${texto(linha.codigo) ?? objeto}, autorizado${dataAut ? ` em ${dataAut}` : ""} — espera só o documento fiscal.`,
-          texto(linha.autorizacao_autorizador_id)
-        )
-      : { situacao: SITUACAO_AGUARDANDO_DOCUMENTO }
+      ? {
+          ...camposRecorrenteAutorizada(
+            `Parcela recorrente do contrato ${texto(linha.codigo) ?? objeto}, autorizado${dataAut ? ` em ${dataAut}` : ""} — ${
+              caminhoNota ? "documento fiscal recebido no lançamento" : "espera só o documento fiscal"
+            }.`,
+            texto(linha.autorizacao_autorizador_id)
+          ),
+          ...(caminhoNota ? { situacao: SITUACAO_A_PAGAR } : {}),
+        }
+      : caminhoNota
+        ? camposAutorizacaoInicial(null)
+        : { situacao: SITUACAO_AGUARDANDO_DOCUMENTO }
     : params.aguardarDocumento === true
       ? camposAutorizacaoInicial(null)
       : camposAutorizacaoInicial(
@@ -1056,6 +1098,7 @@ export async function gerarOrdensContrato(
     // Colunas de supabase/compras-pagamento.sql (o "para onde" da forma).
     ...pagamento.detalhe,
     arquivo_boleto: caminhosBoletos[i] ?? null,
+    ...(caminhoNota ? { arquivo_nota_fiscal: caminhoNota } : {}),
     vencimento: venc,
     beneficiario_fornecedor_id: fornecedorId,
     departamento_id: departamentoId,
@@ -1069,7 +1112,7 @@ export async function gerarOrdensContrato(
     params.confirmacao ? { confirmacao: params.confirmacao } : {}
   )
   if (erroIns) {
-    if (caminhosBoletos.length) await admin.storage.from("compras").remove(caminhosBoletos)
+    await descartarArquivos()
     if (erroIns.apontamentos) return { apontamentos: erroIns.apontamentos }
     if (esquemaAusente(erroIns)) {
       // SQL: supabase/contratos-ordens.sql.
@@ -1078,21 +1121,35 @@ export async function gerarOrdensContrato(
     return { erro: `Falha ao gerar as ordens: ${mensagemErro(erroIns)}` }
   }
   // Trilha: quem gerou (o contrato não guarda quem pediu cada parcela).
+  const ids = (criadas ?? []).map((o) => String(o.id))
+  const usuario = await usuarioDaTrilha()
   await registrarEvento(
-    (criadas ?? []).map((o) => String(o.id)),
+    ids,
     "criada",
-    await usuarioDaTrilha(),
+    usuario,
     `Gerada a partir do contrato ${texto(linha.codigo) ?? objeto}.${
       aguardando
         ? valorAutorizado
-          ? " Nasceu autorizada pela autorização do contrato; aguarda o documento fiscal da competência."
-          : " Valor diferente do autorizado no contrato: aguarda o documento fiscal e passa pela autorização pontual."
+          ? ` Nasceu autorizada pela autorização do contrato${caminhoNota ? "" : "; aguarda o documento fiscal da competência"}.`
+          : ` Valor diferente do autorizado no contrato: ${caminhoNota ? "" : "aguarda o documento fiscal e "}passa pela autorização pontual.`
         : !recorrente && params.aguardarDocumento === true
           ? " Pagamento extraordinário: passa pela autorização pontual."
           : ""
     }`
   )
-  return { geradas: novos.length, puladas }
+  if (caminhoNota) {
+    await registrarEvento(
+      ids,
+      "documento_fiscal",
+      usuario,
+      `Documento fiscal recebido no lançamento pelo contrato — seguiu para ${
+        autorizacao.situacao === SITUACAO_A_PAGAR ? "pagamento" : "autorização"
+      }.`,
+      // A análise da criação já viu a nota.
+      { arquivo_nota_fiscal: caminhoNota, reavaliada: true }
+    )
+  }
+  return { geradas: novos.length, puladas, situacao: autorizacao.situacao }
 }
 
 /**

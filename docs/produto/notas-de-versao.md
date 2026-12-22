@@ -4,11 +4,15 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro
+## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos: nota fiscal junto do lançamento do pagamento
 
 ### Meu perfil
 
 - Meu caixa: o quadro Quem está com dinheiro guarda a quem você entregou dinheiro (nome, valor e data; a pessoa não precisa de cadastro), há quantos dias, e quanto deve haver na gaveta. É só um lembrete seu: ninguém mais vê, e o saldo, o extrato e a prestação de contas não mudam.
+
+### Aquisição
+
+- Contratos: ao registrar um pagamento avulso, ou gerar uma única parcela, dá para anexar a nota fiscal no mesmo formulário (opcional). A parcela no valor contratado, com a nota, já segue para pagamento; sem a nota, tudo continua como antes e ela pode ser anexada depois.
 
 ## 21/12/2026 — Custeio: dois níveis de acesso e convidado do cadastro de fornecedores; Retrospectiva 2026: votos nas assembleias e prazo da faixa no painel; Pergunte à IA: ocultar por 7 dias
 

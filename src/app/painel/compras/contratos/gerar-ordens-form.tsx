@@ -12,6 +12,7 @@ import {
   FORMAS_ORDEM_CONTRATO,
   ROTULO_FORMA_CONTRATO,
 } from "@/lib/compras-constantes"
+import { ACEITA_NOTA, LIMITE_ENVIO, prepararArquivo } from "@/lib/arquivo-envio"
 import type { EstadoComApontamentos } from "@/lib/auditoria-confirmacao"
 import type { ContaFornecedor, PixFornecedor } from "@/lib/db/compras-pagamento"
 import {
@@ -96,6 +97,11 @@ export function GerarOrdensForm({
   const [quantidade, setQuantidade] = useState(() =>
     String(parcelasSugeridas(sugerir("mensal"), vigenciaTermino, "mensal"))
   )
+  const [erroNota, setErroNota] = useState<string | null>(null)
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null)
+  // Um pagamento só: a nota pode ir junto (Ajudas, sem modo, não recebe nota aqui).
+  const parcelaUnica = modo === "parcelas" && Number(quantidade) === 1
+  const aceitaNota = avulso || parcelaUnica
   const hojeIso = hoje.slice(0, 10)
   const noPassado = Boolean(primeiro) && primeiro < hojeIso
   const antesDaUltima = Boolean(primeiro && ultimoVencimento) && primeiro <= (ultimoVencimento ?? "")
@@ -133,6 +139,15 @@ export function GerarOrdensForm({
       // ajuste (boletos inclusive), e com `action=` o React o limparia.
       onSubmit={(e) => {
         e.preventDefault()
+        // Nota e boleto vão no mesmo envio, que tem teto de ~4 MB.
+        const total = [...e.currentTarget.querySelectorAll<HTMLInputElement>("input[type=file]")]
+          .flatMap((i) => [...(i.files ?? [])])
+          .reduce((soma, a) => soma + a.size, 0)
+        if (total > LIMITE_ENVIO) {
+          setErroEnvio("Os arquivos passam de 3,8 MB juntos. Envie arquivos menores ou anexe a nota depois, na linha da ordem.")
+          return
+        }
+        setErroEnvio(null)
         const dados = new FormData(e.currentTarget)
         startTransition(() => formAction(dados))
       }}
@@ -143,9 +158,9 @@ export function GerarOrdensForm({
       {avulso && <input type="hidden" name="periodicidade" value="unica" />}
       <ConfirmacaoAuditoria estado={estado} formRef={formRef} pendente={pendente} />
 
-      {estado.erro && (
+      {(erroEnvio ?? estado.erro) && (
         <Alert variant="destructive">
-          <AlertDescription>{estado.erro}</AlertDescription>
+          <AlertDescription>{erroEnvio ?? estado.erro}</AlertDescription>
         </Alert>
       )}
 
@@ -301,6 +316,30 @@ export function GerarOrdensForm({
           />
         )}
       </div>
+
+      {aceitaNota && (
+        <div className="grid gap-1.5 md:max-w-xl">
+          <Label htmlFor="nota">Nota fiscal (opcional)</Label>
+          <Input
+            id="nota"
+            name="nota"
+            type="file"
+            accept={ACEITA_NOTA}
+            aria-describedby="nota_dica"
+            onChange={async (e) => {
+              const { erro } = await prepararArquivo(e.currentTarget)
+              setErroNota(erro ?? null)
+            }}
+          />
+          <p id="nota_dica" className="text-muted-foreground text-xs">
+            PDF ou imagem.{" "}
+            {avulso
+              ? "Se ainda não tem a nota, registre assim mesmo e anexe depois, na linha da ordem."
+              : "Com a nota, a parcela no valor contratado já segue para pagamento; confira se o valor acima é o da nota. Sem ela, a parcela fica aguardando a nota."}
+          </p>
+          {erroNota && <p className="text-destructive text-xs">{erroNota}</p>}
+        </div>
+      )}
 
       <p className="text-muted-foreground text-xs">
         {modo === "parcelas" ? (
