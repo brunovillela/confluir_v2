@@ -12,6 +12,8 @@ import { listarContatos, type ContaBancaria } from "@/lib/db/fornecedores"
 import { formatarCnpjCpf } from "@/lib/formato"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { ContaForm, ContatoForm } from "@/app/painel/compras/fornecedores/fornecedor-forms"
+import { TrilhaPropria } from "@/components/layout/trilha-rotulos"
+import { tenantAtual } from "@/lib/tenant"
 
 import { salvarContaConvidadoAction, salvarContatoConvidadoAction } from "../../actions"
 
@@ -47,6 +49,16 @@ export default async function ConvidadoPage({
   ])
   const contas = (contasBrutas ?? []) as ContaBancaria[]
   const voltar = brutos.voltar && /^[0-9a-f-]{36}$/i.test(brutos.voltar) ? brutos.voltar : null
+  // Código do custeio de origem para a trilha (a lista antiga de convidados
+  // não existe mais: o degrau "Convidados" levava ao cadastro de um novo).
+  const { data: origem } = voltar
+    ? await admin
+        .from("institucional_custeios")
+        .select("codigo")
+        .eq("id", voltar)
+        .eq("emp_proprietaria_id", await tenantAtual())
+        .maybeSingle()
+    : { data: null }
   const aqui = `/painel/institucional/custeios/convidados/${id}${voltar ? `?voltar=${voltar}` : ""}`
   const com = (p: string) => `${aqui}${voltar ? "&" : "?"}${p}`
   const contatoParam = brutos.contato ?? ""
@@ -54,6 +66,16 @@ export default async function ConvidadoPage({
 
   return (
     <>
+      <TrilhaPropria
+        degraus={[
+          { titulo: "Institucional", href: "/painel/institucional" },
+          { titulo: "Custeio institucional", href: "/painel/institucional/custeios" },
+          ...(voltar
+            ? [{ titulo: origem?.codigo ? String(origem.codigo) : "Custeio", href: `/painel/institucional/custeios/${voltar}` }]
+            : []),
+          { titulo: convidado.nome, href: `/painel/institucional/custeios/convidados/${id}` },
+        ]}
+      />
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
           <Link href={voltar ? `/painel/institucional/custeios/${voltar}` : "/painel/institucional/custeios"}>

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 
+import { TrilhaPropria } from "@/components/layout/trilha-rotulos"
+
 import { ConvidadoForm } from "../convidado-form"
 
 export const metadata: Metadata = { title: "Novo convidado — Confluir" }
@@ -14,6 +16,15 @@ export default async function NovoConvidadoPage() {
   await requirePermissao("custeio_institucional_edicao")
   return (
     <>
+      {/* Sem o degrau "Convidados": a lista antiga não existe mais. */}
+      <TrilhaPropria
+        degraus={[
+          { titulo: "Institucional", href: "/painel/institucional" },
+          { titulo: "Custeio institucional", href: "/painel/institucional/custeios" },
+          { titulo: "Novo custeio", href: "/painel/institucional/custeios/novo" },
+          { titulo: "Novo convidado", href: "/painel/institucional/custeios/convidados/novo" },
+        ]}
+      />
       <div>
         <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
           <Link href="/painel/institucional/custeios/novo">
