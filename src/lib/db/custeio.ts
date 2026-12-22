@@ -763,7 +763,7 @@ export async function criarCusteio(
     .from("institucional_custeios")
     .insert({
       ...registro.registro,
-      codigo: `CUST-${gerarCodigoProcesso()}`,
+      codigo: gerarCodigoProcesso(),
       situacao: "rascunho",
       criado_por_id: atorId,
       excluido: false,

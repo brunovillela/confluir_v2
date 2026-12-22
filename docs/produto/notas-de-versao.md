@@ -24,6 +24,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Financeiro
 
 - Ordens de pagamento: a ordem de um custeio que você não pode abrir mostra o custeio de origem sem link, em vez de levar a uma página não encontrada.
+- Ordens de pagamento: as ordens geradas por custeio perderam o prefixo CUST- no código, inclusive as já existentes; o sufixo da parcela continua (por exemplo, 2026.1002.1610.1692-1).
 
 ### Saúde
 
@@ -43,6 +44,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Custeio institucional: o link Editar contato e contas, ao lado do convidado na página do custeio, corrige o telefone, o e-mail, a conta e a chave Pix dele sem precisar de acesso a Aquisição.
 - Custeio institucional: a página do custeio mostra quando ele foi submetido para autorização, e o alerta de custeio esperando autorização há mais de 7 dias conta dessa data; anexar a formalização depois não reinicia o prazo.
 - Custeio institucional: quem lançou o custeio também é avisado quando o Financeiro cancela a última ordem de pagamento dele (o custeio fica cancelado) e quando reabre uma ordem (o custeio volta a autorizado).
+- Custeio institucional: o código do custeio perdeu o prefixo CUST- e segue o padrão das outras origens de pagamento (por exemplo, 2026.1002.1610.1692). Os custeios já lançados também mudaram; a busca pelo número continua achando.
 - Custeio institucional: quem lançou o custeio recebe no sino o aviso de que ele foi autorizado, reprovado (com o motivo) ou cancelado por outra pessoa, com o link para ele; por e-mail, Telegram ou celular, se marcar o aviso em Meu perfil → Avisos.
 
 ### Gestão

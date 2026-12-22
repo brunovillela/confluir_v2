@@ -176,7 +176,7 @@ insert into institucional_custeios (
 ) values
   -- #1 Diretor — autorizado, recorrente (3 parcelas mensais)
   ('c0570000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111',
-   'CUST-2026.0810.0930.1501','cf000000-0000-4000-8000-000000000001',
+   '2026.0810.0930.1501','cf000000-0000-4000-8000-000000000001',
    'diretor','d1a71000-0000-4000-8000-000000000001', null, null,
    'Roberto Alves de Souza','321.654.987-00','Caixa Econômica (104)','0987','112233-4','corrente',
    '321.654.987-00','cpf','Ajuda de custo mensal para atuação sindical na base de Macaé.',
@@ -187,7 +187,7 @@ insert into institucional_custeios (
    false, now() - interval '12 days'),
   -- #2 Convidado — aguardando autorização, pontual
   ('c0570000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111',
-   'CUST-2026.0822.1412.3377','cf000000-0000-4000-8000-000000000003',
+   '2026.0822.1412.3377','cf000000-0000-4000-8000-000000000003',
    'convidado', null, null, 'cd0e0000-0000-4000-8000-000000000001',
    'Dra. Helena Martins Carvalho','123.456.789-00','Banco do Brasil (001)','1234-5','67890-1','corrente',
    'helena.martins@exemplo.org','email',
@@ -198,7 +198,7 @@ insert into institucional_custeios (
    null, null, false, now() - interval '2 days'),
   -- #3 Filiado demitido político — rascunho, pontual
   ('c0570000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111',
-   'CUST-2026.0824.1105.0912','cf000000-0000-4000-8000-000000000002',
+   '2026.0824.1105.0912','cf000000-0000-4000-8000-000000000002',
    'filiado', null, 'f1110000-0000-4000-8000-000000000001', null,
    'Carlos Eduardo Nogueira','456.789.123-00','Bradesco (237)','4455','778899-0','corrente',
    null,null,'Auxílio a filiado demitido em razão de atividade sindical, sob apuração.',
@@ -229,7 +229,7 @@ insert into ordens_pagamento (
   excluido, created_at
 ) values
   ('eec00000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111',
-   'CUST-2026.0810.0930.1501-1',
+   '2026.0810.0930.1501-1',
    'Ajuda de custo mensal para atuação sindical na base de Macaé. — parcela 1/3 (venc. 05/09/2026)',
    'Custeio','Paga', 1500.00, 1500.00, date '2026-09-05', date '2026-09-04',
    'Roberto Alves de Souza','321.654.987-00',
@@ -237,7 +237,7 @@ insert into ordens_pagamento (
    true, date '2026-09-01', '22222222-2222-4222-8222-222222222222',
    false, now() - interval '10 days'),
   ('eec00000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111',
-   'CUST-2026.0810.0930.1501-2',
+   '2026.0810.0930.1501-2',
    'Ajuda de custo mensal para atuação sindical na base de Macaé. — parcela 2/3 (venc. 05/10/2026)',
    'Custeio','A pagar', 1500.00, null, date '2026-10-05', null,
    'Roberto Alves de Souza','321.654.987-00',
@@ -245,7 +245,7 @@ insert into ordens_pagamento (
    true, date '2026-09-01', '22222222-2222-4222-8222-222222222222',
    false, now() - interval '10 days'),
   ('eec00000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111',
-   'CUST-2026.0810.0930.1501-3',
+   '2026.0810.0930.1501-3',
    'Ajuda de custo mensal para atuação sindical na base de Macaé. — parcela 3/3 (venc. 05/11/2026)',
    'Custeio','Em autorização', 1500.00, null, date '2026-11-05', null,
    'Roberto Alves de Souza','321.654.987-00',
