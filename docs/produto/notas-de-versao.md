@@ -4,7 +4,11 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor
+## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda
+
+### Geral
+
+- Painel: em Tarefas pendentes, clicar na tarefa abre a página dela em Demandas, e "abrir" leva à lista das que estão em aberto (para quem tem acesso a Demandas ou Tarefas).
 
 ### Aquisição
 

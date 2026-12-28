@@ -65,6 +65,8 @@ function diaSaoPaulo(iso: string | null): string {
 export async function AbaDia({ sessao }: { sessao: SessaoPainel }) {
   const uid = sessao.usuario.id as string
   const veAgenda = podeAcessar(sessao.permissoes, "ferramentas_agendas")
+  // A mesma régua da página da demanda: sem acesso, a linha fica sem link.
+  const abreDemandas = podeAcessar(sessao.permissoes, "ferramentas_demandas", ["ferramentas_tarefas"])
   const [resumo, noticias, meuCaixa, org, resumoIA, condutor, viagens, diarias] = await Promise.all([
     resumoPainel(uid),
     ultimasNoticias(9),
@@ -141,21 +143,39 @@ export async function AbaDia({ sessao }: { sessao: SessaoPainel }) {
         )}
 
         {resumo.tarefas.length > 0 && (
-          <CartaoHud titulo="Tarefas pendentes" descricao="Demandas em aberto" icone={ClipboardList}>
+          <CartaoHud
+            titulo="Tarefas pendentes"
+            descricao="Demandas em aberto"
+            icone={ClipboardList}
+            href={abreDemandas ? "/painel/ferramentas/demandas?situacao=abertas" : undefined}
+          >
             <ListaHud vazio="">
-              {resumo.tarefas.map((t) => (
-                <li key={t.id} className="grid gap-0.5 py-2 text-sm first:pt-0 last:pb-0">
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="truncate font-medium">{t.nome ?? "(sem título)"}</span>
-                    <Badge variant="outline" className="text-muted-foreground shrink-0">
-                      {t.situacao ?? "A fazer"}
-                    </Badge>
-                  </span>
-                  <span className="text-muted-foreground truncate text-xs">
-                    {[t.descricao, t.responsavel, t.prazo && `prazo ${formatarData(t.prazo)}`].filter(Boolean).join(" · ") || "—"}
-                  </span>
-                </li>
-              ))}
+              {resumo.tarefas.map((t) => {
+                const linha = (
+                  <>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium group-hover:underline">{t.nome ?? "(sem título)"}</span>
+                      <Badge variant="outline" className="text-muted-foreground shrink-0">
+                        {t.situacao ?? "A fazer"}
+                      </Badge>
+                    </span>
+                    <span className="text-muted-foreground truncate text-xs">
+                      {[t.descricao, t.responsavel, t.prazo && `prazo ${formatarData(t.prazo)}`].filter(Boolean).join(" · ") || "—"}
+                    </span>
+                  </>
+                )
+                return (
+                  <li key={t.id} className="py-2 text-sm first:pt-0 last:pb-0">
+                    {abreDemandas ? (
+                      <Link href={`/painel/ferramentas/demandas/${t.id}`} className="group grid gap-0.5">
+                        {linha}
+                      </Link>
+                    ) : (
+                      <div className="grid gap-0.5">{linha}</div>
+                    )}
+                  </li>
+                )
+              })}
             </ListaHud>
           </CartaoHud>
         )}
