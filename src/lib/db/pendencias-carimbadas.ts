@@ -8,7 +8,8 @@ import { pendenciasSeparadasDoUsuario, type Pendencia } from "@/lib/db/pendencia
  * cálculo começou. É o carimbo que decide quem é mais nova quando duas fontes
  * disputam no navegador: o layout, a página do painel e a consulta periódica
  * (ver ContadoresProvider). Lista vazia vem com `em: 0` — perde para qualquer
- * outra.
+ * outra. Lista incompleta (contagem cortada pelo tempo limite) vem com `em: 1`:
+ * aparece se não houver nada, mas não toma o lugar de uma completa.
  */
 export type PendenciasCarimbadas = {
   lista: Pendencia[]
@@ -19,8 +20,8 @@ export type PendenciasCarimbadas = {
 
 export async function pendenciasCarimbadas(sessao: SessaoPainel): Promise<PendenciasCarimbadas> {
   const em = Date.now()
-  const { minhas, outras } = await pendenciasSeparadasDoUsuario(sessao)
-  return { lista: minhas, outras, em }
+  const { minhas, outras, incompleta } = await pendenciasSeparadasDoUsuario(sessao)
+  return { lista: minhas, outras, em: incompleta ? 1 : em }
 }
 
 export const SEM_PENDENCIAS: PendenciasCarimbadas = { lista: [], em: 0 }

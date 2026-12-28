@@ -9,6 +9,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Geral
 
 - Painel: em Tarefas pendentes, clicar na tarefa abre a página dela em Demandas, e "abrir" leva à lista das que estão em aberto (para quem tem acesso a Demandas ou Tarefas).
+- Caixa de entrada: se uma das contagens demora a responder, o sistema tenta de novo e segue sem ela. As páginas do painel não ficam mais presas esperando, e o número se completa sozinho em seguida.
 
 ### Meu perfil
 

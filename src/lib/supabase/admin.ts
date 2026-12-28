@@ -11,6 +11,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env"
 import { usuarioIdAtual } from "@/lib/sessao-atual"
 import { reduzirParaArmazenar } from "@/lib/reducao-arquivo"
 import { conferirArquivo } from "@/lib/uploads"
+import { fetchLimitado } from "@/lib/supabase/leitura-limitada"
 import { escrevePeloTenant } from "@/lib/supabase/tabelas-tenant"
 import { tenantAtual } from "@/lib/tenant"
 
@@ -151,7 +152,7 @@ export async function createAdminClient(): Promise<SupabaseClient> {
       fetch: (entrada, init) => {
         const cabecalhos = new Headers(init?.headers ?? (entrada instanceof Request ? entrada.headers : undefined))
         cabecalhos.set("Authorization", `Bearer ${jwtDoTenant(tenantId)}`)
-        return fetch(entrada, { ...init, headers: cabecalhos })
+        return fetchLimitado(entrada, { ...init, headers: cabecalhos })
       },
     },
   })

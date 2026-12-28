@@ -31,6 +31,7 @@ import { podeAcessar, type Permissoes } from "@/lib/permissoes"
 import { separarPorResponsavel } from "@/lib/caixa-filas"
 import { filasAcompanhadas, lerResponsaveis } from "@/lib/db/caixa-responsaveis"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { comLimiteDeLeitura, comTeto } from "@/lib/supabase/leitura-limitada"
 import { tenantAtual } from "@/lib/tenant"
 import { DIAS_OFICIO_PARADO } from "@/lib/oficios-constantes"
 
@@ -102,6 +103,11 @@ export type AmbientePendencias = {
   comAntigas?: boolean
 }
 
+/** Cada leitura das contagens: passou disto, corta e repete uma vez em outra conexão. */
+const LIMITE_LEITURA_MS = 6_000
+/** Cada fila inteira: passou disto, sai da lista desta vez. */
+const TETO_FILA_MS = 15_000
+
 async function contar(client: SupabaseClient, tabela: string, montar: Montar): Promise<number | null> {
   try {
     const { count, error } = await montar(client.from(tabela))
@@ -131,17 +137,20 @@ export async function pendenciasPara(amb: AmbientePendencias): Promise<Pendencia
 /** A Caixa (minhas) e as filas que a pessoa só pode ver (outras). */
 export async function pendenciasSeparadas(
   amb: AmbientePendencias
-): Promise<{ minhas: Pendencia[]; outras: Pendencia[] }> {
-  const [lista, responsaveis, acompanha] = await Promise.all([
-    todasAsPendencias(amb),
-    lerResponsaveis(amb.client, amb.emp),
-    amb.usuarioId ? filasAcompanhadas(amb.client, amb.emp, amb.usuarioId) : Promise.resolve(new Set<string>()),
-  ])
+): Promise<{ minhas: Pendencia[]; outras: Pendencia[]; /** Alguma contagem ficou sem resposta no tempo limite. */ incompleta: boolean }> {
+  const { valor, estourou: incompleta } = await comLimiteDeLeitura(LIMITE_LEITURA_MS, () =>
+    Promise.all([
+      todasAsPendencias(amb),
+      lerResponsaveis(amb.client, amb.emp),
+      amb.usuarioId ? filasAcompanhadas(amb.client, amb.emp, amb.usuarioId) : Promise.resolve(new Set<string>()),
+    ])
+  )
+  const [lista, responsaveis, acompanha] = valor
   const { minhas, outras } = separarPorResponsavel(lista, amb.usuarioId, responsaveis, acompanha)
   // A marca "sem responsável" é um recado para quem pode nomear; para os
   // outros seria só ruído (no começo, toda fila de equipe está assim).
-  if (podeAcessar(amb.permissoes, "permissoes", ["gestao_sistema"])) return { minhas, outras }
-  return { minhas: minhas.map((p) => (p.semResponsavel ? { ...p, semResponsavel: undefined } : p)), outras }
+  if (podeAcessar(amb.permissoes, "permissoes", ["gestao_sistema"])) return { minhas, outras, incompleta }
+  return { minhas: minhas.map((p) => (p.semResponsavel ? { ...p, semResponsavel: undefined } : p)), outras, incompleta }
 }
 
 /** Todas as fontes a que a pessoa tem acesso, sem olhar o responsável. */
@@ -1249,15 +1258,19 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
     }
   }
 
+  const contarFonte = async (f: Fonte): Promise<{ quantidade: number | null; antigas?: number }> => {
+    if (f.contarCom) return { quantidade: await f.contarCom() }
+    const quantidade = await contar(client, f.tabela, f.montar)
+    if (!amb.comAntigas || !quantidade) return { quantidade }
+    // Tabela sem created_at → a consulta falha → sem a informação (não derruba).
+    const antigas = await contar(client, f.tabela, (q) => f.montar(q).lt("created_at", limite))
+    return { quantidade, antigas: antigas ?? undefined }
+  }
   const contagens = await Promise.all(
-    fontes.map(async (f) => {
-      if (f.contarCom) return { quantidade: await f.contarCom(), antigas: undefined }
-      const quantidade = await contar(client, f.tabela, f.montar)
-      if (!amb.comAntigas || !quantidade) return { quantidade, antigas: undefined }
-      // Tabela sem created_at → a consulta falha → sem a informação (não derruba).
-      const antigas = await contar(client, f.tabela, (q) => f.montar(q).lt("created_at", limite))
-      return { quantidade, antigas: antigas ?? undefined }
-    })
+    fontes.map(
+      async (f) =>
+        (await comTeto(TETO_FILA_MS, contarFonte(f), () => console.error(`pendências: ${f.chave} sem resposta no tempo limite`))) ?? { quantidade: null }
+    )
   )
   return fontes
     .map((f, i) => ({
@@ -1317,7 +1330,7 @@ export const pendenciasDoUsuario = cache(async (sessao: SessaoPainel): Promise<P
 
 /** Cacheada por requisição: a Caixa e o bloco "Outras filas" saem da mesma conta. */
 export const pendenciasSeparadasDoUsuario = cache(
-  async (sessao: SessaoPainel): Promise<{ minhas: Pendencia[]; outras: Pendencia[] }> => {
+  async (sessao: SessaoPainel): Promise<{ minhas: Pendencia[]; outras: Pendencia[]; incompleta: boolean }> => {
     return pendenciasSeparadas({
       client: await createAdminClient(),
       emp: await tenantAtual(),
