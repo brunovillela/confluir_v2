@@ -64,6 +64,13 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-28",
+    titulo: "Aquisição: cancelar o lançamento de compra do setor",
+    itens: [
+      { modulo: "Aquisição", texto: "Cancelar lançamento agora vale também para a compra feita pelo setor de Aquisição, e não só para a compra direta: lançada em duplicidade ou por engano, ela é cancelada junto com as ordens que não foram pagas pelo banco. Podem cancelar o comprador, quem edita compras e o Financeiro." },
+    ],
+  },
+  {
     id: "2026-12-22",
     titulo: "Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento; Uso fora do expediente: marcar como visto",
     itens: [

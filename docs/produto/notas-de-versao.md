@@ -4,6 +4,12 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor
+
+### Aquisição
+
+- Cancelar lançamento agora vale também para a compra feita pelo setor de Aquisição, e não só para a compra direta: lançada em duplicidade ou por engano, ela é cancelada junto com as ordens que não foram pagas pelo banco. Podem cancelar o comprador, quem edita compras e o Financeiro.
+
 ## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento; Uso fora do expediente: marcar como visto
 
 ### Meu perfil

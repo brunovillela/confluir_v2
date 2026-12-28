@@ -23,7 +23,7 @@ import { cancelarLancamentoAction } from "./actions"
 type Estado = { erro?: string; ok?: string; avisos?: string[] }
 
 /**
- * Compra direta lançada por engano (10/12/2026): cancela a compra, as ordens
+ * Compra lançada por engano (10/12/2026): cancela a compra, as ordens
  * e o débito do caixa. A análise (o que trava, o que acontece) vem do servidor.
  */
 export function CancelarLancamentoBotao({

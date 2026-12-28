@@ -796,8 +796,9 @@ export async function usarValorDasOrdensAction(_prev: EstadoForm, formData: Form
 }
 
 /**
- * Cancelar lançamento (10/12/2026): compra direta lançada por engano. Quem
- * lança compras (no escopo do processo), o comprador ou o Financeiro.
+ * Cancelar lançamento (10/12/2026): compra lançada por engano. Quem lança
+ * compras (no escopo do processo), o comprador ou o Financeiro. A compra do
+ * setor de Aquisição exige mais que a permissão de aquisição direta.
  */
 export async function cancelarLancamentoAction(
   _prev: EstadoForm,
@@ -813,7 +814,13 @@ export async function cancelarLancamentoAction(
   if (!podeAcessar(sessao.permissoes, "aquisicoes_comprador") && !podeAcessar(sessao.permissoes, "financeiro_pagamento")) {
     await garantirEscopoDoProcesso(sessao.usuario.id, processoId)
   }
-  const { cancelarLancamentoCompra } = await import("@/lib/db/compras-cancelar-lancamento")
+  const { cancelarLancamentoCompra, compraDoSetor } = await import("@/lib/db/compras-cancelar-lancamento")
+  if (
+    !podeAcessar(sessao.permissoes, "aquisicoes_compras_edicao", ["aquisicoes_comprador", "financeiro_pagamento"]) &&
+    (await compraDoSetor(processoId))
+  ) {
+    return { erro: "Esta compra foi feita pelo setor de Aquisição: peça o cancelamento ao setor ou ao Financeiro." }
+  }
   const r = await cancelarLancamentoCompra(processoId, sessao.usuario.id, texto(formData, "motivo"))
   if (r.erro) return { erro: r.erro }
   revalidarProcesso(processoId)

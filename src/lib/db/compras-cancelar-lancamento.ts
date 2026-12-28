@@ -9,13 +9,17 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
 
 /**
- * CANCELAR LANÇAMENTO (10/12/2026). Compra direta lançada por engano (em
+ * CANCELAR LANÇAMENTO (10/12/2026). Compra lançada por engano (em
  * duplicidade, no valor errado, relançada depois): cancela a compra, as ordens
  * dela e — paga em dinheiro pelo caixa — o débito do caixa, num passo só.
  *
  * Antes não havia caminho: a ordem paga não se cancela, e quem lançou usava
  * "Compra cancelada pelo vendedor", que manda a devolução para o banco e deixa
  * o caixa debitado (compra 2026.1207.1644.1106, R$ 485 no caixa da Simone).
+ *
+ * Desde 28/12/2026 vale também para a compra do setor de Aquisição já comprada
+ * (as não compradas têm o "Cancelar processo"). Fica de fora a que veio do
+ * sistema antigo: lá a ordem que a pagou pode não estar ligada a ela.
  *
  * Trava quando o dinheiro saiu de fato e precisa voltar por outro caminho:
  * ordem paga pelo banco, pelo cartão ou em pagamento (Processando); mês
@@ -50,13 +54,16 @@ export async function analisarCancelamentoLancamento(processoId: string): Promis
 
   const { data: proc } = await admin
     .from("compras_solicitacoes")
-    .select("id, aquisicao_direta, comprado, cancelado")
+    .select("id, aquisicao_direta, comprado, cancelado, bubble_id")
     .eq("id", processoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
   if (!proc) return vazio("Processo não encontrado.")
   if (proc.cancelado) return vazio("A compra já está cancelada.")
-  if (proc.aquisicao_direta !== true || !proc.comprado) return vazio("Só a compra direta já registrada tem o cancelamento do lançamento.")
+  if (!proc.comprado) return vazio("A compra ainda não foi registrada como comprada: use Cancelar processo.")
+  if (proc.aquisicao_direta !== true && (proc.aquisicao_direta !== false || proc.bubble_id)) {
+    return vazio("A compra veio do sistema antigo: a ordem que a pagou pode não estar ligada a ela. Fale com o Financeiro.")
+  }
 
   const { data: forns } = await admin.from("compras_fornecimentos").select("id, cancelamento_desfecho").eq("processo_id", processoId)
   if ((forns ?? []).some((f) => f.cancelamento_desfecho)) {
@@ -138,7 +145,7 @@ export async function cancelarLancamentoCompra(
   if (a.bloqueio) return { erro: a.bloqueio }
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const texto_ = `Lançamento cancelado por engano: ${motivoLimpo}`.slice(0, 1000)
+  const texto_ = `Lançamento feito por engano, cancelado: ${motivoLimpo}`.slice(0, 1000)
   const agora = new Date().toISOString()
 
   // Ordens pagas pelo caixa: desfaz o pagamento e cancela o débito.
@@ -174,6 +181,18 @@ export async function cancelarLancamentoCompra(
     .eq("emp_proprietaria_id", emp)
   if (error) return { erro: `As ordens foram canceladas, mas a compra não: ${mensagemErro(error)}` }
   return { avisos: a.avisos.length ? a.avisos : undefined }
+}
+
+/** Compra feita pelo setor de Aquisição (não é aquisição direta). */
+export async function compraDoSetor(processoId: string): Promise<boolean> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("compras_solicitacoes")
+    .select("aquisicao_direta")
+    .eq("id", processoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  return data?.aquisicao_direta !== true
 }
 
 /** Texto curto para a tela: o que o cancelamento vai fazer com as ordens. */

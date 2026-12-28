@@ -293,12 +293,14 @@ export default async function ProcessoCompraPage({
       "aquisicoes_compra_direta",
     ])
 
-  // Cancelar lançamento (10/12/2026): compra direta lançada por engano.
+  // Cancelar lançamento (10/12/2026): compra lançada por engano. A do setor de
+  // Aquisição (28/12) não se cancela só com a permissão de aquisição direta.
   const lancamento =
-    processo.aquisicao_direta === true &&
+    (processo.aquisicao_direta === true || (processo.aquisicao_direta === false && !processo.legado)) &&
     processo.comprado &&
     !processo.cancelado &&
-    (podeAjustar || podeAcessar(sessao.permissoes, "financeiro_pagamento"))
+    (podeAcessar(sessao.permissoes, "aquisicoes_compras_edicao", ["aquisicoes_comprador", "financeiro_pagamento"]) ||
+      (processo.aquisicao_direta === true && podeAjustar))
       ? await analisarCancelamentoLancamento(processo.id)
       : null
 
