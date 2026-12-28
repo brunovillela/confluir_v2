@@ -1,7 +1,7 @@
 "use client"
 
 import { type ReactNode, useActionState, useEffect, useState } from "react"
-import { Check, Link2, Loader2, Pencil, Plus, RotateCcw, Save, Trash2, Unlink, X } from "lucide-react"
+import { Check, Link2, Loader2, Pencil, Play, Plus, RotateCcw, Save, Trash2, Undo2, Unlink, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -39,6 +39,7 @@ import {
   desvincularTarefaAction,
   editarTarefaAction,
   excluirTarefaAction,
+  moverTarefaAction,
   opcoesDeProcedimentoAction,
   vincularTarefaAction,
 } from "./actions"
@@ -276,6 +277,30 @@ export function ToggleTarefa({
           <Check />
         )}
       </Button>
+      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
+    </form>
+  )
+}
+
+/** Põe a tarefa em andamento ou, se já está, de volta em A fazer (o mesmo do quadro). */
+export function IniciarTarefa({ tarefaId, titulo, emAndamento }: { tarefaId: string; titulo: string | null; emAndamento: boolean }) {
+  const [estado, formAction, pendente] = useActionState<EstadoForm>(
+    () => moverTarefaAction(tarefaId, emAndamento ? "a_fazer" : "em_andamento"),
+    {}
+  )
+  const nome = titulo ?? "(sem título)"
+  return (
+    <form action={formAction} className="inline-flex items-center gap-1">
+      {emAndamento ? (
+        <Button type="submit" variant="ghost" size="sm" disabled={pendente} dica="Voltar para A fazer" aria-label={`Voltar para A fazer: ${nome}`}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Undo2 />}
+        </Button>
+      ) : (
+        <Button type="submit" variant="outline" size="sm" disabled={pendente} aria-label={`Iniciar a tarefa: ${nome}`}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Play />}
+          Iniciar
+        </Button>
+      )}
       {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
     </form>
   )

@@ -32,7 +32,7 @@ import {
 import { ChecklistTarefa } from "./checklist-tarefa"
 import { ConversaTarefa } from "./conversa-tarefa"
 import { EtiquetasChips } from "./etiquetas-chips"
-import { AcoesTarefa, DesvincularTarefa, ToggleTarefa, type PaiFixo } from "./tarefa-forms"
+import { AcoesTarefa, DesvincularTarefa, IniciarTarefa, ToggleTarefa, type PaiFixo } from "./tarefa-forms"
 import { EstadoVazio } from "@/components/estado-vazio"
 
 const CLASSE_SITUACAO: Record<SituacaoTarefa, string> = {
@@ -97,6 +97,7 @@ export function TarefasLista({
   pai,
   vazio = "Nenhuma tarefa.",
   desvincular = false,
+  iniciar = false,
   pessoas,
 }: {
   tarefas: TarefaLinha[]
@@ -104,6 +105,8 @@ export function TarefasLista({
   vazio?: string
   /** Com `pai`: botão para tirar a tarefa da demanda/projeto (ela fica avulsa). */
   desvincular?: boolean
+  /** Mostra quais estão em andamento, com o botão Iniciar nas abertas. */
+  iniciar?: boolean
   /** Com a lista de responsáveis possíveis, cada linha ganha Editar e Excluir. */
   pessoas?: OpcaoPessoa[]
 }) {
@@ -243,9 +246,22 @@ export function TarefasLista({
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline" className={CLASSE_SITUACAO[t.situacao]}>
-                    {ROTULOS_SITUACAO_TAREFA[t.situacao]}
-                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    {/* Em andamento toma o lugar de Pendente; a atrasada mostra as duas. */}
+                    {!(iniciar && t.emAndamento && t.situacao === "pendente") && (
+                      <Badge variant="outline" className={CLASSE_SITUACAO[t.situacao]}>
+                        {ROTULOS_SITUACAO_TAREFA[t.situacao]}
+                      </Badge>
+                    )}
+                    {iniciar && t.emAndamento && (
+                      <Badge variant="outline" className="border-primary/40 text-primary">
+                        Em andamento
+                      </Badge>
+                    )}
+                    {iniciar && !t.concluido && (
+                      <IniciarTarefa tarefaId={t.id} titulo={t.titulo} emAndamento={t.emAndamento} />
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="py-1">
                   <div className="flex items-center justify-end">

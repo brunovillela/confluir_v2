@@ -17,6 +17,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Ferramentas
 
 - Demandas: a situação agora é automática e segue as tarefas. Sem nenhuma tarefa em andamento ou concluída, A fazer; com alguma em andamento ou parte delas concluída, Fazendo; com todas concluídas, Feito. Ela aparece numa etiqueta ao lado do nome da demanda, no lugar da caixa de escolha.
+- Demandas: na página da demanda, o botão Iniciar (novo) põe a tarefa em andamento; a seta ao lado a devolve para A fazer.
 
 ## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento; Uso fora do expediente: marcar como visto
 
