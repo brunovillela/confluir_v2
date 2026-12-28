@@ -291,7 +291,7 @@ export async function recusaDeElaborar(usuarioId: string, departamentos: string[
 }
 
 /** O documento controlado: papel, tipo e a revisão de que se parte. */
-async function baseDoDocumento(documentoId: string, situacao: "rascunho" | "vigente") {
+async function baseDoDocumento(documentoId: string, situacao: "rascunho" | "aberta" | "vigente") {
   if (!UUID.test(documentoId)) return null
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -305,9 +305,9 @@ async function baseDoDocumento(documentoId: string, situacao: "rascunho" | "vige
   if (!d) return null
   const { data: v } = await admin
     .from("fa_documentos_versao")
-    .select("id, codigo, numero")
+    .select("id, codigo, numero, titulo, motivo, config_id")
     .eq("documento_id", documentoId)
-    .eq("situacao", situacao)
+    .in("situacao", situacao === "aberta" ? ["rascunho", "em_aprovacao", "aguardando_assinatura"] : [situacao])
     .maybeSingle()
   const departamentos = v ? ((await departamentosDasVersoes(admin, [String(v.id)])).get(String(v.id)) ?? []) : []
   return {
@@ -316,6 +316,9 @@ async function baseDoDocumento(documentoId: string, situacao: "rascunho" | "vige
     versaoId: v ? String(v.id) : null,
     codigo: texto(v?.codigo),
     numero: typeof v?.numero === "number" ? v.numero : null,
+    titulo: texto(v?.titulo) ?? "",
+    motivo: texto(v?.motivo) ?? "",
+    configId: texto(v?.config_id),
     departamentos,
   }
 }
@@ -326,7 +329,7 @@ async function baseDoDocumento(documentoId: string, situacao: "rascunho" | "vige
  * regra da entidade pedir, faz parte do departamento.
  */
 export async function recusaDeEditar(documentoId: string, usuarioId: string, p: { edita: boolean; gestao: boolean }): Promise<string | null> {
-  const base = await baseDoDocumento(documentoId, "rascunho")
+  const base = await baseDoDocumento(documentoId, "aberta")
   if (base?.norteador) return p.gestao ? null : "O procedimento de documentos é cuidado pela gestão de Documentos."
   if (!p.edita) return "Você não tem permissão para editar este documento."
   if (!base) return null
@@ -406,6 +409,60 @@ export async function atualizarPelasRegras(documentoId: string, usuarioId: strin
   return { erro }
 }
 
+function lerNumero(campo: string): { informado: number | null; erro?: string } {
+  const informado = campo ? Number(campo) : null
+  if (informado !== null && (!Number.isInteger(informado) || informado < 1 || informado > 99999))
+    return { informado: null, erro: "O número do documento vai de 1 a 99999." }
+  return { informado }
+}
+
+/** Rascunho cujo número a gestão confirma, pelas regras em vigor (null = não se aplica). */
+export async function numeroAConfirmar(documentoId: string): Promise<{ versaoId: string; numero: number | null; codigo: string | null } | null> {
+  const vigor = await regrasEmVigor()
+  if (vigor?.regras.codigo.confirma !== "gestao") return null
+  const base = await baseDoDocumento(documentoId, "rascunho")
+  if (!base?.versaoId || base.norteador || base.configId !== vigor.configId) return null
+  return { versaoId: base.versaoId, numero: base.numero, codigo: base.codigo }
+}
+
+/**
+ * A gestão confirma o número sem abrir o texto: ela pode não ser do
+ * departamento nem ter acesso ao documento restrito. Quem confirma não vira
+ * autor, para continuar podendo aprovar.
+ */
+export async function confirmarNumero(
+  documentoId: string,
+  versaoId: string,
+  numero: string,
+  usuarioId: string
+): Promise<{ codigo?: string; erro?: string }> {
+  const [vigor, base, aConfirmar] = await Promise.all([regrasEmVigor(), baseDoDocumento(documentoId, "rascunho"), numeroAConfirmar(documentoId)])
+  if (!vigor || !base || aConfirmar?.versaoId !== versaoId) return { erro: "Este rascunho não espera a confirmação do número. Recarregue a página." }
+  const { informado, erro: numeroInvalido } = lerNumero(numero)
+  if (numeroInvalido) return { erro: numeroInvalido }
+  const c = await definirCodigo({ regras: vigor.regras, tipo: base.tipo, departamentos: base.departamentos, informado, atual: base, gestao: true })
+  if (c.erro !== undefined) return { erro: c.erro }
+  const { erro } = await rpc("fa_documento_salvar_cabecalho", {
+    p_versao: versaoId,
+    p_usuario: null,
+    p_titulo: base.titulo,
+    p_codigo: c.codigo ?? "",
+    p_motivo: base.motivo,
+    p_departamentos: base.departamentos,
+    p_numero: c.numero,
+  })
+  if (erro) return { erro }
+  const evento = await rpc("fa_documento_evento", {
+    p_documento: documentoId,
+    p_versao: versaoId,
+    p_tipo: "numero_confirmado",
+    p_detalhe: c.codigo,
+    p_usuario: usuarioId,
+  })
+  if (evento.erro) console.error("Número confirmado sem registro no histórico:", versaoId, evento.erro)
+  return { codigo: c.codigo ?? undefined }
+}
+
 export async function salvarCabecalho(
   documentoId: string,
   versaoId: string,
@@ -419,9 +476,8 @@ export async function salvarCabecalho(
   if (departamentos.length === 0) return { erro: "Escolha pelo menos um departamento." }
   const recusa = await recusaDeElaborar(usuarioId, departamentos)
   if (recusa) return { erro: recusa }
-  const informado = d.numero ? Number(d.numero) : null
-  if (informado !== null && (!Number.isInteger(informado) || informado < 1 || informado > 99999))
-    return { erro: "O número do documento vai de 1 a 99999." }
+  const { informado, erro: numeroInvalido } = lerNumero(d.numero)
+  if (numeroInvalido) return { erro: numeroInvalido }
   const c = await definirCodigo({ regras: vigor.regras, tipo: base.tipo, departamentos, informado, atual: base, gestao: d.gestao })
   if (c.erro !== undefined) return { erro: c.erro }
   const { erro } = await rpc("fa_documento_salvar_cabecalho", {

@@ -24,7 +24,7 @@ import {
 } from "@/lib/db/documentos"
 import { hojeSP } from "@/lib/db/comum"
 import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
-import { aprovadorDaRevisao, departamentosParaDocumento } from "@/lib/db/documentos-controlados"
+import { aprovadorDaRevisao, departamentosParaDocumento, numeroAConfirmar, recusaDeEditar } from "@/lib/db/documentos-controlados"
 import { documentosARevisar } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_EVENTO, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, valeDesde } from "@/lib/documentos-constantes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
@@ -38,6 +38,7 @@ import {
   retirarAcessoAction,
   retirarDaAprovacaoAction,
 } from "../actions"
+import { NumeroForm } from "../controlado-forms"
 import { DocumentoForm, IncluirAcessoForm, NovaVersaoForm } from "../documento-forms"
 
 export const metadata: Metadata = { title: "Documento — Confluir" }
@@ -90,6 +91,14 @@ export default async function DocumentoPage({
   const doc = await obterDocumento(id)
   if (!doc) notFound()
   const aqui = `${BASE}/${id}`
+  const numero = gestao && doc.controlado && doc.situacao === "ativo" ? await numeroAConfirmar(id) : null
+  const formNumero = numero && (
+    <Card>
+      <CardContent>
+        <NumeroForm documentoId={id} versaoId={numero.versaoId} numero={numero.numero} codigo={numero.codigo} />
+      </CardContent>
+    </Card>
+  )
 
   // Restrito para esta pessoa: a gestão só vê o título e quem tem acesso.
   if (!acesso.abre) {
@@ -105,12 +114,16 @@ export default async function DocumentoPage({
             Este documento é de acesso restrito e você não está na lista de quem pode abri-lo. Como gestão, você cuida de quem tem acesso.
           </AlertDescription>
         </Alert>
+        {formNumero}
         <QuemVe doc={doc} />
       </>
     )
   }
+  // Quem pode mexer no documento controlado: a permissão e a regra da entidade.
+  const recusa = doc.controlado ? await recusaDeEditar(id, String(sessao.usuario.id), { edita, gestao }) : null
+  const escreve = doc.controlado ? recusa === null : edita
 
-  if (brutos.editar === "1" && (doc.norteador ? gestao : edita)) {
+  if (brutos.editar === "1" && escreve) {
     return (
       <>
         <div>
@@ -137,8 +150,6 @@ export default async function DocumentoPage({
   const programada = doc.versoes.find((v) => v.situacao === "programada")
   const anteriores = doc.versoes.filter((v) => v !== vigente && v !== aberta && v !== programada)
   const usuarioId = String(sessao.usuario.id)
-  // O procedimento com as regras é cuidado pela gestão.
-  const escreve = doc.norteador ? gestao : edita
   const [tarefas, historico, quem, revisar] = await Promise.all([
     tarefasDoProcedimento(id),
     historicoDoDocumento(id),
@@ -228,6 +239,8 @@ export default async function DocumentoPage({
         </Alert>
       )}
 
+      {recusa && edita && ativo && !doc.norteador && <p className="text-muted-foreground text-sm">{recusa}</p>}
+
       {aberta && ativo && (
         <Card>
           <CardContent className="grid gap-3">
@@ -282,6 +295,8 @@ export default async function DocumentoPage({
         </Card>
       )}
 
+      {formNumero}
+
       <Card>
         <CardContent className="grid gap-3">
           <h2 className="font-semibold">{doc.controlado ? "Revisão vigente" : "Versão que está valendo"}</h2>
@@ -324,7 +339,7 @@ export default async function DocumentoPage({
                     </Link>
                   </Button>
                 )}
-                {edita && doc.controlado && !doc.norteador && ativo && !aberta && (
+                {escreve && doc.controlado && !doc.norteador && ativo && !aberta && (
                   <AcaoDocumento
                     acao={abrirRevisaoAction}
                     campos={{ documento_id: doc.id }}

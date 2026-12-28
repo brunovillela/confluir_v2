@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState, useId, useState } from "react"
-import { Loader2, Save, Send } from "lucide-react"
+import { Check, Loader2, Save, Send } from "lucide-react"
 
 import Link from "next/link"
 
@@ -17,11 +17,64 @@ import { Label } from "@/components/ui/label"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
+import type { EstadoForm } from "@/lib/contas"
 import { finalidadeTipo, rotuloTipo, TIPOS_REDIGIDOS, type TipoControlado } from "@/lib/documentos-constantes"
 
-import { criarControladoAction, enviarRevisaoAction, salvarCabecalhoAction, salvarParteAction } from "./actions"
+import { confirmarNumeroAction, criarControladoAction, enviarRevisaoAction, salvarCabecalhoAction, salvarParteAction } from "./actions"
 
 type Opcao = { id: string; nome: string }
+
+/** A gestão confirma o número do rascunho, sem abrir o texto. */
+export function NumeroForm({
+  documentoId,
+  versaoId,
+  numero,
+  codigo,
+}: {
+  documentoId: string
+  versaoId: string
+  numero: number | null
+  codigo: string | null
+}) {
+  const [estado, formAction, pendente] = useActionState(confirmarNumeroAction, {} as EstadoForm)
+  const envio = useEnvioFormulario(formAction, estado, { manter: true })
+  return (
+    <form action={formAction} {...envio} className="grid gap-3">
+      <div>
+        <h2 className="font-semibold">Número do documento</h2>
+        <p className="text-muted-foreground text-sm">
+          {codigo
+            ? `Código: ${codigo}.`
+            : "Falta confirmar: sem o número, o documento não pode ser enviado para aprovação. Em branco, vale o próximo da sequência."}
+        </p>
+      </div>
+      {(estado.erro ?? estado.ok) && (
+        <Alert variant={estado.erro ? "destructive" : "success"}>
+          <AlertDescription>{estado.erro ?? estado.ok}</AlertDescription>
+        </Alert>
+      )}
+      <input type="hidden" name="documento_id" value={documentoId} />
+      <input type="hidden" name="versao_id" value={versaoId} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          key={codigo ?? ""}
+          name="numero"
+          type="number"
+          min={1}
+          max={99999}
+          defaultValue={numero ?? ""}
+          placeholder="Próximo"
+          aria-label="Número do documento"
+          className="w-32"
+        />
+        <Button type="submit" size="sm" variant={codigo ? "outline" : "default"} disabled={pendente}>
+          {pendente ? <Loader2 className="animate-spin" /> : <Check />}
+          {codigo ? "Trocar número" : "Confirmar número"}
+        </Button>
+      </div>
+    </form>
+  )
+}
 
 function Departamentos({ opcoes, marcados = [], quemAprova }: { opcoes: Opcao[]; marcados?: string[]; quemAprova: string }) {
   return (

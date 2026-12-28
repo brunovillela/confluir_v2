@@ -150,6 +150,7 @@ export const ROTULO_EVENTO: Record<string, string> = {
   devolvido: "Devolvido para ajuste",
   aprovado: "Aprovado",
   assinado: "Assinado em nome da entidade",
+  numero_confirmado: "Número do documento confirmado",
   regras_atualizadas: "Rascunho atualizado pelas regras vigentes",
   descartado: "Rascunho descartado",
   cancelado: "Documento cancelado",

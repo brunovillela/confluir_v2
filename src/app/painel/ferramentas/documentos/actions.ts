@@ -26,6 +26,7 @@ import { acessoAoDocumento, versaoDoDocumento } from "@/lib/db/documentos-acesso
 import {
   abrirRevisao,
   atualizarPelasRegras,
+  confirmarNumero,
   controleAtivo,
   criarControlado,
   descartarRascunho,
@@ -251,6 +252,15 @@ export async function atualizarPelasRegrasAction(_prev: EstadoForm, formData: Fo
   if (erro) return { erro }
   revalidar(id)
   return { ok: "Rascunho atualizado." }
+}
+
+export async function confirmarNumeroAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const { id, usuarioId, erro: recusa } = await gestorDo(formData)
+  if (recusa) return { erro: recusa }
+  const { codigo, erro } = await confirmarNumero(id, texto(formData, "versao_id"), texto(formData, "numero"), usuarioId)
+  if (erro) return { erro }
+  revalidar(id)
+  return { ok: `Número confirmado: ${codigo}.` }
 }
 
 export async function salvarCabecalhoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
