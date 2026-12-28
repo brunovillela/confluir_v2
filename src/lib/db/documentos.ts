@@ -1,31 +1,37 @@
 import "server-only"
-import { lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { randomUUID } from "node:crypto"
 
-import { tenantAtual } from "@/lib/tenant"
-
-import { createAdminClient } from "@/lib/supabase/admin"
+import { hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { documentosAutorizados, revisoesAbertas } from "@/lib/db/documentos-acesso"
+import { SITUACOES_ABERTAS, valeDesde, type SituacaoDocumento, type SituacaoVersao } from "@/lib/documentos-constantes"
 import { mensagemErro } from "@/lib/erro-amigavel"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { tenantAtual } from "@/lib/tenant"
+import { casaBusca } from "@/lib/texto"
 
 /**
- * Documentos institucionais (FA Documentos). Modelo:
- *   fa_documentos (29)  ──<  fa_documentos_versao (67, arquivos)
- *   fa_documentos  >──<  fa_documentos_categorias (4)  via junction
+ * Documentos da entidade (Ferramentas › Documentos).
  *
- * ARMADILHA DE SCHEMA: `fa_documentos_versao.documento_id` tem FK para
- * `pessoal_treinamentos` (erro da migração) e está nula em todas as linhas. O
- * vínculo real versão→documento é `fa_documentos_versao.documento_raw`
- * (bubble_id) → `fa_documentos.bubble_id`. Só a JUNCTION de categorias usa o
- * id real (`fa_documentos.id`).
+ *   fa_documentos  ──<  fa_documentos_versao   (documento_id)
+ *   fa_documentos  >──<  fa_documentos_categorias  via junction
  *
- * Arquivos migrados do CDN do Bubble para o bucket `documentos` em 2026-07-21;
- * `arquivo_url` guarda o caminho no bucket (ou, para eventual legado, uma URL
- * externa — ver `urlArquivoDocumento`).
+ * Dois tipos: o COMUM (alvará, certidão, estatuto), um PDF com versões; e o
+ * CONTROLADO (texto por partes, aprovação e revisões), em
+ * documentos-controlados.ts. Uma versão está vigente por vez; quem decide a
+ * situação é o banco (gatilho na inclusão e funções fa_documento_*), nunca a
+ * data de envio. Nada se apaga: a versão sai de uso, o documento é arquivado.
+ *
+ * Quem abre cada documento (inclusive os restritos): documentos-acesso.ts.
+ *
+ * `arquivo_url` guarda o caminho no bucket `documentos` (ou, no legado, uma
+ * URL externa — ver `urlArquivoDocumento`). `documento_raw` (o bubble_id do
+ * documento) segue gravado pelo banco, em sintonia com documento_id.
  */
 
 /** URL para abrir/baixar o arquivo: externa passa direto; caminho vira signed URL. */
 export async function urlArquivoDocumento(
-  caminho: string | null
+  caminho: string | null,
+  segundos = 3600
 ): Promise<string | null> {
   if (!caminho) return null
   if (/^(https?:)?\/\//.test(caminho)) {
@@ -34,41 +40,64 @@ export async function urlArquivoDocumento(
   const admin = await createAdminClient()
   const { data } = await admin.storage
     .from("documentos")
-    .createSignedUrl(caminho, 3600)
+    .createSignedUrl(caminho, segundos)
   return data?.signedUrl ?? null
 }
 
 // ── Listagem ────────────────────────────────────────────────────────────────
 
+export type AbaDocumentos = "vigentes" | "elaboracao" | "aprovacao" | "arquivados"
+
 export type DocumentoLinha = {
   id: string
   documento: string | null
+  codigo: string | null
+  tipo: string | null
+  controlado: boolean
+  restrito: boolean
+  /** Restrito e a pessoa não está autorizada: só a gestão chega a ver a linha. */
+  semAcesso: boolean
+  visivelPerfil: boolean
+  situacao: SituacaoDocumento
   categorias: string[]
   versoes: number
   atualizadoEm: string | null
+  vigente: { id: string; nome: string | null; revisao: number | null; termino: string | null; semVigencia: boolean } | null
+  aberta: { id: string; situacao: SituacaoVersao; revisao: number | null } | null
 }
 
+type Linha = Record<string, unknown>
+
 export async function listarDocumentos(filtro: {
+  usuarioId: string
+  gestao: boolean
+  aba?: AbaDocumentos
   busca?: string
   categoriaId?: string
-} = {}): Promise<DocumentoLinha[]> {
+  tipo?: string
+  departamentoId?: string
+}): Promise<DocumentoLinha[]> {
   const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const aba = filtro.aba ?? "vigentes"
 
-  const { data: docs } = await admin
-    .from("fa_documentos")
-    .select("id, bubble_id, documento, modified_at")
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .order("documento", { ascending: true })
-
-  const documentos = docs ?? []
+  const documentos = await lerEmLotes<Linha>((de, ate) =>
+    admin
+      .from("fa_documentos")
+      .select("id, documento, codigo, tipo, controlado, restrito, visivel_perfil, situacao, modified_at")
+      .eq("emp_proprietaria_id", emp)
+      .order("documento", { ascending: true })
+      .order("id")
+      .range(de, ate)
+  )
   if (documentos.length === 0) return []
+  const temRestrito = documentos.some((d) => d.restrito === true)
+  const temBusca = Boolean(filtro.busca?.trim())
 
-  // Categorias por documento (junction usa o id real).
-  const idsDocs = documentos.map((d) => d.id)
-  // Em fatias e paginado: o PostgREST corta em 1.000 linhas (a junção não
-  // tem id — a ordem estável é o par documento/categoria).
-  const [junction, { data: cats }, versoes] = await Promise.all([
-    lerEmLotesPorIds<{ documento_id: string; categoria_id: string }>(idsDocs, (fatia, de, ate) =>
+  const [junction, { data: cats }, versoes, codigos, autorizados, abertas] = await Promise.all([
+    // Em fatias e paginado: o PostgREST corta em 1.000 linhas (a junção não
+    // tem id — a ordem estável é o par documento/categoria).
+    lerEmLotesPorIds<{ documento_id: string; categoria_id: string }>(documentos.map((d) => String(d.id)), (fatia, de, ate) =>
       admin
         .from("fa_documentos_categorias_junction")
         .select("documento_id, categoria_id")
@@ -76,67 +105,114 @@ export async function listarDocumentos(filtro: {
         .order("documento_id")
         .order("categoria_id")
         .range(de, ate)
-    ).catch(() => []),
-    admin.from("fa_documentos_categorias").select("id, nome"),
-    lerEmLotes<{ documento_raw: string | null; created_at: string | null }>((de, ate) =>
-      admin.from("fa_documentos_versao").select("id, documento_raw, created_at").order("id").range(de, ate)
-    ).catch(() => []),
+    ),
+    admin.from("fa_documentos_categorias").select("id, nome").eq("emp_proprietaria_id", emp),
+    lerEmLotes<Linha>((de, ate) =>
+      admin
+        .from("fa_documentos_versao")
+        .select("id, documento_id, nome, revisao, situacao, vigencia_termino, sem_vigencia, created_at, modified_at, vigente_desde")
+        .eq("emp_proprietaria_id", emp)
+        .order("id")
+        .range(de, ate)
+    ),
+    temBusca
+      ? lerEmLotes<Linha>((de, ate) =>
+          admin.from("fa_documentos_codigos").select("id, documento_id, codigo").eq("emp_proprietaria_id", emp).order("id").range(de, ate)
+        )
+      : Promise.resolve([] as Linha[]),
+    temRestrito ? documentosAutorizados(filtro.usuarioId) : Promise.resolve(new Set<string>()),
+    temRestrito ? revisoesAbertas(admin, emp) : Promise.resolve([]),
   ])
 
-  const nomeCategoria = new Map(
-    (cats ?? []).map((c) => [c.id as string, texto(c.nome)])
+  const paraDecidir = new Set(
+    abertas.filter((r) => r.situacao === "em_aprovacao" && r.aprovador.decisores.includes(filtro.usuarioId)).map((r) => r.documentoId)
   )
+  const nomeCategoria = new Map((cats ?? []).map((c) => [String(c.id), texto(c.nome)]))
   const categoriasPorDoc = new Map<string, string[]>()
-  const categoriaIdsPorDoc = new Map<string, Set<string>>()
-  for (const j of junction) {
-    const docId = j.documento_id as string
-    const catId = j.categoria_id as string
-    const nome = nomeCategoria.get(catId)
-    if (nome) {
-      const lista = categoriasPorDoc.get(docId) ?? []
-      lista.push(nome)
-      categoriasPorDoc.set(docId, lista)
+  for (const j of junction) categoriasPorDoc.set(j.documento_id, [...(categoriasPorDoc.get(j.documento_id) ?? []), j.categoria_id])
+  const versoesPorDoc = new Map<string, Linha[]>()
+  for (const v of versoes) versoesPorDoc.set(String(v.documento_id), [...(versoesPorDoc.get(String(v.documento_id)) ?? []), v])
+  const codigosPorDoc = new Map<string, string[]>()
+  for (const c of codigos) codigosPorDoc.set(String(c.documento_id), [...(codigosPorDoc.get(String(c.documento_id)) ?? []), String(c.codigo)])
+
+  // Abrangência (só quando se filtra por departamento): da vigente ou da aberta.
+  let noDepartamento: Set<string> | null = null
+  if (filtro.departamentoId) {
+    const linhas = await lerEmLotes<Linha>((de, ate) =>
+      admin
+        .from("fa_documentos_versao_departamentos")
+        .select("id, versao_id")
+        .eq("emp_proprietaria_id", emp)
+        .eq("departamento_id", filtro.departamentoId!)
+        .order("id")
+        .range(de, ate)
+    )
+    noDepartamento = new Set(linhas.map((l) => String(l.versao_id)))
+  }
+
+  const saida: DocumentoLinha[] = []
+  for (const d of documentos) {
+    const id = String(d.id)
+    const vs = versoesPorDoc.get(id) ?? []
+    const vigente = vs.find((v) => v.situacao === "vigente")
+    const aberta = vs.find((v) => (SITUACOES_ABERTAS as string[]).includes(String(v.situacao)))
+    const situacao = String(d.situacao) as SituacaoDocumento
+    const controlado = d.controlado === true
+
+    const naAba =
+      aba === "arquivados"
+        ? situacao !== "ativo"
+        : situacao === "ativo" &&
+          (aba === "elaboracao"
+            ? aberta?.situacao === "rascunho"
+            : aba === "aprovacao"
+              ? aberta?.situacao === "em_aprovacao" || aberta?.situacao === "aguardando_assinatura"
+              : !controlado || Boolean(vigente))
+    if (!naAba) continue
+    const restrito = d.restrito === true
+    const semAcesso = restrito && !autorizados.has(id) && !paraDecidir.has(id)
+    if (semAcesso && !filtro.gestao) continue
+    const idsCategorias = categoriasPorDoc.get(id) ?? []
+    if (filtro.categoriaId && !idsCategorias.includes(filtro.categoriaId)) continue
+    if (filtro.tipo && (filtro.tipo === "comum" ? controlado : d.tipo !== filtro.tipo)) continue
+    if (noDepartamento && ![vigente, aberta].some((v) => v && noDepartamento.has(String(v.id)))) continue
+    if (temBusca) {
+      const alvo = [texto(d.documento), texto(d.codigo), ...(codigosPorDoc.get(id) ?? [])].filter(Boolean).join(" ")
+      if (!casaBusca(alvo, filtro.busca!)) continue
     }
-    const setIds = categoriaIdsPorDoc.get(docId) ?? new Set<string>()
-    setIds.add(catId)
-    categoriaIdsPorDoc.set(docId, setIds)
-  }
-
-  // Versões contadas e data mais recente por bubble_id do documento.
-  const versoesPorBubble = new Map<string, { n: number; ultima: string | null }>()
-  for (const v of versoes) {
-    const raw = v.documento_raw as string | null
-    if (!raw) continue
-    const atual = versoesPorBubble.get(raw) ?? { n: 0, ultima: null }
-    atual.n += 1
-    const c = texto(v.created_at)
-    if (c && (!atual.ultima || c > atual.ultima)) atual.ultima = c
-    versoesPorBubble.set(raw, atual)
-  }
-
-  const busca = (filtro.busca ?? "").trim().toLowerCase()
-
-  return documentos
-    .filter((d) => {
-      if (filtro.categoriaId) {
-        const setIds = categoriaIdsPorDoc.get(d.id)
-        if (!setIds || !setIds.has(filtro.categoriaId)) return false
-      }
-      if (busca) {
-        return (d.documento ?? "").toLowerCase().includes(busca)
-      }
-      return true
+    const datas = vs.map((v) => texto(v.vigente_desde) ?? texto(v.created_at)).filter((x): x is string => !!x).sort()
+    saida.push({
+      id,
+      documento: texto(d.documento),
+      codigo: texto(d.codigo),
+      tipo: texto(d.tipo),
+      controlado,
+      restrito,
+      semAcesso,
+      visivelPerfil: d.visivel_perfil === true,
+      situacao,
+      categorias: idsCategorias.map((c) => nomeCategoria.get(c)).filter((n): n is string => !!n),
+      versoes: vs.filter((v) => v.situacao !== "descartada").length,
+      atualizadoEm: datas.at(-1) ?? texto(d.modified_at),
+      vigente: vigente
+        ? {
+            id: String(vigente.id),
+            nome: texto(vigente.nome),
+            revisao: typeof vigente.revisao === "number" ? vigente.revisao : null,
+            termino: texto(vigente.vigencia_termino),
+            semVigencia: vigente.sem_vigencia === true,
+          }
+        : null,
+      aberta: aberta
+        ? {
+            id: String(aberta.id),
+            situacao: String(aberta.situacao) as SituacaoVersao,
+            revisao: typeof aberta.revisao === "number" ? aberta.revisao : null,
+          }
+        : null,
     })
-    .map((d) => {
-      const v = versoesPorBubble.get(d.bubble_id as string)
-      return {
-        id: d.id as string,
-        documento: texto(d.documento),
-        categorias: categoriasPorDoc.get(d.id) ?? [],
-        versoes: v?.n ?? 0,
-        atualizadoEm: v?.ultima ?? texto(d.modified_at),
-      }
-    })
+  }
+  return saida
 }
 
 export async function listarCategoriasDocumentos(): Promise<
@@ -157,105 +233,179 @@ export async function listarCategoriasDocumentos(): Promise<
 export type VersaoDocumento = {
   id: string
   nome: string | null
-  arquivoUrl: string | null
+  situacao: SituacaoVersao
+  revisao: number | null
+  codigo: string | null
+  motivo: string | null
+  temArquivo: boolean
   vigenciaInicio: string | null
   vigenciaTermino: string | null
   semVigencia: boolean
+  vigenteDesde: string | null
+  encerradaEm: string | null
   criadoEm: string | null
 }
 
 export type DetalheDocumento = {
   id: string
   documento: string | null
+  codigo: string | null
+  tipo: string | null
+  controlado: boolean
+  restrito: boolean
+  visivelPerfil: boolean
+  situacao: SituacaoDocumento
+  baixa: { em: string | null; por: string | null; motivo: string | null } | null
   categorias: string[]
   categoriaIds: string[]
   versoes: VersaoDocumento[]
 }
 
-export async function obterDocumento(
-  id: string
-): Promise<DetalheDocumento | null> {
+export async function obterDocumento(id: string): Promise<DetalheDocumento | null> {
+  if (!UUID.test(id)) return null
   const admin = await createAdminClient()
+  const emp = await tenantAtual()
   const { data: doc } = await admin
     .from("fa_documentos")
-    .select("id, bubble_id, documento")
+    .select("id, documento, codigo, tipo, controlado, restrito, visivel_perfil, situacao, baixa_em, baixa_por, baixa_motivo")
     .eq("id", id)
-    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("emp_proprietaria_id", emp)
     .maybeSingle()
   if (!doc) return null
 
-  const [{ data: junction }, { data: cats }, { data: versoes }] =
-    await Promise.all([
-      admin
-        .from("fa_documentos_categorias_junction")
-        .select("categoria_id")
-        .eq("documento_id", id),
-      admin.from("fa_documentos_categorias").select("id, nome"),
-      admin
-        .from("fa_documentos_versao")
-        .select(
-          "id, nome, arquivo_url, vigencia_inicio, vigencia_termino, sem_vigencia, created_at"
-        )
-        .eq("documento_raw", doc.bubble_id)
-        .order("created_at", { ascending: false }),
-    ])
+  const [{ data: junction }, { data: cats }, { data: versoes }, nomes] = await Promise.all([
+    admin.from("fa_documentos_categorias_junction").select("categoria_id").eq("documento_id", id),
+    admin.from("fa_documentos_categorias").select("id, nome").eq("emp_proprietaria_id", emp),
+    admin
+      .from("fa_documentos_versao")
+      .select(
+        "id, nome, situacao, revisao, codigo, motivo, arquivo_url, vigencia_inicio, vigencia_termino, sem_vigencia, vigente_desde, encerrada_em, created_at"
+      )
+      .eq("documento_id", id)
+      .order("created_at", { ascending: false }),
+    nomesDosUsuarios([String(doc.baixa_por ?? "")]),
+  ])
 
-  const nomeCategoria = new Map(
-    (cats ?? []).map((c) => [c.id as string, texto(c.nome)])
-  )
-  const categoriaIds = (junction ?? []).map((j) => j.categoria_id as string)
-  const categorias = categoriaIds
-    .map((id) => nomeCategoria.get(id))
-    .filter((n): n is string => !!n)
-
-  // Assina as URLs em paralelo.
-  const versoesComUrl = await Promise.all(
-    (versoes ?? []).map(async (v) => ({
-      id: v.id as string,
+  const nomeCategoria = new Map((cats ?? []).map((c) => [String(c.id), texto(c.nome)]))
+  const categoriaIds = (junction ?? []).map((j) => String(j.categoria_id))
+  return {
+    id: String(doc.id),
+    documento: texto(doc.documento),
+    codigo: texto(doc.codigo),
+    tipo: texto(doc.tipo),
+    controlado: doc.controlado === true,
+    restrito: doc.restrito === true,
+    visivelPerfil: doc.visivel_perfil === true,
+    situacao: String(doc.situacao) as SituacaoDocumento,
+    baixa:
+      doc.situacao === "ativo"
+        ? null
+        : { em: texto(doc.baixa_em), por: doc.baixa_por ? (nomes.get(String(doc.baixa_por)) ?? null) : null, motivo: texto(doc.baixa_motivo) },
+    categorias: categoriaIds.map((c) => nomeCategoria.get(c)).filter((n): n is string => !!n),
+    categoriaIds,
+    versoes: (versoes ?? []).map((v) => ({
+      id: String(v.id),
       nome: texto(v.nome),
-      arquivoUrl: await urlArquivoDocumento(texto(v.arquivo_url)),
+      situacao: String(v.situacao) as SituacaoVersao,
+      revisao: typeof v.revisao === "number" ? v.revisao : null,
+      codigo: texto(v.codigo),
+      motivo: texto(v.motivo),
+      temArquivo: Boolean(texto(v.arquivo_url)),
       vigenciaInicio: texto(v.vigencia_inicio),
       vigenciaTermino: texto(v.vigencia_termino),
       semVigencia: v.sem_vigencia === true,
+      vigenteDesde: texto(v.vigente_desde),
+      encerradaEm: texto(v.encerrada_em),
       criadoEm: texto(v.created_at),
-    }))
-  )
-
-  return {
-    id: doc.id as string,
-    documento: texto(doc.documento),
-    categorias,
-    categoriaIds,
-    versoes: versoesComUrl,
+    })),
   }
+}
+
+export type EventoDocumento = { id: string; tipo: string; detalhe: string | null; quem: string | null; em: string }
+
+export async function historicoDoDocumento(documentoId: string): Promise<EventoDocumento[]> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("fa_documentos_eventos")
+    .select("id, tipo, detalhe, usuario_id, created_at")
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .eq("documento_id", documentoId)
+    .order("created_at", { ascending: false })
+    .limit(200)
+  if (error) throw error
+  const nomes = await nomesDosUsuarios((data ?? []).map((e) => String(e.usuario_id ?? "")), "guerra")
+  return (data ?? []).map((e) => ({
+    id: String(e.id),
+    tipo: String(e.tipo),
+    detalhe: texto(e.detalhe),
+    quem: e.usuario_id ? (nomes.get(String(e.usuario_id)) ?? null) : null,
+    em: String(e.created_at),
+  }))
+}
+
+export async function registrarEvento(
+  documentoId: string,
+  tipo: string,
+  usuarioId: string,
+  detalhe: string | null = null
+): Promise<void> {
+  const admin = await createAdminClient()
+  const { error } = await admin.from("fa_documentos_eventos").insert({
+    documento_id: documentoId,
+    tipo,
+    detalhe,
+    usuario_id: usuarioId,
+    emp_proprietaria_id: await tenantAtual(),
+  })
+  if (error) console.error("documentos: evento não registrado", error)
+}
+
+// ── Arquivo ──────────────────────────────────────────────────────────────────
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const TETO = 20 * 1024 * 1024
+
+/**
+ * Envio direto do navegador ao armazenamento (a action tem limite de 4 MB). O
+ * arquivo cai numa pasta de espera da entidade e só entra no documento depois
+ * de conferido por `receberEnvio`.
+ */
+export async function prepararEnvio(): Promise<{ caminho?: string; token?: string; erro?: string }> {
+  const admin = await createAdminClient()
+  const caminho = `envios/${await tenantAtual()}/${randomUUID()}.pdf`
+  const { data, error } = await admin.storage.from("documentos").createSignedUploadUrl(caminho)
+  if (error || !data) return { erro: `Não foi possível preparar o envio: ${mensagemErro(error)}` }
+  return { caminho, token: data.token }
+}
+
+/** Confere o arquivo enviado (é PDF mesmo? cabe?) e o leva para a pasta do documento. */
+export async function receberEnvio(caminho: string, documentoId: string): Promise<{ caminho?: string; erro?: string }> {
+  const prefixo = `envios/${await tenantAtual()}/`
+  if (!caminho.startsWith(prefixo) || !/^[0-9a-f-]{36}\.pdf$/i.test(caminho.slice(prefixo.length))) {
+    return { erro: "Arquivo inválido. Escolha o PDF de novo." }
+  }
+  const admin = await createAdminClient()
+  const bucket = admin.storage.from("documentos")
+  // O tamanho antes do conteúdo: não baixa um arquivo além do limite.
+  const { data: info } = await bucket.info(caminho)
+  if (info?.size && info.size > TETO) {
+    await bucket.remove([caminho])
+    return { erro: "O arquivo deve ter no máximo 20 MB." }
+  }
+  const { data: arquivo, error } = await bucket.download(caminho)
+  if (error || !arquivo) return { erro: "O arquivo não chegou. Escolha o PDF de novo." }
+  const inicio = Buffer.from(await arquivo.slice(0, 5).arrayBuffer()).toString("latin1")
+  if (inicio !== "%PDF-" || arquivo.size > TETO) {
+    await bucket.remove([caminho])
+    return { erro: inicio !== "%PDF-" ? "O arquivo deve ser um PDF." : "O arquivo deve ter no máximo 20 MB." }
+  }
+  const destino = `${documentoId}/${randomUUID()}.pdf`
+  const { error: erroMover } = await bucket.move(caminho, destino)
+  if (erroMover) return { erro: `Não foi possível guardar o arquivo: ${mensagemErro(erroMover)}` }
+  return { caminho: destino }
 }
 
 // ── Escrita ──────────────────────────────────────────────────────────────────
-
-/** True se o valor é um caminho no bucket (e não uma URL externa legada). */
-function ehCaminhoBucket(url: string | null): url is string {
-  return !!url && !/^(https?:)?\/\//.test(url)
-}
-
-/** Sobe um PDF no bucket 'documentos' e devolve o caminho gravável. */
-export async function subirPdfDocumento(
-  documentoId: string,
-  arquivo: File
-): Promise<{ caminho?: string; erro?: string }> {
-  if (arquivo.type !== "application/pdf") {
-    return { erro: "O arquivo deve ser um PDF." }
-  }
-  if (arquivo.size > 20 * 1024 * 1024) {
-    return { erro: "O arquivo deve ter no máximo 20 MB." }
-  }
-  const caminho = `${documentoId}/${randomUUID()}.pdf`
-  const admin = await createAdminClient()
-  const { error } = await admin.storage
-    .from("documentos")
-    .upload(caminho, arquivo, { contentType: "application/pdf" })
-  if (error) return { erro: `Falha ao subir o arquivo: ${mensagemErro(error)}` }
-  return { caminho }
-}
 
 /** Substitui as categorias de um documento (delete + insert na junction). */
 async function definirCategorias(
@@ -280,77 +430,71 @@ export type DadosDocumento = {
 }
 
 export async function criarDocumento(
-  dados: DadosDocumento
+  dados: DadosDocumento,
+  usuarioId: string
 ): Promise<{ id?: string; erro?: string }> {
   const titulo = (dados.documento ?? "").trim()
   if (!titulo) return { erro: "Informe o título do documento." }
   const admin = await createAdminClient()
-  // `bubble_id` é a CHAVE de junção usada pelas versões (documento_raw) e pela
-  // leitura — geramos uma para documentos novos (os migrados já têm a sua).
   const { data, error } = await admin
     .from("fa_documentos")
     .insert({
       documento: titulo,
       bubble_id: `app-${randomUUID()}`,
+      criado_por: usuarioId,
       emp_proprietaria_id: await tenantAtual(),
     })
     .select("id")
     .single()
   if (error) return { erro: `Não foi possível criar o documento: ${mensagemErro(error)}` }
-  await definirCategorias(admin, data.id as string, dados.categoriaIds)
-  return { id: data.id as string }
+  await definirCategorias(admin, String(data.id), dados.categoriaIds)
+  await registrarEvento(String(data.id), "criado", usuarioId)
+  return { id: String(data.id) }
 }
 
-export async function atualizarDocumento(
-  id: string,
-  dados: DadosDocumento
-): Promise<{ erro?: string }> {
-  const titulo = (dados.documento ?? "").trim()
-  if (!titulo) return { erro: "Informe o título do documento." }
+/** Título e categorias. O título do controlado muda pela revisão, não aqui. */
+export async function atualizarDocumento(id: string, dados: DadosDocumento): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
-  const { data, error } = await admin
-    .from("fa_documentos")
-    .update({ documento: titulo, modified_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .select("id")
-  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
-  if ((data ?? []).length === 0) return { erro: "Documento não encontrado." }
+  const emp = await tenantAtual()
+  const { data: doc } = await admin.from("fa_documentos").select("id, controlado").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle()
+  if (!doc) return { erro: "Documento não encontrado." }
+  if (doc.controlado !== true) {
+    const titulo = (dados.documento ?? "").trim()
+    if (!titulo) return { erro: "Informe o título do documento." }
+    const { error } = await admin
+      .from("fa_documentos")
+      .update({ documento: titulo, modified_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("emp_proprietaria_id", emp)
+    if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+  }
   await definirCategorias(admin, id, dados.categoriaIds)
   return {}
 }
 
-/** Exclui o documento, suas versões (arquivos no bucket) e os vínculos. */
-export async function excluirDocumento(id: string): Promise<{ erro?: string }> {
+/** Tira o documento comum de uso (nada é apagado) ou o devolve. */
+export async function arquivarDocumento(
+  id: string,
+  arquivar: boolean,
+  usuarioId: string,
+  motivo: string | null = null
+): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
-  const { data: doc } = await admin
+  const { data, error } = await admin
     .from("fa_documentos")
-    .select("id, bubble_id")
+    .update(
+      arquivar
+        ? { situacao: "arquivado", baixa_em: new Date().toISOString(), baixa_por: usuarioId, baixa_motivo: motivo }
+        : { situacao: "ativo", baixa_em: null, baixa_por: null, baixa_motivo: null }
+    )
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  if (!doc) return { erro: "Documento não encontrado." }
-
-  const { data: versoes } = await admin
-    .from("fa_documentos_versao")
-    .select("id, arquivo_url")
-    .eq("documento_raw", doc.bubble_id)
-  const caminhos = (versoes ?? [])
-    .map((v) => texto(v.arquivo_url))
-    .filter(ehCaminhoBucket)
-  if (caminhos.length > 0) {
-    await admin.storage.from("documentos").remove(caminhos)
-  }
-  await admin
-    .from("fa_documentos_versao")
-    .delete()
-    .eq("documento_raw", doc.bubble_id)
-  await admin
-    .from("fa_documentos_categorias_junction")
-    .delete()
-    .eq("documento_id", id)
-  const { error } = await admin.from("fa_documentos").delete().eq("id", id)
-  if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
+    .eq("controlado", false)
+    .eq("situacao", arquivar ? "ativo" : "arquivado")
+    .select("id")
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+  if ((data ?? []).length === 0) return { erro: "Documento não encontrado ou já alterado por outra pessoa." }
+  await registrarEvento(id, arquivar ? "arquivado" : "restaurado", usuarioId, motivo)
   return {}
 }
 
@@ -358,60 +502,207 @@ export async function excluirDocumento(id: string): Promise<{ erro?: string }> {
 
 export type DadosVersao = {
   nome: string | null
-  /** Caminho já subido (subirPdfDocumento). */
+  /** Caminho já conferido (receberEnvio). */
   arquivo_url: string
   vigencia_inicio: string | null
   vigencia_termino: string | null
   sem_vigencia: boolean
 }
 
+/** Inclui a versão; o banco diz se ela já vale, se fica programada ou se entra como anterior. */
 export async function criarVersaoDocumento(
   documentoId: string,
-  dados: DadosVersao
+  dados: DadosVersao,
+  usuarioId: string
+): Promise<{ situacao?: SituacaoVersao; erro?: string }> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("fa_documentos_versao")
+    .insert({
+      nome: (dados.nome ?? "").trim() || null,
+      arquivo_url: dados.arquivo_url,
+      documento_id: documentoId,
+      vigencia_inicio: dados.vigencia_inicio,
+      vigencia_termino: dados.vigencia_termino,
+      sem_vigencia: dados.sem_vigencia,
+      elaborado_por: usuarioId,
+      emp_proprietaria_id: await tenantAtual(),
+    })
+    .select("situacao")
+    .single()
+  if (error) return { erro: `Não foi possível salvar a versão: ${mensagemErro(error)}` }
+  await registrarEvento(documentoId, "versao_incluida", usuarioId, (dados.nome ?? "").trim() || null)
+  return { situacao: String(data.situacao) as SituacaoVersao }
+}
+
+/** Recusa mexer nas versões de um documento arquivado (a tela já não oferece). */
+export async function recusaDoArquivado(documentoId: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin.from("fa_documentos").select("situacao").eq("id", documentoId).maybeSingle()
+  if (error) return mensagemErro(error)
+  return data?.situacao === "ativo" ? null : "Este documento está fora de uso. Volte a usá-lo antes de mexer nas versões."
+}
+
+/** Faz a versão valer no lugar da vigente, ou a tira de uso sem apagar o arquivo. */
+export async function mudarVersao(
+  versaoId: string,
+  acao: "valer" | "retirar",
+  usuarioId: string
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
-  const { data: doc } = await admin
-    .from("fa_documentos")
-    .select("bubble_id")
-    .eq("id", documentoId)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  if (!doc) return { erro: "Documento não encontrado." }
-
-  const { error } = await admin.from("fa_documentos_versao").insert({
-    nome: (dados.nome ?? "").trim() || null,
-    arquivo_url: dados.arquivo_url,
-    documento_raw: doc.bubble_id, // vínculo real versão→documento
-    vigencia_inicio: dados.vigencia_inicio,
-    vigencia_termino: dados.vigencia_termino,
-    sem_vigencia: dados.sem_vigencia,
-    emp_proprietaria_id: await tenantAtual(),
+  const { error } = await admin.rpc(acao === "valer" ? "fa_documento_versao_vigente" : "fa_documento_versao_retirar", {
+    p_emp: await tenantAtual(),
+    p_versao: versaoId,
+    p_usuario: usuarioId,
   })
-  if (error) return { erro: `Não foi possível salvar a versão: ${mensagemErro(error)}` }
+  return error ? { erro: `Não foi possível salvar: ${mensagemErro(error)}` } : {}
+}
+
+// ── Quem vê ──────────────────────────────────────────────────────────────────
+
+export async function definirExibicao(
+  id: string,
+  campo: "restrito" | "visivel_perfil",
+  ligado: boolean,
+  usuarioId: string
+): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin
+    .from("fa_documentos")
+    .update({ [campo]: ligado })
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .select("id")
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+  if ((data ?? []).length === 0) return { erro: "Documento não encontrado." }
+  const evento = campo === "restrito" ? (ligado ? "acesso_restrito" : "acesso_aberto") : ligado ? "perfil_exibido" : "perfil_oculto"
+  await registrarEvento(id, evento, usuarioId)
   return {}
 }
 
-export async function excluirVersaoDocumento(
-  versaoId: string
-): Promise<{ erro?: string }> {
+export type AcessoDocumento = { id: string; tipo: "pessoa" | "departamento"; nome: string }
+
+export async function acessosDoDocumento(documentoId: string): Promise<AcessoDocumento[]> {
   const admin = await createAdminClient()
-  const { data: v } = await admin
-    .from("fa_documentos_versao")
-    .select("id, arquivo_url")
-    .eq("id", versaoId)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  if (!v) return { erro: "Versão não encontrada." }
-  const caminho = texto(v.arquivo_url)
-  if (ehCaminhoBucket(caminho)) {
-    await admin.storage.from("documentos").remove([caminho])
-  }
-  const { error } = await admin
-    .from("fa_documentos_versao")
-    .delete()
-    .eq("id", versaoId)
-  if (error) return { erro: `Não foi possível excluir a versão: ${mensagemErro(error)}` }
+  const emp = await tenantAtual()
+  const [{ data, error }, { data: deptos }] = await Promise.all([
+    admin
+      .from("fa_documentos_acessos")
+      .select("id, usuario_id, departamento_id")
+      .eq("emp_proprietaria_id", emp)
+      .eq("documento_id", documentoId)
+      .limit(1000),
+    admin.from("empresa_departamentos").select("id, departamento").eq("emp_proprietaria_id", emp),
+  ])
+  if (error) throw error
+  const nomes = await nomesDosUsuarios((data ?? []).map((a) => String(a.usuario_id ?? "")))
+  const nomeDepto = new Map((deptos ?? []).map((d) => [String(d.id), texto(d.departamento) ?? "(sem nome)"]))
+  return (data ?? [])
+    .map((a) => ({
+      id: String(a.id),
+      tipo: a.usuario_id ? ("pessoa" as const) : ("departamento" as const),
+      nome: a.usuario_id ? (nomes.get(String(a.usuario_id)) ?? "(sem nome)") : (nomeDepto.get(String(a.departamento_id)) ?? "(sem nome)"),
+    }))
+    .sort((a, b) => a.tipo.localeCompare(b.tipo) || a.nome.localeCompare(b.nome, "pt-BR"))
+}
+
+/** `alvo`: "u:<id>" (pessoa) ou "d:<id>" (departamento). */
+export async function incluirAcesso(documentoId: string, alvo: string, usuarioId: string): Promise<{ erro?: string }> {
+  const [tipo, id] = [alvo.slice(0, 1), alvo.slice(2)]
+  if (!UUID.test(id) || (tipo !== "u" && tipo !== "d")) return { erro: "Escolha a pessoa ou o departamento." }
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: existe } = await (tipo === "u"
+    ? admin.from("usuarios").select("id, nome:nome_completo").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle()
+    : admin.from("empresa_departamentos").select("id, nome:departamento").eq("id", id).eq("emp_proprietaria_id", emp).maybeSingle())
+  if (!existe) return { erro: "Pessoa ou departamento não encontrado." }
+  const { error } = await admin.from("fa_documentos_acessos").insert({
+    documento_id: documentoId,
+    [tipo === "u" ? "usuario_id" : "departamento_id"]: id,
+    criado_por: usuarioId,
+    emp_proprietaria_id: emp,
+  })
+  if (error) return { erro: error.code === "23505" ? "Esse acesso já está liberado." : `Não foi possível salvar: ${mensagemErro(error)}` }
+  await registrarEvento(documentoId, "acesso_incluido", usuarioId, texto(existe.nome))
   return {}
+}
+
+export async function retirarAcesso(documentoId: string, acessoId: string, usuarioId: string): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const antes = (await acessosDoDocumento(documentoId)).find((a) => a.id === acessoId)
+  if (!antes) return { erro: "Acesso não encontrado." }
+  const { error } = await admin
+    .from("fa_documentos_acessos")
+    .delete()
+    .eq("id", acessoId)
+    .eq("documento_id", documentoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+  if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
+  await registrarEvento(documentoId, "acesso_retirado", usuarioId, antes.nome)
+  return {}
+}
+
+// ── Meu perfil ───────────────────────────────────────────────────────────────
+
+export type DocumentoDoPerfil = {
+  id: string
+  versaoId: string
+  documento: string
+  codigo: string | null
+  tipo: string | null
+  revisao: number | null
+  vigenteDesde: string | null
+  controlado: boolean
+}
+
+/**
+ * O que a pessoa consulta em Meu perfil › Documentos: o vigente liberado para
+ * todos e o restrito em que ela está na lista. Não exige permissão da área.
+ */
+export async function documentosParaMeuPerfil(usuarioId: string): Promise<DocumentoDoPerfil[]> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const [docs, autorizados] = await Promise.all([
+    lerEmLotes<Linha>((de, ate) =>
+      admin
+        .from("fa_documentos")
+        .select("id, documento, codigo, tipo, controlado, restrito, visivel_perfil")
+        .eq("emp_proprietaria_id", emp)
+        .eq("situacao", "ativo")
+        .or("visivel_perfil.eq.true,restrito.eq.true")
+        .order("documento")
+        .order("id")
+        .range(de, ate)
+    ),
+    documentosAutorizados(usuarioId),
+  ])
+  const meus = docs.filter((d) => (d.restrito === true ? autorizados.has(String(d.id)) : true))
+  const vigentes = await lerEmLotesPorIds<Linha>(meus.map((d) => String(d.id)), (f, de, ate) =>
+    admin
+      .from("fa_documentos_versao")
+      .select("id, documento_id, revisao, vigente_desde, vigencia_inicio, created_at")
+      .eq("situacao", "vigente")
+      .in("documento_id", f)
+      .order("id")
+      .range(de, ate)
+  )
+  const porDoc = new Map(vigentes.map((v) => [String(v.documento_id), v]))
+  return meus.flatMap((d) => {
+    const v = porDoc.get(String(d.id))
+    if (!v) return []
+    return [
+      {
+        id: String(d.id),
+        versaoId: String(v.id),
+        documento: texto(d.documento) ?? "(sem nome)",
+        codigo: texto(d.codigo),
+        tipo: texto(d.tipo),
+        revisao: typeof v.revisao === "number" ? v.revisao : null,
+        vigenteDesde: valeDesde(texto(v.vigencia_inicio), texto(v.vigente_desde) ?? texto(v.created_at), hojeSP()),
+        controlado: d.controlado === true,
+      },
+    ]
+  })
 }
 
 // ── Categorias (CRUD) ────────────────────────────────────────────────────────
@@ -506,37 +797,42 @@ export async function excluirCategoriaDocumento(
 
 // ── Procedimentos (documento ligado a tarefas) ───────────────────────────────
 
-/** Documentos que podem ser o procedimento de uma tarefa (todos, pelo título). */
+/**
+ * Documentos que podem ser o procedimento de uma tarefa: em uso, com versão
+ * vigente e sem acesso restrito (o título de um restrito não aparece aqui).
+ */
 export async function opcoesDeProcedimento(): Promise<{ id: string; nome: string }[]> {
   const admin = await createAdminClient()
-  const { data } = await admin
-    .from("fa_documentos")
-    .select("id, documento")
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .order("documento")
-    .limit(1000)
-  return (data ?? []).map((d) => ({ id: String(d.id), nome: texto(d.documento) ?? "(documento sem título)" }))
-}
-
-/** URL assinada da versão mais recente do documento (ou null, sem arquivo). */
-export async function urlVersaoMaisRecente(documentoId: string): Promise<string | null> {
-  const admin = await createAdminClient()
-  const { data: doc } = await admin
-    .from("fa_documentos")
-    .select("bubble_id")
-    .eq("id", documentoId)
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .maybeSingle()
-  if (!doc) return null
-  const { data: v } = await admin
-    .from("fa_documentos_versao")
-    .select("arquivo_url")
-    .eq("documento_raw", doc.bubble_id)
-    .not("arquivo_url", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  return urlArquivoDocumento(texto(v?.arquivo_url))
+  const emp = await tenantAtual()
+  const [docs, vigentes] = await Promise.all([
+    lerEmLotes<Linha>((de, ate) =>
+      admin
+        .from("fa_documentos")
+        .select("id, documento, codigo")
+        .eq("emp_proprietaria_id", emp)
+        .eq("situacao", "ativo")
+        .eq("restrito", false)
+        .order("documento")
+        .order("id")
+        .range(de, ate)
+    ),
+    lerEmLotes<Linha>((de, ate) =>
+      admin
+        .from("fa_documentos_versao")
+        .select("id, documento_id")
+        .eq("emp_proprietaria_id", emp)
+        .eq("situacao", "vigente")
+        .order("id")
+        .range(de, ate)
+    ),
+  ])
+  const comVigente = new Set(vigentes.map((v) => String(v.documento_id)))
+  return docs
+    .filter((d) => comVigente.has(String(d.id)))
+    .map((d) => ({
+      id: String(d.id),
+      nome: [texto(d.codigo), texto(d.documento) ?? "(documento sem título)"].filter(Boolean).join(" · "),
+    }))
 }
 
 export type TarefaDoProcedimento = { id: string; titulo: string | null; concluido: boolean; prazo: string | null }

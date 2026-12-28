@@ -3,7 +3,7 @@ import "server-only"
 import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { avisar, type Destinatario } from "@/lib/db/avisos"
-import { hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
+import { hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
 import { somarDias } from "@/lib/db/ferias"
 import { FILTRO_NAO_PAGA_NO_ATO, SITUACOES_ABERTAS } from "@/lib/db/financeiro"
@@ -666,37 +666,51 @@ async function cipa(f: Fonte): Promise<ItemVencimento[]> {
 
 /**
  * Documentos da entidade (Ferramentas → Documentos: alvarás, certidões,
- * estatuto): a versão mais recente de cada um, com fim de vigência nos
- * próximos 60 dias ou já vencida. "Sem vigência" não entra.
+ * estatuto): a versão VIGENTE de cada um, com fim de vigência nos próximos 60
+ * dias ou já vencida. "Sem vigência" não entra, nem documento arquivado, nem o
+ * que já tem a renovação programada. O restrito entra sem o nome: a lista vai
+ * a quem tem a área, e só alguns podem saber qual é.
  */
 async function documentos(f: Fonte): Promise<ItemVencimento[]> {
-  const { data: docs } = await f.svc
-    .from("fa_documentos")
-    .select("id, bubble_id, documento")
-    .eq("emp_proprietaria_id", f.tenantId)
-  const porBubble = new Map((docs ?? []).filter((d) => d.bubble_id).map((d) => [String(d.bubble_id), d]))
-  if (porBubble.size === 0) return []
-  const versoes = await lerEmLotes<Record<string, unknown>>((de, ate) =>
-    f.svc
-      .from("fa_documentos_versao")
-      .select("id, documento_raw, vigencia_termino, sem_vigencia, created_at")
-      .in("documento_raw", [...porBubble.keys()].slice(0, 500))
-      .order("id")
-      .range(de, ate)
-  )
-  // A versão vigente é a mais recente de cada documento.
-  const ultima = new Map<string, Record<string, unknown>>()
-  for (const v of versoes) {
-    const chave = String(v.documento_raw)
-    const atual = ultima.get(chave)
-    if (!atual || String(v.created_at ?? "") > String(atual.created_at ?? "")) ultima.set(chave, v)
-  }
   const limite = somarDias(f.hoje, 60)
-  return [...ultima.entries()]
-    .filter(([, v]) => v.sem_vigencia !== true && texto(v.vigencia_termino) && String(v.vigencia_termino).slice(0, 10) <= limite)
-    .map(([chave, v]) => {
-      const d = porBubble.get(chave)!
-      return item(texto(d.documento) ?? "Documento", v.vigencia_termino, `/painel/ferramentas/documentos/${d.id}`, f.hoje)
+  const [versoes, programadas] = await Promise.all([
+    lerEmLotes<Record<string, unknown>>((de, ate) =>
+      f.svc
+        .from("fa_documentos_versao")
+        .select("id, documento_id, vigencia_termino")
+        .eq("emp_proprietaria_id", f.tenantId)
+        .eq("situacao", "vigente")
+        .not("sem_vigencia", "is", true)
+        .not("vigencia_termino", "is", null)
+        .lte("vigencia_termino", limite)
+        .order("id")
+        .range(de, ate)
+    ),
+    lerEmLotes<Record<string, unknown>>((de, ate) =>
+      f.svc
+        .from("fa_documentos_versao")
+        .select("id, documento_id, vigencia_inicio")
+        .eq("emp_proprietaria_id", f.tenantId)
+        .eq("situacao", "programada")
+        .order("id")
+        .range(de, ate)
+    ),
+  ])
+  const docs = await lerEmLotesPorIds<Record<string, unknown>>(versoes.map((v) => String(v.documento_id)), (ids, de, ate) =>
+    f.svc.from("fa_documentos").select("id, documento, restrito").eq("situacao", "ativo").in("id", ids).order("id").range(de, ate)
+  )
+  const porId = new Map(docs.map((d) => [String(d.id), d]))
+  // Renovação que começa até o dia seguinte ao término: não há buraco a avisar.
+  const renovado = (v: Record<string, unknown>) =>
+    programadas.some(
+      (p) => p.documento_id === v.documento_id && String(p.vigencia_inicio) <= somarDias(String(v.vigencia_termino).slice(0, 10), 1)
+    )
+  return versoes
+    .filter((v) => porId.has(String(v.documento_id)) && !renovado(v))
+    .map((v) => {
+      const d = porId.get(String(v.documento_id))!
+      const nome = d.restrito === true ? "Documento de acesso restrito" : (texto(d.documento) ?? "Documento")
+      return item(nome, v.vigencia_termino, `/painel/ferramentas/documentos/${d.id}`, f.hoje)
     })
     .filter((i): i is ItemVencimento => i !== null)
     .sort((a, b) => a.data.localeCompare(b.data))
@@ -735,7 +749,7 @@ export async function vencimentosDoTenant(tenantId: string): Promise<GrupoVencim
     { chave: "mandatos", titulo: "Mandato da diretoria", permissao: { chave: "diretoria_mandatos", alternativas: ["configuracoes"] }, itens: await seguro(() => mandatos(f)) },
     { chave: "assentos", titulo: "Assentos nas instâncias", permissao: { chave: "diretoria_mandatos", alternativas: ["configuracoes"] }, itens: await seguro(() => assentos(f)) },
     { chave: "convenios", titulo: "Convênios", permissao: { chave: "filiacao_convenios", alternativas: ["filiacao_gestao"] }, itens: await seguro(() => convenios(f)) },
-    { chave: "documentos", titulo: "Documentos da entidade (vigência)", permissao: { chave: "ferramentas_documentos", alternativas: [] }, itens: await seguro(() => documentos(f)) },
+    { chave: "documentos", titulo: "Documentos da entidade (vigência)", permissao: { chave: "ferramentas_documentos", alternativas: ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"] }, itens: await seguro(() => documentos(f)) },
     { chave: "cipa", titulo: "Reuniões da CIPA", permissao: { chave: "saude_cat", alternativas: ["saude_atendimento", "saude_gestao"] }, itens: await seguro(() => cipa(f)) },
   ]
   return grupos.filter((g) => g.itens.length > 0)
@@ -816,6 +830,9 @@ export async function tenantsDoResumo(): Promise<string[]> {
 
 export async function enviarResumoVencimentos(tenantId: string): Promise<{ grupos: number; pessoas: number; resumos: number }> {
   const svc = createServiceClient()
+  // Versões de documento programadas para começar até hoje passam a valer antes do resumo.
+  const { error: erroProgramadas } = await svc.rpc("fa_documentos_ativar_programadas", { p_emp: tenantId })
+  if (erroProgramadas) console.error("vencimentos: versões programadas", erroProgramadas)
   const grupos = await vencimentosDoTenant(tenantId)
   if (grupos.length === 0) return { grupos: 0, pessoas: 0, resumos: 0 }
   const contexto = await contextoDoTenant(tenantId, svc)

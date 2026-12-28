@@ -161,6 +161,35 @@ erDiagram
   }
   fa_documentos {
     uuid id PK
+    uuid criado_por FK
+    uuid baixa_por FK
+  }
+  fa_documentos_acessos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid documento_id FK
+    uuid usuario_id FK
+    uuid departamento_id FK
+    uuid criado_por FK
+  }
+  fa_documentos_ajustes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid aprovador_maximo_id FK
+    uuid aprovador_alternativo_id FK
+  }
+  fa_documentos_aprovacoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid usuario_id FK
+    uuid em_nome_de FK
+  }
+  fa_documentos_autores {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid usuario_id FK
   }
   fa_documentos_categorias {
     uuid id PK
@@ -169,9 +198,49 @@ erDiagram
     uuid documento_id PK,FK
     uuid categoria_id PK,FK
   }
+  fa_documentos_codigos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid documento_id FK
+  }
+  fa_documentos_config {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid criado_por FK
+  }
+  fa_documentos_eventos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid documento_id FK
+    uuid usuario_id FK
+  }
+  fa_documentos_partes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid atualizado_por FK
+  }
+  fa_documentos_substitutos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid titular_id FK
+    uuid substituto_id FK
+    uuid criado_por FK
+  }
   fa_documentos_versao {
     uuid id PK
     uuid documento_id FK
+    uuid emp_proprietaria_id FK
+    uuid config_id FK
+    uuid norteador_versao_id FK
+    uuid elaborado_por FK
+    uuid enviado_por FK
+  }
+  fa_documentos_versao_departamentos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid departamento_id FK
   }
   compras_config }o--o| usuarios : "atualizado_por_id"
   compras_creditos_usos }o--o| compras_solicitacoes : "processo_id"
@@ -246,7 +315,35 @@ erDiagram
   documento_assinaturas }o--o| diretoria_integrantes : "integrante_id"
   documento_assinaturas }o--o| oficios : "oficio_id"
   documento_assinaturas }o--o| usuarios : "enviado_por_id"
+  fa_documentos }o--o| usuarios : "baixa_por"
+  fa_documentos }o--o| usuarios : "criado_por"
+  fa_documentos_acessos }o--o| usuarios : "criado_por"
+  fa_documentos_acessos }o--o| usuarios : "usuario_id"
+  fa_documentos_acessos }o--|| empresa_departamentos : "departamento_id,emp_proprietaria_id"
+  fa_documentos_acessos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_ajustes }o--o| usuarios : "aprovador_alternativo_id"
+  fa_documentos_ajustes }o--o| usuarios : "aprovador_maximo_id"
+  fa_documentos_aprovacoes }o--o| usuarios : "em_nome_de"
+  fa_documentos_aprovacoes }o--o| usuarios : "usuario_id"
+  fa_documentos_aprovacoes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_autores }o--o| usuarios : "usuario_id"
+  fa_documentos_autores }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_categorias_junction }o--|| fa_documentos : "documento_id"
   fa_documentos_categorias_junction }o--|| fa_documentos_categorias : "categoria_id"
-  fa_documentos_versao }o--o| pessoal_treinamentos : "documento_id"
+  fa_documentos_codigos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_config }o--o| usuarios : "criado_por"
+  fa_documentos_eventos }o--o| usuarios : "usuario_id"
+  fa_documentos_eventos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_partes }o--o| usuarios : "atualizado_por"
+  fa_documentos_partes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_substitutos }o--o| usuarios : "criado_por"
+  fa_documentos_substitutos }o--|| usuarios : "substituto_id"
+  fa_documentos_substitutos }o--|| usuarios : "titular_id"
+  fa_documentos_versao }o--o| usuarios : "elaborado_por"
+  fa_documentos_versao }o--o| usuarios : "enviado_por"
+  fa_documentos_versao }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_versao }o--|| fa_documentos_config : "config_id,emp_proprietaria_id"
+  fa_documentos_versao }o--|| fa_documentos_versao : "norteador_versao_id,emp_proprietaria_id"
+  fa_documentos_versao_departamentos }o--|| empresa_departamentos : "departamento_id,emp_proprietaria_id"
+  fa_documentos_versao_departamentos }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
 ```

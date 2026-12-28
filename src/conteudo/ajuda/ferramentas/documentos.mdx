@@ -1,20 +1,28 @@
 Os **documentos** são o repositório de arquivos da entidade (alvarás, estatuto,
-certidões), organizados por **categoria** e com **versões**: cada documento guarda
-os PDFs que teve ao longo do tempo.
+certidões, procedimentos), organizados por **categoria** e com **versões**. Cada
+documento tem uma versão **vigente**, a que está valendo, e guarda as anteriores.
+Nada é apagado: o que sai de uso fica arquivado.
 
-<RequerPermissao>Documentos</RequerPermissao>
+<RequerPermissao>Documentos — consultar</RequerPermissao>, <RequerPermissao>Documentos — criar e editar</RequerPermissao> ou <RequerPermissao>Documentos — categorias, acesso e arquivamento</RequerPermissao>
 
-**Onde fica:** **Ferramentas → Documentos**. Quem tem essa permissão consulta,
-cadastra, edita e exclui. Quem não a tem não vê a área (a exceção é o procedimento
-de uma tarefa, abaixo).
+**Onde fica:** **Ferramentas → Documentos**. O que cada permissão libera:
+
+| Permissão | O que a pessoa faz |
+|---|---|
+| **Documentos — consultar** | Vê a lista, abre a versão vigente, as anteriores e os arquivados |
+| **Documentos — criar e editar** | Cria documentos, inclui versões e escolhe a que está valendo |
+| **Documentos — categorias, acesso e arquivamento** | Cuida das categorias, de quem vê cada documento e do arquivamento |
+
+Quem já usava a área recebeu as três. Quem não tem nenhuma ainda pode abrir os
+documentos liberados em **Meu perfil → Documentos** e o procedimento das suas tarefas.
 
 | Campo | Obrigatório | O que preencher |
 |---|---|---|
-| **Título do documento** | Sim | O nome pelo qual será procurado, como "Alvará da Sede Macaé" |
+| **Título do documento** | Sim | O nome pelo qual será procurado, como "Alvará de funcionamento da sede" |
 | **Categorias** | Não | Uma, várias ou nenhuma |
 | **Nome da versão** | Não | O que distingue esta versão, como "Emissão 2024" ou "Renovação 2026" |
-| **Arquivo (PDF, até 20 MB)** | Só na nova versão | Só PDF. No cadastro do documento, a primeira versão é opcional |
-| **Início da vigência** / **Término da vigência** | Não | O término é o que gera o aviso de vencimento |
+| **Arquivo** | Só na nova versão | Só PDF, até 20 MB. No cadastro do documento, a primeira versão é opcional |
+| **Início da vigência** / **Término da vigência** | Não | O início no futuro deixa a versão programada; o término gera o aviso de vencimento |
 | **Sem vigência definida (validade indeterminada)** | Não | Para o que não vence, como o estatuto. Fica fora dos avisos |
 
 ## Cadastrar um documento
@@ -29,52 +37,79 @@ de uma tarefa, abaixo).
     nenhuma.
   </Passo>
   <Passo titulo="Primeira versão (opcional)">
-    Informe o **Nome da versão** e anexe o **Arquivo**: só PDF, até 20 MB. Defina
-    o **Início da vigência** e o **Término da vigência**, ou marque **Sem vigência
-    definida (validade indeterminada)**.
+    Informe o **Nome da versão** e anexe o **Arquivo**. Defina o **Início da
+    vigência** e o **Término da vigência**, ou marque **Sem vigência definida
+    (validade indeterminada)**.
   </Passo>
   <Passo titulo="Crie">
     Clique em **Criar documento**. A página do documento abre. Se o PDF não subiu,
-    o cadastro fica salvo e a página avisa: suba o arquivo em **Adicionar nova
+    o cadastro fica salvo e a página avisa: envie o arquivo em **Adicionar nova
     versão**.
   </Passo>
 </PassoAPasso>
 
 ## Novas versões
 
-Na página do documento, abra **Adicionar nova versão**, suba o PDF, informe o nome e
-a vigência e clique em **Adicionar versão**. As versões ficam listadas com a data, a vigência e o botão **Abrir
-PDF**. Uma versão antiga não é substituída: as duas continuam lá, até que alguém
-exclua a que não serve mais pela lixeira da linha.
+Na página do documento, abra **Adicionar nova versão**, escolha o PDF, informe o nome
+e a vigência e clique em **Adicionar versão**. O que acontece depende da data de
+início:
 
-## Aviso de vigência
+- **Sem data, ou com início até hoje:** a nova versão passa a valer, e a que estava
+  valendo vai para **Versões anteriores**.
+- **Início no futuro:** a versão fica **Programada** e passa a valer na data. Até lá, a
+  atual continua valendo. O botão **Valer agora** antecipa.
+- **Início antes do da versão que está valendo:** é um arquivo antigo; ele entra direto
+  em **Versões anteriores**.
 
-O fim da vigência da versão mais recente de cada documento entra no **resumo diário
-de vencimentos** de quem tem **Documentos**: a partir de 60 dias antes do término, e
-como vencido depois dele, até que uma versão nova seja incluída. Documento marcado
-como **Sem vigência** não entra. O mesmo aparece no painel, em **Vencido nas áreas que
-você cuida**, e no resumo semanal. Para receber o resumo por e-mail, Telegram ou
-celular, ligue **Resumo diário de vencimentos** em **Meu perfil → Avisos**.
+Para corrigir, use **Tornar vigente** numa versão anterior, ou **Tirar de uso** na que
+está valendo: a anterior volta a valer, se houver. O arquivo continua guardado nos
+dois casos.
 
 **Editar** muda o título e as categorias. Para trocar o arquivo ou a vigência, inclua
 uma nova versão.
 
-A lixeira da linha de uma **versão** apaga a versão e o arquivo dela, depois da
-confirmação "Excluir esta versão e o arquivo?". **Excluir** o documento apaga tudo,
-com todas as versões e arquivos, depois de "Excluir este documento? Todas as versões
-e arquivos serão apagados."
+## Arquivar
 
-<Aviso tipo="perigo" titulo="Exclusão sem volta">
-  Versão ou documento excluído não se recupera pela tela. Se o arquivo antigo pode
-  ser pedido numa fiscalização, mantenha a versão: a mais recente é a que vale para
-  os avisos e para os procedimentos.
+**Arquivar** tira o documento da lista, dos avisos de vencimento, de Meu perfil e da
+escolha de procedimentos. Ele fica na aba **Arquivados**, com quem arquivou, quando e
+o motivo, se informado. **Voltar a usar** desfaz.
+
+## Quem vê
+
+Na página do documento, o quadro **Quem vê** aparece para quem cuida de categorias,
+acesso e arquivamento:
+
+- **Mostrar em Meu perfil:** todos que usam o painel passam a abrir a versão vigente
+  em **Meu perfil → Documentos**, sem precisar da permissão da área. Os documentos
+  começam ocultos; libere um a um.
+- **Restringir:** só abre quem elaborou o documento e quem for liberado na lista, por
+  pessoa ou por departamento. Vale até para quem tem a permissão da área.
+
+<Aviso tipo="atencao" titulo="Restringir vale também para você">
+  Quem cuida do acesso continua vendo o título e a lista, mas só abre o arquivo se
+  estiver nela. Se você também precisa ler, inclua o seu nome.
 </Aviso>
+
+O **Histórico**, no fim da página, mostra o que foi feito no documento, por quem e
+quando, inclusive cada acesso liberado ou retirado.
+
+## Aviso de vigência
+
+O fim da vigência da versão **vigente** entra no **resumo diário de vencimentos** de
+quem tem acesso à área: a partir de 60 dias antes do término, e como vencido depois
+dele. O aviso some quando uma versão nova passa a valer, ou quando a renovação já está
+programada para começar sem intervalo. Documento **Sem vigência** ou arquivado não
+entra. O documento restrito aparece como "Documento de acesso restrito", sem o nome.
+
+O mesmo aparece no painel, em **Vencido nas áreas que você cuida**, e no resumo
+semanal. Para receber o resumo por e-mail, Telegram ou celular, ligue **Resumo diário
+de vencimentos** em **Meu perfil → Avisos**.
 
 ## Encontrar um documento
 
-A lista tem a busca **Nome do documento** e o filtro de categoria (**Todas as
-categorias** ou uma delas), e mostra as categorias, o número de versões e a data da
-última atualização.
+A lista tem as abas **Em uso** e **Arquivados**, a busca **Nome do documento** e o
+filtro de categoria. A coluna **Validade** mostra até quando vale a versão vigente e
+destaca o que venceu ou vence em até 60 dias.
 
 ## Categorias
 
@@ -89,29 +124,29 @@ excluir." Abra cada documento, desmarque a categoria em **Editar** e tente de no
 Um documento pode ser o **procedimento** de uma tarefa: o roteiro de como a entidade
 faz aquilo (conferir o extintor, renovar um alvará, fechar o caixa). Em
 **Ferramentas → Tarefas**, ao criar ou editar a tarefa, escolha o documento em
-**Procedimento**. Quem executa a tarefa abre a versão mais recente pelo ícone de
-livro, mesmo sem a permissão de Documentos. A página do documento lista as
-**Tarefas que seguem este procedimento**. Uma categoria "Procedimentos" ajuda a
-achá-los.
+**Procedimento**. A escolha traz os documentos em uso, com versão vigente e sem acesso
+restrito. Quem executa a tarefa abre a versão vigente pelo ícone de livro, mesmo sem a
+permissão de Documentos. A página do documento lista as **Tarefas que seguem este
+documento**.
 
 ## Erros comuns
 
-- **"Não acho um documento."** Limpe o filtro de **categoria**: um documento em
-  outra categoria não aparece com o filtro ligado.
+- **"Não acho um documento."** Veja a aba **Arquivados** e limpe o filtro de
+  **categoria**.
 - **"O arquivo deve ser um PDF."** Só PDF é aceito. Salve a imagem ou o Word como
   PDF antes.
 - **"O arquivo deve ter no máximo 20 MB."** Reduza o PDF (digitalização em
   resolução menor) e envie de novo.
-- **"Escolha o PDF da nova versão."** Em **Adicionar nova versão**, o arquivo é
-  obrigatório.
-- **"Informe o título do documento."** O título é o único campo obrigatório do
-  cadastro.
+- **"O término da vigência é anterior ao início."** Confira as duas datas.
 - **"Categoria em uso por N documento(s)…"** Tire a categoria dos documentos que a
   usam e tente de novo.
 - **"O documento foi criado, mas o arquivo não pôde ser enviado."** O cadastro
-  ficou salvo: suba o arquivo em **Adicionar nova versão**.
+  ficou salvo: envie o arquivo em **Adicionar nova versão**.
+- **"Este documento não existe ou você não tem acesso a ele."** O documento é
+  restrito, foi arquivado ou não está liberado em Meu perfil. Peça o acesso a quem
+  cuida da área.
 - **"Um documento antigo não abre."** Alguns arquivos migrados podem ter endereço
-  legado. Nesse caso, suba o arquivo de novo como uma nova versão.
+  legado. Nesse caso, envie o arquivo de novo como uma nova versão.
 
 <VejaTambem
   links={[

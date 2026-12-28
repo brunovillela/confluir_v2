@@ -8,6 +8,7 @@ import { EM_ANDAMENTO_DESFILIACAO, EM_ANDAMENTO_FILIACAO } from "@/lib/filiacao"
 import type { SessaoPainel } from "@/lib/auth"
 import { alcadaDoUsuario } from "@/lib/db/compras"
 import { hojeSP } from "@/lib/db/comum"
+import { contarParaAprovar } from "@/lib/db/documentos-acesso"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
@@ -1161,6 +1162,25 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
       href: "/painel/perfil/despesas-caixa",
       tabela: "caixa_movimentacoes",
       montar: (q) => head(q).eq("criada_por_usuario_id", uid).eq("situacao", "confirmada").eq("reconhecimento", "nao_reconhecida"),
+    })
+  }
+
+  // Documento controlado esperando a decisão da pessoa. Quem aprova é
+  // calculado na hora (coordenação, cargo máximo, substituto).
+  if (amb.usuarioId) {
+    const uid = amb.usuarioId
+    fontes.push({
+      chave: "documentos_aprovar",
+      titulo: "Documentos para você aprovar",
+      descricao: "Políticas, manuais e procedimentos enviados para a sua decisão",
+      href: "/painel/perfil/documentos",
+      tabela: "fa_documentos_versao",
+      montar: head,
+      contarCom: () =>
+        contarParaAprovar(client, emp, uid).catch((e) => {
+          console.error("pendências: documentos a aprovar", e)
+          return null
+        }),
     })
   }
 

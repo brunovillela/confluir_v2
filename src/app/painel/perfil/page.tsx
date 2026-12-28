@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import {
+  BookOpenText,
   Award,
   BellRing,
   CalendarCheck,
@@ -190,6 +191,12 @@ const SEGURANCA: AreaPerfil = {
   descricao: "Verificação em duas etapas com aplicativo autenticador",
   href: "/conta/seguranca?voltar=/painel/perfil",
   icone: ShieldCheck,
+}
+const DOCUMENTOS: AreaPerfil = {
+  titulo: "Documentos",
+  descricao: "Documentos da entidade liberados para consulta",
+  href: "/painel/perfil/documentos",
+  icone: BookOpenText,
 }
 const AVISOS: AreaPerfil = {
   titulo: "Avisos e Telegram",
@@ -761,6 +768,7 @@ export default async function PerfilPage({
             href="/painel/pedidos"
             icone={Inbox}
           />
+          <CartaoArea titulo={DOCUMENTOS.titulo} descricao={DOCUMENTOS.descricao} href={DOCUMENTOS.href} icone={DOCUMENTOS.icone} />
           <CartaoArea titulo={AVISOS.titulo} descricao={AVISOS.descricao} href={AVISOS.href} icone={AVISOS.icone} />
           <CartaoArea titulo={SEGURANCA.titulo} descricao={SEGURANCA.descricao} href={SEGURANCA.href} icone={SEGURANCA.icone} />
         </div>

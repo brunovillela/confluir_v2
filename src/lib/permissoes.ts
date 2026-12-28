@@ -826,6 +826,8 @@ export const MODULOS: Modulo[] = [
       "ferramentas_tarefas",
       "ferramentas_anomalias",
       "ferramentas_documentos",
+      "ferramentas_documentos_edicao",
+      "ferramentas_documentos_gestao",
       "ferramentas_agendas",
       "ferramentas_agendas_edicao",
       "ferramentas_oficios",
@@ -890,6 +892,7 @@ export const MODULOS: Modulo[] = [
     icone: "FileText",
     descricao: "Documentos institucionais com versionamento",
     chave: "ferramentas_documentos",
+    chavesAlternativas: ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"],
     oculto: true,
   },
   {

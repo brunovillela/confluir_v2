@@ -627,7 +627,7 @@ Departamentos da entidade (secretarias, setores), com coordenador. Usados em com
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `empresa_departamentos_bubble_id_key`, `empresa_departamentos_pkey`
+Índices: `empresa_departamentos_bubble_id_key`, `empresa_departamentos_id_emp_uidx`, `empresa_departamentos_pkey`
 
 ## empresa_departamentos_integrantes
 
@@ -1027,7 +1027,7 @@ ACL plana por usuário: uma coluna booleana por área/ação do sistema, mais al
 | `ferramentas_busca_pessoas` | boolean | sim | `false` |  |  |  |
 | `ferramentas_ci` | boolean | sim | `false` |  |  |  |
 | `ferramentas_demandas` | boolean | sim | `false` |  |  |  |
-| `ferramentas_documentos` | boolean | sim | `false` |  |  |  |
+| `ferramentas_documentos` | boolean | sim | `false` |  | nenhum | Ferramentas › Documentos: consultar a área, com versões anteriores e arquivados. |
 | `ferramentas_emails_internos` | boolean | sim | `false` |  |  |  |
 | `ferramentas_linhas_telefone` | boolean | sim | `false` |  |  |  |
 | `ferramentas_oficios` | boolean | sim | `false` |  |  |  |
@@ -1129,6 +1129,8 @@ ACL plana por usuário: uma coluna booleana por área/ação do sistema, mais al
 | `congressos_relatoria` | boolean | sim | `false` |  | nenhum | Congressos e conferências: relatoria dos grupos, consolidação das propostas e mesa da plenária. |
 | `gestao_sistema` | boolean | sim | `false` |  | nenhum | Gestão do sistema: inteligência artificial (chave, teto, módulos), integrações (API, webhooks, catracas) e a revisão de acessos. |
 | `custeio_institucional_todos` | boolean | sim | `false` |  | nenhum | Custeio institucional: ver os lançamentos de todos. Sem ela, quem lança vê só os custeios que cadastrou. |
+| `ferramentas_documentos_edicao` | boolean | sim | `false` |  | nenhum | Ferramentas › Documentos: criar documentos, incluir versões e redigir revisões. |
+| `ferramentas_documentos_gestao` | boolean | sim | `false` |  | nenhum | Ferramentas › Documentos: categorias, acesso restrito, exibição no Meu perfil e arquivamento. |
 
 Únicas: `UNIQUE (bubble_id)`
 

@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-25 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+35 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -28,9 +28,19 @@
 | [documento_assinatura_eventos](#documento_assinatura_eventos) | identificação | Trilha de auditoria da assinatura (enviado, reenviado, visualizado, codigo_enviado, codigo_invalido, assinado, recusado, cancelado). Só inse… |
 | [documento_assinaturas](#documento_assinaturas) | identificação, trabalhista, **credencial (nunca exportar)** | Envelope de assinatura eletrônica de um documento (ofício, termo de cessão), por assinante: token do link, código por e-mail, hash do conteú… |
 | [fa_documentos](#fa_documentos) | — | Documentos institucionais da entidade (estatuto, regimentos, normas), migrados do FA Documentos do Bubble; os arquivos ficam nas versões. Us… |
+| [fa_documentos_acessos](#fa_documentos_acessos) | identificação | Pessoas e departamentos que abrem um documento restrito. |
+| [fa_documentos_ajustes](#fa_documentos_ajustes) | identificação | Gestão documental da entidade: documentos controlados ligados e quem ocupa hoje o cargo máximo e a alternância. |
+| [fa_documentos_aprovacoes](#fa_documentos_aprovacoes) | identificação | Decisões sobre as revisões (aprovada ou devolvida); só recebe acréscimo. |
+| [fa_documentos_autores](#fa_documentos_autores) | identificação | Quem mexeu em cada revisão controlada; nenhum deles a aprova. Só recebe acréscimo. |
 | [fa_documentos_categorias](#fa_documentos_categorias) | — | Categorias dos documentos institucionais, migradas do Bubble. |
 | [fa_documentos_categorias_junction](#fa_documentos_categorias_junction) | — | Ligação muitos-para-muitos entre documentos institucionais e categorias. |
-| [fa_documentos_versao](#fa_documentos_versao) | — | Versões (arquivos) dos documentos institucionais com vigência. O vínculo real com o documento é documento_raw (bubble_id), pois documento_id… |
+| [fa_documentos_codigos](#fa_documentos_codigos) | — | Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados. |
+| [fa_documentos_config](#fa_documentos_config) | — | Regras da gestão documental da entidade, por versão. |
+| [fa_documentos_eventos](#fa_documentos_eventos) | identificação | Histórico de cada documento; só recebe acréscimo. |
+| [fa_documentos_partes](#fa_documentos_partes) | — | Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…). |
+| [fa_documentos_substitutos](#fa_documentos_substitutos) | identificação | Substituto de quem aprova documentos, por período. |
+| [fa_documentos_versao](#fa_documentos_versao) | — | Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigente por documento. |
+| [fa_documentos_versao_departamentos](#fa_documentos_versao_departamentos) | — | Departamentos abrangidos por cada revisão; definem quem aprova. |
 
 ## compras_config
 
@@ -727,21 +737,125 @@ Documentos institucionais da entidade (estatuto, regimentos, normas), migrados d
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `documento_proteger` → `fa_documentos_proteger`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
 | 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
 | `bubble_id` | text | sim |  |  |  |  |
-| `codigo` | text | sim |  |  |  |  |
+| `codigo` | text | sim |  |  |  | Código da revisão vigente (documento controlado). |
 | `documento` | text | sim |  |  |  | Nome do documento. |
-| `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` |  |  |  |
-| `created_at` | timestamp with time zone | sim |  |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  |  |  |  |
+| `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
+| `controlado` | boolean | não | `false` |  |  | Documento controlado: texto por partes, aprovação e revisões numeradas. Falso = arquivo comum (alvará, certidão, estatuto). |
+| `tipo` | text | sim |  |  |  | Tipo do documento controlado: politica, manual, procedimento, instrucao, formulario ou especificacao_treinamento. |
+| `situacao` | text | não | `'ativo'::text` |  |  | ativo; arquivado (comum, fora de uso); cancelado (controlado que nunca vigorou); obsoleto (controlado que saiu de vigor sem substituto). |
+| `restrito` | boolean | não | `false` |  |  | Só abre para quem está em fa_documentos_acessos, para o autor e para quem aprova. |
+| `visivel_perfil` | boolean | não | `false` |  |  | Aparece em Meu perfil › Documentos para todos com acesso ao painel. |
+| `criado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem criou o documento. |
+| `baixa_em` | timestamp with time zone | sim |  |  |  |  |
+| `baixa_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem arquivou, cancelou ou tornou obsoleto. |
+| `baixa_motivo` | text | sim |  |  |  | Motivo do arquivamento, cancelamento ou obsolescência. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `fa_documentos_bubble_id_key`, `fa_documentos_pkey`
+Checks: `fa_documentos_situacao_check` `CHECK ((situacao = ANY (ARRAY['ativo'::text, 'arquivado'::text, 'cancelado'::text, 'obsoleto'::text])))`; `fa_documentos_tipo_check` `CHECK (((controlado AND (tipo IS NOT NULL) AND (tipo = ANY (ARRAY['politica'::text, 'manual'::text, 'procedimento'::text, 'instrucao'::text, 'formulario'::text, 'especificacao_treinamento'::text]))) OR ((NOT controlado) AND (tipo IS NULL))))`
+
+Índices: `fa_documentos_bubble_id_key`, `fa_documentos_id_emp_uidx`, `fa_documentos_pkey`
+
+## fa_documentos_acessos
+
+Pessoas e departamentos que abrem um documento restrito.
+
+- **LGPD:** identificação · titulares: funcionarios,diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (**cascade**) | identificação | Pessoa autorizada. |
+| `departamento_id` | uuid | sim |  |  |  |  |
+| `criado_por` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `departamento_id, emp_proprietaria_id` → empresa_departamentos; `documento_id, emp_proprietaria_id` → fa_documentos
+
+Checks: `fa_documentos_acessos_alvo_check` `CHECK ((num_nonnulls(usuario_id, departamento_id) = 1))`
+
+Índices: `fa_documentos_acessos_depto_uidx`, `fa_documentos_acessos_pkey`, `fa_documentos_acessos_usuario_uidx`
+
+## fa_documentos_ajustes
+
+Gestão documental da entidade: documentos controlados ligados e quem ocupa hoje o cargo máximo e a alternância.
+
+- **LGPD:** identificação · titulares: diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `controle_ativo` | boolean | não | `false` |  |  |  |
+| `aprovador_maximo_id` | uuid | sim |  | → usuarios (set null) | identificação | Pessoa que ocupa hoje o cargo máximo. |
+| `aprovador_alternativo_id` | uuid | sim |  | → usuarios (set null) | identificação | Decide quando o autor é o cargo máximo. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id)`
+
+Índices: `fa_documentos_ajustes_emp_proprietaria_id_key`, `fa_documentos_ajustes_pkey`
+
+## fa_documentos_aprovacoes
+
+Decisões sobre as revisões (aprovada ou devolvida); só recebe acréscimo.
+
+- **LGPD:** identificação · titulares: funcionarios,diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_so_acrescimo`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem decidiu. |
+| `em_nome_de` | uuid | sim |  | → usuarios (set null) | identificação | Titular substituído, quando quem decidiu foi o substituto. |
+| `papel` | text | não |  |  |  | coordenador, maximo (cargo máximo) ou alternativo. |
+| `decisao` | text | não |  |  |  |  |
+| `motivo` | text | sim |  |  |  |  |
+| `hash_conteudo` | text | não |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Checks: `fa_documentos_aprovacoes_decisao_check` `CHECK ((decisao = ANY (ARRAY['aprovada'::text, 'devolvida'::text])))`; `fa_documentos_aprovacoes_motivo_check` `CHECK (((decisao = 'aprovada'::text) OR (btrim(COALESCE(motivo, ''::text)) <> ''::text)))`; `fa_documentos_aprovacoes_papel_check` `CHECK ((papel = ANY (ARRAY['coordenador'::text, 'maximo'::text, 'alternativo'::text])))`
+
+Índices: `fa_documentos_aprovacoes_pkey`, `fa_documentos_aprovacoes_versao_idx`
+
+## fa_documentos_autores
+
+Quem mexeu em cada revisão controlada; nenhum deles a aprova. Só recebe acréscimo.
+
+- **LGPD:** identificação · titulares: funcionarios,diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_so_acrescimo`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Autor. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Índices: `fa_documentos_autores_pkey`, `fa_documentos_autores_versao_idx`
 
 ## fa_documentos_categorias
 
@@ -749,15 +863,15 @@ Categorias dos documentos institucionais, migradas do Bubble.
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
 | 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
 | `bubble_id` | text | sim |  |  |  |  |
 | `nome` | text | sim |  |  |  |  |
-| `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` |  |  |  |
-| `created_at` | timestamp with time zone | sim |  |  |  |  |
+| `emp_proprietaria_id` | uuid | sim |  |  |  |  |
+| `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
 
 Únicas: `UNIQUE (bubble_id)`
@@ -778,13 +892,135 @@ Ligação muitos-para-muitos entre documentos institucionais e categorias.
 
 Índices: `fa_documentos_categorias_junction_pkey`
 
-## fa_documentos_versao
+## fa_documentos_codigos
 
-Versões (arquivos) dos documentos institucionais com vigência. O vínculo real com o documento é documento_raw (bubble_id), pois documento_id tem FK errada da migração e está nula.
+Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados.
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_so_acrescimo`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `codigo` | text | não |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `documento_id, emp_proprietaria_id` → fa_documentos
+
+Índices: `fa_documentos_codigos_codigo_uidx`, `fa_documentos_codigos_pkey`
+
+## fa_documentos_config
+
+Regras da gestão documental da entidade, por versão.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `numero` | integer | não |  |  |  |  |
+| `situacao` | text | não | `'rascunho'::text` |  |  |  |
+| `regras` | jsonb | não | `'{}'::jsonb` |  |  |  |
+| `criado_por` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | sim |  |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, numero)`
+
+Checks: `fa_documentos_config_situacao_check` `CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'em_aprovacao'::text, 'vigente'::text, 'substituida'::text, 'descartada'::text])))`
+
+Índices: `fa_documentos_config_id_emp_uidx`, `fa_documentos_config_numero_uk`, `fa_documentos_config_pkey`, `fa_documentos_config_vigente_uidx`
+
+## fa_documentos_eventos
+
+Histórico de cada documento; só recebe acréscimo.
+
+- **LGPD:** identificação · titulares: funcionarios,diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_so_acrescimo`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `versao_id` | uuid | sim |  |  |  |  |
+| `tipo` | text | não |  |  |  |  |
+| `detalhe` | text | sim |  |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem fez; vazio quando foi o sistema. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `documento_id, emp_proprietaria_id` → fa_documentos
+
+Índices: `fa_documentos_eventos_documento_idx`, `fa_documentos_eventos_pkey`
+
+## fa_documentos_partes
+
+Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…).
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `conteudo_congelado` → `fa_documentos_conteudo_congelado`, `parte_autor` → `fa_documentos_partes_autor`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `chave` | text | não |  |  |  |  |
+| `titulo` | text | não |  |  |  |  |
+| `ordem` | integer | não |  |  |  |  |
+| `texto` | text | sim |  |  |  | Texto formatado (lib/oficio-formatacao.ts). |
+| `omitida` | boolean | não | `false` |  |  |  |
+| `origem` | text | não | `'pessoa'::text` |  |  | pessoa, ia ou sistema. |
+| `atualizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem escreveu por último. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id, chave)`
+
+Checks: `fa_documentos_partes_origem_check` `CHECK ((origem = ANY (ARRAY['pessoa'::text, 'ia'::text, 'sistema'::text])))`
+
+Índices: `fa_documentos_partes_chave_uk`, `fa_documentos_partes_pkey`
+
+## fa_documentos_substitutos
+
+Substituto de quem aprova documentos, por período.
+
+- **LGPD:** identificação · titulares: funcionarios,diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `titular_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Quem aprova. |
+| `substituto_id` | uuid | não |  | → usuarios (**cascade**) | identificação | Quem decide no período. |
+| `inicio` | date | não |  |  |  |  |
+| `fim` | date | não |  |  |  |  |
+| `criado_por` | uuid | sim |  | → usuarios (set null) |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Checks: `fa_documentos_substitutos_periodo_check` `CHECK ((fim >= inicio))`; `fa_documentos_substitutos_pessoas_check` `CHECK ((titular_id <> substituto_id))`
+
+Índices: `fa_documentos_substitutos_pkey`, `fa_documentos_substitutos_titular_idx`
+
+## fa_documentos_versao
+
+Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigente por documento.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `versao_apos_apagar` → `fa_documentos_versao_apos_apagar`, `versao_preparar` → `fa_documentos_versao_preparar`, `versao_proteger` → `fa_documentos_versao_proteger`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -796,12 +1032,50 @@ Versões (arquivos) dos documentos institucionais com vigência. O vínculo real
 | `vigencia_inicio` | date | sim |  |  |  |  |
 | `vigencia_termino` | date | sim |  |  |  |  |
 | `sem_vigencia` | boolean | sim | `false` |  |  |  |
-| `documento_id` | uuid | sim |  | → pessoal_treinamentos |  | FK errada para pessoal_treinamentos, sempre nula; não usar. |
+| `documento_id` | uuid | não |  |  |  | Documento da versão (fa_documentos.id). |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
-| `documento_raw` | text | sim |  |  |  | bubble_id do documento em fa_documentos; é o vínculo real. |
+| `documento_raw` | text | sim |  |  |  | bubble_id do documento; mantido em sintonia com documento_id para o código anterior. |
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
-| `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  |  |  |  |
+| `situacao` | text | não |  |  |  | rascunho, em_aprovacao, aguardando_assinatura, programada (começa a valer depois), vigente, substituida, retirada (comum, fora de uso) ou descartada. |
+| `titulo` | text | sim |  |  |  | Título aprovado nesta revisão (controlado). |
+| `revisao` | integer | sim |  |  |  | Número da revisão (controlado), a partir de 0. |
+| `motivo` | text | sim |  |  |  | Motivo da revisão (controlado). |
+| `config_id` | uuid | sim |  |  |  | Regras (fa_documentos_config) seguidas por esta revisão. |
+| `norteador_versao_id` | uuid | sim |  |  |  | Revisão do procedimento norteador seguida por esta revisão. |
+| `elaborado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem elaborou a revisão. |
+| `enviado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem enviou para aprovação. |
+| `enviado_em` | timestamp with time zone | sim |  |  |  |  |
+| `vigente_desde` | timestamp with time zone | sim |  |  |  |  |
+| `encerrada_em` | timestamp with time zone | sim |  |  |  |  |
+| `hash_conteudo` | text | sim |  |  |  | Resumo SHA-256 do conteúdo enviado e aprovado. |
+
+Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `documento_id, emp_proprietaria_id` → fa_documentos; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `fa_documentos_versao_bubble_id_key`, `fa_documentos_versao_pkey`
+Checks: `fa_documentos_versao_situacao_check` `CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'em_aprovacao'::text, 'aguardando_assinatura'::text, 'programada'::text, 'vigente'::text, 'substituida'::text, 'retirada'::text, 'descartada'::text])))`
+
+Índices: `fa_documentos_versao_aberta_uidx`, `fa_documentos_versao_bubble_id_key`, `fa_documentos_versao_documento_idx`, `fa_documentos_versao_id_emp_uidx`, `fa_documentos_versao_pkey`, `fa_documentos_versao_revisao_uidx`, `fa_documentos_versao_situacao_idx`, `fa_documentos_versao_vigente_uidx`
+
+## fa_documentos_versao_departamentos
+
+Departamentos abrangidos por cada revisão; definem quem aprova.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `conteudo_congelado` → `fa_documentos_conteudo_congelado`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `departamento_id` | uuid | não |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `departamento_id, emp_proprietaria_id` → empresa_departamentos; `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id, departamento_id)`
+
+Índices: `fa_documentos_versao_departamentos_pkey`, `fa_documentos_versao_departamentos_uk`

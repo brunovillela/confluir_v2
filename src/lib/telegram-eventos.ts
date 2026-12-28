@@ -39,6 +39,8 @@ type Acesso = {
 /** Áreas do resumo de vencimentos (lib/db/vencimentos.ts → vencimentosDoTenant). */
 const PERMISSOES_VENCIMENTOS = [
   "ferramentas_documentos",
+  "ferramentas_documentos_edicao",
+  "ferramentas_documentos_gestao",
   "aquisicoes_contratos",
   "aquisicoes_contratos_edicao",
   "apoio_institucional",

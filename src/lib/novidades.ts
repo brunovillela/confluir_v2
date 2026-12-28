@@ -65,7 +65,7 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-28",
-    titulo: "Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário",
+    titulo: "Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário; Documentos: versão vigente, arquivamento e consulta em Meu perfil",
     itens: [
       { modulo: "Geral", texto: "Painel: em Tarefas pendentes, clicar na tarefa abre a página dela em Demandas, e \"abrir\" leva à lista das que estão em aberto (para quem tem acesso a Demandas ou Tarefas)." },
       { modulo: "Aquisição", texto: "Cancelar lançamento agora vale também para a compra feita pelo setor de Aquisição, e não só para a compra direta: lançada em duplicidade ou por engano, ela é cancelada junto com as ordens que não foram pagas pelo banco. Podem cancelar o comprador, quem edita compras e o Financeiro." },
@@ -74,6 +74,10 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Ferramentas", texto: "Modelos e pedidos agora fica dentro de Demandas e tarefas, numa aba ao lado de Demandas e Tarefas. As tarefas e os marcos de um modelo podem ser editados (lápis na linha), e os formulários só abrem quando você clica." },
       { modulo: "Ferramentas", texto: "Nova demanda: a chave Criar a partir de um modelo substitui o botão Nova a partir de modelo. Escolha o modelo e a data, e a tela mostra as tarefas que serão criadas, com o prazo de cada uma." },
       { modulo: "Ferramentas", texto: "Tarefas: a tarefa avulsa é criada pelo botão Nova tarefa avulsa, e o formulário não fica mais aberto na tela." },
+      { modulo: "Ferramentas", texto: "Documentos: cada documento mostra a versão que está valendo, separada das anteriores. A renovação com início futuro fica programada e passa a valer na data; e dá para voltar a uma versão anterior. Os avisos de vencimento e o procedimento das tarefas seguem sempre a versão vigente." },
+      { modulo: "Ferramentas", texto: "Documentos: nada mais é apagado. O documento que sai de uso é arquivado, com motivo, e pode voltar; a página guarda o histórico do que foi feito. O PDF agora pode ter até 20 MB." },
+      { modulo: "Ferramentas", texto: "Documentos: no quadro Quem vê, dá para mostrar o documento em Meu perfil para todos que usam o painel, ou restringir a leitura às pessoas e aos departamentos escolhidos. O acesso à área agora tem três níveis: consultar; criar e editar; e cuidar de categorias, acesso e arquivamento. Quem já usava a área recebeu os três." },
+      { modulo: "Meu perfil", texto: "Documentos (novo): reúne os documentos que a entidade liberou para consulta, sempre na versão vigente." },
     ],
   },
   {

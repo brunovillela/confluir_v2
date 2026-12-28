@@ -301,6 +301,7 @@ export const FONTES_PESSOAIS: ReadonlySet<string> = new Set([
   "coord_diarias",
   "coord_ponto_justificativas",
   "coord_ponto_compensacoes",
+  "documentos_aprovar",
 ])
 
 /**

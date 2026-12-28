@@ -30,7 +30,7 @@
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
 | P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
-| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 43 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 49 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P17 | [Congressos e conferências](#p17) | 37 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde** | sim |
 
 <a id="p01"></a>
@@ -795,7 +795,7 @@
 <a id="p16"></a>
 ## P16. Contas de acesso, segurança, auditoria e gestão interna
 
-**Finalidade.** Autenticar usuários, controlar perfis e permissões, registrar a trilha de auditoria e as tentativas de acesso, registrar as saídas de dados (livro de exportações `lgpd_exportacoes` e log da API `api_requisicoes`), atender pedidos de titulares, aplicar os prazos de retenção (motor de retenção: regras `lgpd_regras_retencao`, livro `lgpd_retencao_execucoes` e bloqueios por litígio `lgpd_bloqueios_litigio`), integrar sistemas (API/webhooks), administrar a IA da entidade (chave de API própria cifrada `ia_config`, registro de uso por pessoa, processo e departamento `ia_uso` — sem o conteúdo — e o livro de alterações da Gestão `gestao_eventos`), registrar cada e-mail enviado pelo sistema (`email_envios`: processo, quem disparou, destinatário e o resultado da entrega informado pelo provedor — sem assunto nem corpo), controlar o envio (`email_config`: módulos desligados, teto, cotas e a conta própria da entidade no Brevo ou no Resend, com a chave cifrada) e não insistir em endereços rejeitados de vez (`email_bloqueios`), conduzir a revisão periódica de acessos pelos coordenadores (`acessos_revisao_ciclos`/`acessos_revisao_itens`: quem tem acesso, a decisão de manter, retirar ou ajustar e o que a Gestão fez) e organizar demandas internas. Inclui a Retrospectiva do ano (`retrospectiva_*`): um resumo da atividade de cada funcionário no ano, em contagens por dia (nunca o horário), sem saúde, contracheque, oposição nem autoatendimento, visto só pela própria pessoa; a Gestão vê apenas totais.
+**Finalidade.** Autenticar usuários, controlar perfis e permissões, registrar a trilha de auditoria e as tentativas de acesso, registrar as saídas de dados (livro de exportações `lgpd_exportacoes` e log da API `api_requisicoes`), atender pedidos de titulares, aplicar os prazos de retenção (motor de retenção: regras `lgpd_regras_retencao`, livro `lgpd_retencao_execucoes` e bloqueios por litígio `lgpd_bloqueios_litigio`), integrar sistemas (API/webhooks), administrar a IA da entidade (chave de API própria cifrada `ia_config`, registro de uso por pessoa, processo e departamento `ia_uso` — sem o conteúdo — e o livro de alterações da Gestão `gestao_eventos`), registrar cada e-mail enviado pelo sistema (`email_envios`: processo, quem disparou, destinatário e o resultado da entrega informado pelo provedor — sem assunto nem corpo), controlar o envio (`email_config`: módulos desligados, teto, cotas e a conta própria da entidade no Brevo ou no Resend, com a chave cifrada) e não insistir em endereços rejeitados de vez (`email_bloqueios`), conduzir a revisão periódica de acessos pelos coordenadores (`acessos_revisao_ciclos`/`acessos_revisao_itens`: quem tem acesso, a decisão de manter, retirar ou ajustar e o que a Gestão fez) e organizar demandas internas. Inclui a Retrospectiva do ano (`retrospectiva_*`): um resumo da atividade de cada funcionário no ano, em contagens por dia (nunca o horário), sem saúde, contracheque, oposição nem autoatendimento, visto só pela própria pessoa; a Gestão vê apenas totais. Inclui a gestão dos documentos da entidade (`fa_documentos*`): quem elaborou, enviou, aprovou, arquivou ou recebeu acesso a cada documento, com data, para comprovar a autoria e a aprovação.
 
 **Titulares.** Usuários do sistema (funcionários, diretores, filiados no portal), administradores da plataforma.
 
@@ -818,7 +818,7 @@
 
 **Observações.** Pendência: a `auditoria` copia em claro códigos e tokens com nomes fora da lista de ocultos.
 
-<details><summary>Tabelas (43) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (49) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -845,6 +845,12 @@
 | [email_config](../dados/dicionario/plataforma.md#email_config) | credencial | `atualizado_por` (identificacao), `chave_cifrada` (credencial), `chave_definida_por` (identificacao), `chave_teste_erro` (nenhum), `webhook_token_hash` (credencial) |
 | [email_envios](../dados/dicionario/plataforma.md#email_envios) | identificacao | `detalhe` (nenhum), `usuario_id` (identificacao), `destinatario` (identificacao), `dominio` (nenhum), `erro` (nenhum), `rejeicao` (nenhum) |
 | [emails_institucionais](../dados/dicionario/filiacao.md#emails_institucionais) | identificacao | `endereco` (identificacao) |
+| [fa_documentos_acessos](../dados/dicionario/compras.md#fa_documentos_acessos) | identificacao | `usuario_id` (identificacao) |
+| [fa_documentos_ajustes](../dados/dicionario/compras.md#fa_documentos_ajustes) | identificacao | `aprovador_maximo_id` (identificacao), `aprovador_alternativo_id` (identificacao) |
+| [fa_documentos_aprovacoes](../dados/dicionario/compras.md#fa_documentos_aprovacoes) | identificacao | `usuario_id` (identificacao), `em_nome_de` (identificacao) |
+| [fa_documentos_autores](../dados/dicionario/compras.md#fa_documentos_autores) | identificacao | `usuario_id` (identificacao) |
+| [fa_documentos_eventos](../dados/dicionario/compras.md#fa_documentos_eventos) | identificacao | `usuario_id` (identificacao) |
+| [fa_documentos_substitutos](../dados/dicionario/compras.md#fa_documentos_substitutos) | identificacao | `titular_id` (identificacao), `substituto_id` (identificacao) |
 | [gestao_eventos](../dados/dicionario/plataforma.md#gestao_eventos) | identificacao | `usuario_id` (identificacao), `detalhe` (nenhum) |
 | [ia_config](../dados/dicionario/plataforma.md#ia_config) | credencial | `chave_cifrada` (credencial), `chave_final` (credencial), `chave_definida_por` (identificacao), `chave_teste_erro` (nenhum), `atualizado_por` (identificacao), `modelos_processo` (nenhum), `precos_modelos` (nenhum), `cotas_departamento` (nenhum), `cotacao_usd_brl` (nenhum) |
 | [ia_uso](../dados/dicionario/plataforma.md#ia_uso) | identificacao | `usuario_id` (identificacao), `erro` (nenhum) |
@@ -967,4 +973,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 327 de 327 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 333 de 333 tabelas com dado pessoal atribuídas a 17 processos.

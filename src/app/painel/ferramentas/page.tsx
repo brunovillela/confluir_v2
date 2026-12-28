@@ -64,6 +64,7 @@ const AREAS: Area[] = [
     href: "/painel/ferramentas/documentos",
     icone: FileText,
     chave: "ferramentas_documentos",
+    chavesAlternativas: ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"],
   },
   {
     titulo: "Agenda",
@@ -113,6 +114,8 @@ export default async function FerramentasPage() {
     "ferramentas_tarefas",
     "ferramentas_anomalias",
     "ferramentas_documentos",
+    "ferramentas_documentos_edicao",
+    "ferramentas_documentos_gestao",
     "ferramentas_agendas",
     // As mesmas do menu (lib/permissoes.ts › Ferramentas): quem o menu traz
     // até aqui entra e vê só os cartões que pode abrir.

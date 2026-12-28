@@ -4,11 +4,15 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário
+## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário; Documentos: versão vigente, arquivamento e consulta em Meu perfil
 
 ### Geral
 
 - Painel: em Tarefas pendentes, clicar na tarefa abre a página dela em Demandas, e "abrir" leva à lista das que estão em aberto (para quem tem acesso a Demandas ou Tarefas).
+
+### Meu perfil
+
+- Documentos (novo): reúne os documentos que a entidade liberou para consulta, sempre na versão vigente.
 
 ### Aquisição
 
@@ -21,6 +25,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Modelos e pedidos agora fica dentro de Demandas e tarefas, numa aba ao lado de Demandas e Tarefas. As tarefas e os marcos de um modelo podem ser editados (lápis na linha), e os formulários só abrem quando você clica.
 - Nova demanda: a chave Criar a partir de um modelo substitui o botão Nova a partir de modelo. Escolha o modelo e a data, e a tela mostra as tarefas que serão criadas, com o prazo de cada uma.
 - Tarefas: a tarefa avulsa é criada pelo botão Nova tarefa avulsa, e o formulário não fica mais aberto na tela.
+- Documentos: cada documento mostra a versão que está valendo, separada das anteriores. A renovação com início futuro fica programada e passa a valer na data; e dá para voltar a uma versão anterior. Os avisos de vencimento e o procedimento das tarefas seguem sempre a versão vigente.
+- Documentos: nada mais é apagado. O documento que sai de uso é arquivado, com motivo, e pode voltar; a página guarda o histórico do que foi feito. O PDF agora pode ter até 20 MB.
+- Documentos: no quadro Quem vê, dá para mostrar o documento em Meu perfil para todos que usam o painel, ou restringir a leitura às pessoas e aos departamentos escolhidos. O acesso à área agora tem três níveis: consultar; criar e editar; e cuidar de categorias, acesso e arquivamento. Quem já usava a área recebeu os três.
 
 ## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento; Uso fora do expediente: marcar como visto
 

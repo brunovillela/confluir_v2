@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default async function CategoriasDocumentosPage() {
-  await requirePermissao("ferramentas_documentos")
+  await requirePermissao("ferramentas_documentos_gestao")
   const categorias = await listarCategoriasDocumentosComUso()
 
   return (

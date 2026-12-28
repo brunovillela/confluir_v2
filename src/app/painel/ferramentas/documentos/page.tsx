@@ -1,94 +1,119 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FileText, Plus, Tags } from "lucide-react"
+import { FilePlus2, FileText, Lock, Plus, Tags } from "lucide-react"
 
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { AbasLink } from "@/components/pessoal/abas-link"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { requirePermissao } from "@/lib/auth"
-import {
-  listarCategoriasDocumentos,
-  listarDocumentos,
-} from "@/lib/db/documentos"
-import { formatarData } from "@/lib/formato"
-import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
-import { EstadoVazio } from "@/components/estado-vazio"
-import { CabecalhoPagina } from "@/components/cabecalho-pagina"
+import { SelectNativo } from "@/components/ui/select-nativo"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { requirePermissao } from "@/lib/auth"
+import { listarCategoriasDocumentos, listarDocumentos, type AbaDocumentos } from "@/lib/db/documentos"
+import { controleAtivo, departamentosParaDocumento } from "@/lib/db/documentos-controlados"
+import { numeroRevisao, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, TIPOS_REDIGIDOS } from "@/lib/documentos-constantes"
+import { formatarData } from "@/lib/formato"
+import { podeAcessar } from "@/lib/permissoes"
 
 export const metadata: Metadata = { title: "Documentos — Confluir" }
 
-type Params = { busca?: string; categoria?: string; excluido?: string }
+type Params = { busca?: string; categoria?: string; tipo?: string; departamento?: string; aba?: string }
 
-export default async function DocumentosPage({
-  searchParams,
-}: {
-  searchParams: Promise<Params>
-}) {
-  await requirePermissao("ferramentas_documentos")
+const BASE = "/painel/ferramentas/documentos"
+
+export default async function DocumentosPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const sessao = await requirePermissao("ferramentas_documentos", ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"])
+  const edita = podeAcessar(sessao.permissoes, "ferramentas_documentos_edicao")
+  const gestao = podeAcessar(sessao.permissoes, "ferramentas_documentos_gestao")
 
   const brutos = await searchParams
   const busca = (brutos.busca ?? "").trim()
+  const [categorias, controlados] = await Promise.all([listarCategoriasDocumentos(), controleAtivo()])
+  const departamentos = controlados ? await departamentosParaDocumento() : []
+  const categoriaId = categorias.some((c) => c.id === brutos.categoria) ? brutos.categoria! : ""
+  const tipo = controlados && [...(TIPOS_REDIGIDOS as string[]), "comum"].includes(brutos.tipo ?? "") ? brutos.tipo! : ""
+  const departamentoId = departamentos.some((d) => d.id === brutos.departamento) ? brutos.departamento! : ""
 
-  const categorias = await listarCategoriasDocumentos()
-  const categoriaId = categorias.some((c) => c.id === brutos.categoria)
-    ? brutos.categoria
-    : ""
-  const documentos = await listarDocumentos({ busca, categoriaId })
+  const abas: { chave: AbaDocumentos; rotulo: string }[] = [
+    { chave: "vigentes", rotulo: controlados ? "Vigentes" : "Em uso" },
+    ...(controlados
+      ? [
+          { chave: "elaboracao" as const, rotulo: "Em elaboração" },
+          { chave: "aprovacao" as const, rotulo: "Aguardando aprovação" },
+        ]
+      : []),
+    { chave: "arquivados", rotulo: "Arquivados" },
+  ]
+  const aba = abas.find((a) => a.chave === brutos.aba)?.chave ?? "vigentes"
+  const documentos = await listarDocumentos({
+    usuarioId: String(sessao.usuario.id),
+    gestao,
+    aba,
+    busca,
+    categoriaId,
+    tipo,
+    departamentoId,
+  })
+
+  const filtros = new URLSearchParams(
+    Object.entries({ busca, categoria: categoriaId, tipo, departamento: departamentoId }).filter(([, v]) => v)
+  )
+  const filtrando = filtros.size > 0
+  const hrefAba = (chave: AbaDocumentos) => {
+    const q = new URLSearchParams(filtros)
+    if (chave !== "vigentes") q.set("aba", chave)
+    return q.size ? `${BASE}?${q}` : BASE
+  }
 
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <CabecalhoPagina titulo="Documentos">
-          Documentos institucionais com versionamento
-        </CabecalhoPagina>
+        <CabecalhoPagina titulo="Documentos">Alvarás, certidões, estatuto e procedimentos, com a versão que está valendo</CabecalhoPagina>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild>
-            <Link href="/painel/ferramentas/documentos/categorias">
-              <Tags />
-              Categorias
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link href="/painel/ferramentas/documentos/novo">
-              <Plus />
-              Novo documento
-            </Link>
-          </Button>
+          {gestao && (
+            <Button variant="outline" asChild>
+              <Link href={`${BASE}/categorias`}>
+                <Tags />
+                Categorias
+              </Link>
+            </Button>
+          )}
+          {edita && controlados && (
+            <Button variant="outline" asChild>
+              <Link href={`${BASE}/novo?controlado=1`}>
+                <FilePlus2 />
+                Novo documento controlado
+              </Link>
+            </Button>
+          )}
+          {edita && (
+            <Button asChild>
+              <Link href={`${BASE}/novo`}>
+                <Plus />
+                Novo documento
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
-      {brutos.excluido === "1" && (
-        <Alert variant="success">
-          <AlertDescription>Documento excluído.</AlertDescription>
-        </Alert>
-      )}
+      <AbasLink rotulo="Situação dos documentos" abas={abas.map((a) => ({ href: hrefAba(a.chave), rotulo: a.rotulo, ativo: a.chave === aba }))} />
 
-      <form
-        className="flex flex-wrap items-center gap-2"
-        action="/painel/ferramentas/documentos"
-      >
+      <form className="flex flex-wrap items-center gap-2" action={BASE}>
+        {aba !== "vigentes" && <input type="hidden" name="aba" value={aba} />}
         <Input
           type="search"
           name="busca"
+          aria-label="Buscar documento"
           defaultValue={busca}
-          placeholder="Nome do documento"
-          className="max-w-52 truncate w-64 max-w-full"
+          placeholder={controlados ? "Título ou código" : "Nome do documento"}
+          className="w-64 max-w-full"
         />
-        <SelectNativo
-          name="categoria"
-          defaultValue={categoriaId}
-          className="w-auto max-w-52 truncate"
-        >
+        <SelectNativo name="categoria" aria-label="Categoria" defaultValue={categoriaId} className="w-auto max-w-52 truncate">
           <option value="">Todas as categorias</option>
           {categorias.map((c) => (
             <option key={c.id} value={c.id}>
@@ -96,17 +121,42 @@ export default async function DocumentosPage({
             </option>
           ))}
         </SelectNativo>
+        {controlados && (
+          <>
+            <SelectNativo name="tipo" aria-label="Tipo" defaultValue={tipo} className="w-auto max-w-52 truncate">
+              <option value="">Todos os tipos</option>
+              {TIPOS_REDIGIDOS.map((t) => (
+                <option key={t} value={t}>
+                  {rotuloTipo(t)}
+                </option>
+              ))}
+              <option value="comum">Arquivo (sem controle)</option>
+            </SelectNativo>
+            <SelectNativo name="departamento" aria-label="Departamento" defaultValue={departamentoId} className="w-auto max-w-52 truncate">
+              <option value="">Todos os departamentos</option>
+              {departamentos.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.nome}
+                </option>
+              ))}
+            </SelectNativo>
+          </>
+        )}
         <Button type="submit" variant="outline" size="sm">
           Filtrar
         </Button>
+        {filtrando && (
+          <Button variant="ghost" size="sm" asChild>
+            <Link href={aba === "vigentes" ? BASE : `${BASE}?aba=${aba}`}>Limpar</Link>
+          </Button>
+        )}
       </form>
 
       <Card>
         <CardContent>
           {documentos.length === 0 ? (
-            <EstadoVazio>
-              <FileText className="mx-auto mb-2 size-5" />
-              Nenhum documento encontrado com estes filtros.
+            <EstadoVazio icone={FileText}>
+              {filtrando ? "Nenhum documento encontrado com estes filtros." : "Nenhum documento nesta situação."}
             </EstadoVazio>
           ) : (
             <Table>
@@ -114,6 +164,7 @@ export default async function DocumentosPage({
                 <TableRow>
                   <TableHead>Documento</TableHead>
                   <TableHead>Categorias</TableHead>
+                  <TableHead>{aba === "vigentes" ? "Validade" : "Situação"}</TableHead>
                   <TableHead className="text-right">Versões</TableHead>
                   <TableHead>Atualizado</TableHead>
                 </TableRow>
@@ -121,37 +172,56 @@ export default async function DocumentosPage({
               <TableBody>
                 {documentos.map((d) => (
                   <TableRow key={d.id}>
-                    <TableCell className="max-w-96">
-                      <Link
-                        href={`/painel/ferramentas/documentos/${d.id}`}
-                        className="text-primary font-medium hover:underline"
-                      >
-                        <span className="line-clamp-2">
-                          {d.documento ?? "(sem nome)"}
-                        </span>
+                    <TableCell className="max-w-96 whitespace-normal">
+                      <Link href={`${BASE}/${d.id}`} className="text-primary font-medium hover:underline">
+                        <span className="line-clamp-2">{d.documento ?? "(sem nome)"}</span>
                       </Link>
+                      {(d.controlado || d.restrito) && (
+                        <p className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
+                          {d.controlado && (
+                            <span>
+                              {[rotuloTipo(d.tipo), d.codigo, `Revisão ${numeroRevisao(d.vigente?.revisao ?? d.aberta?.revisao)}`]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          )}
+                          {d.restrito && (
+                            <span className="inline-flex items-center gap-1">
+                              <Lock className="size-3" />
+                              {d.semAcesso ? "Restrito, sem acesso para você" : "Restrito"}
+                            </span>
+                          )}
+                        </p>
+                      )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-normal">
                       <div className="flex flex-wrap gap-1">
-                        {d.categorias.length === 0 ? (
-                          <span className="text-muted-foreground text-sm">
-                            —
-                          </span>
-                        ) : (
-                          d.categorias.map((c) => (
-                            <Badge key={c} variant="secondary" className="whitespace-nowrap">
-                              {c}
-                            </Badge>
-                          ))
-                        )}
+                        {d.categorias.map((c) => (
+                          <Badge key={c} variant="secondary" className="whitespace-nowrap">
+                            {c}
+                          </Badge>
+                        ))}
                       </div>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {d.versoes}
+                    <TableCell className="text-sm">
+                      {aba === "arquivados" ? (
+                        <Badge variant="outline">{ROTULO_SITUACAO_DOCUMENTO[d.situacao]}</Badge>
+                      ) : aba !== "vigentes" && d.aberta ? (
+                        <SeloVersao situacao={d.aberta.situacao} />
+                      ) : d.controlado ? (
+                        d.aberta ? (
+                          <span className="text-muted-foreground">Em vigor, com revisão em andamento</span>
+                        ) : (
+                          "Em vigor"
+                        )
+                      ) : d.vigente ? (
+                        <Validade termino={d.vigente.termino} semVigencia={d.vigente.semVigencia} />
+                      ) : (
+                        <span className="text-muted-foreground">Sem versão em uso</span>
+                      )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-sm">
-                      {d.atualizadoEm ? formatarData(d.atualizadoEm) : "—"}
-                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{d.versoes}</TableCell>
+                    <TableCell className="text-sm whitespace-nowrap">{d.atualizadoEm ? formatarData(d.atualizadoEm) : ""}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

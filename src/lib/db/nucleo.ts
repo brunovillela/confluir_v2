@@ -59,14 +59,15 @@ function hojeISO(): string {
 /** Nomes de usuários preferindo nome de guerra (padrão do Núcleo). */
 const nomesDosUsuarios = (ids: string[]) => nomesDosUsuariosBase(ids, "guerra")
 
-/** Título dos documentos (procedimentos das tarefas). Sem a coluna/tabela, nenhum. */
+/** Título dos documentos (procedimentos das tarefas); o restrito não mostra o nome. */
 async function nomesDosDocumentos(ids: string[]): Promise<Map<string, string>> {
   const mapa = new Map<string, string>()
   const unicos = [...new Set(ids)]
   if (!unicos.length) return mapa
   const admin = await createAdminClient()
-  const { data } = await admin.from("fa_documentos").select("id, documento").in("id", unicos)
-  for (const d of data ?? []) mapa.set(String(d.id), texto(d.documento) ?? "(documento sem título)")
+  const { data } = await admin.from("fa_documentos").select("id, documento, restrito").in("id", unicos)
+  for (const d of data ?? [])
+    mapa.set(String(d.id), d.restrito === true ? "Documento de acesso restrito" : (texto(d.documento) ?? "(documento sem título)"))
   return mapa
 }
 

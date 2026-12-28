@@ -1,39 +1,73 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Download, FileText, Pencil } from "lucide-react"
+import { Archive, ArchiveRestore, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Undo2, X } from "lucide-react"
 
+import { AcaoDocumento } from "@/components/documentos/acao-documento"
+import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
+import { EstadoVazio } from "@/components/estado-vazio"
+import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { GrupoColapsavel } from "@/components/grupo-colapsavel"
 import { requirePermissao } from "@/lib/auth"
-import { tarefasDoProcedimento } from "@/lib/db/documentos"
-import { podeAcessar } from "@/lib/permissoes"
+import { usuariosDoPainel } from "@/lib/db/auditoria"
 import {
+  acessosDoDocumento,
+  historicoDoDocumento,
   listarCategoriasDocumentos,
   obterDocumento,
+  tarefasDoProcedimento,
+  type DetalheDocumento,
   type VersaoDocumento,
 } from "@/lib/db/documentos"
-import { formatarData } from "@/lib/formato"
+import { hojeSP } from "@/lib/db/comum"
+import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
+import { aprovadorDaRevisao, departamentosParaDocumento } from "@/lib/db/documentos-controlados"
+import { numeroRevisao, ROTULO_EVENTO, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, valeDesde } from "@/lib/documentos-constantes"
+import { formatarData, formatarDataHora } from "@/lib/formato"
+import { podeAcessar } from "@/lib/permissoes"
 
 import {
-  BotaoExcluirDocumento,
-  BotaoExcluirVersao,
-  DocumentoForm,
-  NovaVersaoForm,
-} from "../documento-forms"
-import { EstadoVazio } from "@/components/estado-vazio"
+  abrirRevisaoAction,
+  arquivarDocumentoAction,
+  definirExibicaoAction,
+  mudarVersaoAction,
+  retirarAcessoAction,
+  retirarDaAprovacaoAction,
+} from "../actions"
+import { DocumentoForm, IncluirAcessoForm, NovaVersaoForm } from "../documento-forms"
 
 export const metadata: Metadata = { title: "Documento — Confluir" }
 
-function rotuloVigencia(v: VersaoDocumento): string | null {
-  if (v.semVigencia) return "Vigência indeterminada"
-  if (!v.vigenciaInicio && !v.vigenciaTermino) return null
-  const ini = v.vigenciaInicio ? formatarData(v.vigenciaInicio) : "—"
-  const fim = v.vigenciaTermino ? formatarData(v.vigenciaTermino) : "—"
-  return `Vigência ${ini} – ${fim}`
+const BASE = "/painel/ferramentas/documentos"
+
+function Voltar({ href, rotulo }: { href: string; rotulo: string }) {
+  return (
+    <Button variant="ghost" size="sm" asChild className="mb-3 -ml-2">
+      <Link href={href}>
+        <ArrowLeft />
+        {rotulo}
+      </Link>
+    </Button>
+  )
+}
+
+function AbrirPdf({ versaoId, principal = false }: { versaoId: string; principal?: boolean }) {
+  return (
+    <Button variant={principal ? "default" : "outline"} size="sm" asChild>
+      <a href={`/painel/perfil/documentos/arquivo/${versaoId}`} target="_blank" rel="noopener noreferrer">
+        <FileText />
+        Abrir PDF
+      </a>
+    </Button>
+  )
+}
+
+function nomeDaVersao(v: VersaoDocumento, controlado: boolean): string {
+  if (controlado) return `Revisão ${numeroRevisao(v.revisao)}`
+  return v.nome ?? (v.criadoEm ? `Versão de ${formatarData(v.criadoEm)}` : "Versão sem nome")
 }
 
 export default async function DocumentoPage({
@@ -41,43 +75,52 @@ export default async function DocumentoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ editar?: string; salvo?: string; erroArquivo?: string }>
+  searchParams: Promise<{ editar?: string; salvo?: string; erroArquivo?: string; versao?: string; enviado?: string }>
 }) {
-  const sessao = await requirePermissao("ferramentas_documentos")
+  const sessao = await requirePermissao("ferramentas_documentos", ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"])
+  const edita = podeAcessar(sessao.permissoes, "ferramentas_documentos_edicao")
+  const gestao = podeAcessar(sessao.permissoes, "ferramentas_documentos_gestao")
   const veTarefas = podeAcessar(sessao.permissoes, "ferramentas_tarefas", ["ferramentas_demandas"])
   const { id } = await params
   const brutos = await searchParams
 
-  const [doc, tarefas] = await Promise.all([obterDocumento(id), tarefasDoProcedimento(id)])
+  const acesso = await acessoAoDocumento(String(sessao.usuario.id), id)
+  if (!acesso.existe || (!acesso.abre && !gestao)) notFound()
+  const doc = await obterDocumento(id)
   if (!doc) notFound()
+  const aqui = `${BASE}/${id}`
 
-  const editando = brutos.editar === "1"
-  const aqui = `/painel/ferramentas/documentos/${id}`
-  const categorias = editando ? await listarCategoriasDocumentos() : []
-
-  if (editando) {
+  // Restrito para esta pessoa: a gestão só vê o título e quem tem acesso.
+  if (!acesso.abre) {
     return (
       <>
         <div>
-          <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
-            <Link href={aqui}>
-              <ArrowLeft />
-              Documento
-            </Link>
-          </Button>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Editar documento
-          </h1>
+          <Voltar href={BASE} rotulo="Documentos" />
+          <h1 className="text-2xl font-semibold tracking-tight">{doc.documento ?? "(sem nome)"}</h1>
+        </div>
+        <Alert>
+          <Lock />
+          <AlertDescription>
+            Este documento é de acesso restrito e você não está na lista de quem pode abri-lo. Como gestão, você cuida de quem tem acesso.
+          </AlertDescription>
+        </Alert>
+        <QuemVe doc={doc} />
+      </>
+    )
+  }
+
+  if (brutos.editar === "1" && edita) {
+    return (
+      <>
+        <div>
+          <Voltar href={aqui} rotulo="Documento" />
+          <h1 className="text-2xl font-semibold tracking-tight">Editar documento</h1>
         </div>
         <Card>
-          <CardContent className="pt-6">
+          <CardContent>
             <DocumentoForm
-              documento={{
-                id: doc.id,
-                documento: doc.documento,
-                categoriaIds: doc.categoriaIds,
-              }}
-              categorias={categorias}
+              documento={{ id: doc.id, documento: doc.documento, categoriaIds: doc.categoriaIds, controlado: doc.controlado }}
+              categorias={await listarCategoriasDocumentos()}
               aoCancelarHref={aqui}
             />
           </CardContent>
@@ -86,148 +129,419 @@ export default async function DocumentoPage({
     )
   }
 
+  const ativo = doc.situacao === "ativo"
+  const vigente = doc.versoes.find((v) => v.situacao === "vigente")
+  const desde = vigente?.vigenciaInicio ? valeDesde(vigente.vigenciaInicio, vigente.vigenteDesde, hojeSP()) : null
+  const aberta = doc.versoes.find((v) => v.situacao === "rascunho" || v.situacao === "em_aprovacao" || v.situacao === "aguardando_assinatura")
+  const programada = doc.versoes.find((v) => v.situacao === "programada")
+  const anteriores = doc.versoes.filter((v) => v !== vigente && v !== aberta && v !== programada)
+  const [tarefas, historico, quem] = await Promise.all([
+    tarefasDoProcedimento(id),
+    historicoDoDocumento(id),
+    aberta ? aprovadorDaRevisao(id) : null,
+  ])
+  const ids = (v: VersaoDocumento) => ({ documento_id: doc.id, versao_id: v.id })
+
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Button variant="ghost" size="sm" asChild className="-ml-2 mb-3">
-            <Link href="/painel/ferramentas/documentos">
-              <ArrowLeft />
-              Documentos
-            </Link>
-          </Button>
-          <div className="flex flex-wrap items-center gap-2">
-            <FileText className="text-muted-foreground size-5" />
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {doc.documento ?? "(sem nome)"}
-            </h1>
+        <div className="min-w-0">
+          <Voltar href={BASE} rotulo="Documentos" />
+          <h1 className="text-2xl font-semibold tracking-tight">{doc.documento ?? "(sem nome)"}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {doc.controlado && (
+              <span className="text-muted-foreground mr-1 text-sm">{[rotuloTipo(doc.tipo), doc.codigo].filter(Boolean).join(" · ")}</span>
+            )}
+            {!ativo && <Badge variant="outline">{ROTULO_SITUACAO_DOCUMENTO[doc.situacao]}</Badge>}
+            {doc.restrito && (
+              <Badge variant="warning">
+                <Lock />
+                Acesso restrito
+              </Badge>
+            )}
+            {doc.categorias.map((c) => (
+              <Badge key={c} variant="secondary">
+                {c}
+              </Badge>
+            ))}
           </div>
-          {doc.categorias.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1">
-              {doc.categorias.map((c) => (
-                <Badge key={c} variant="secondary">
-                  {c}
-                </Badge>
-              ))}
-            </div>
-          )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`${aqui}?editar=1`}>
-              <Pencil />
-              Editar
-            </Link>
-          </Button>
-          <BotaoExcluirDocumento documentoId={doc.id} />
+          {edita && ativo && (
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`${aqui}?editar=1`}>
+                <Pencil />
+                Editar
+              </Link>
+            </Button>
+          )}
+          {gestao && !doc.controlado && (
+            <AcaoDocumento
+              key={doc.situacao}
+              acao={arquivarDocumentoAction}
+              campos={{ documento_id: doc.id, arquivar: ativo ? "1" : "0" }}
+              rotulo={ativo ? "Arquivar" : "Voltar a usar"}
+              icone={ativo ? <Archive /> : <ArchiveRestore />}
+              motivo={ativo ? { rotulo: "Por que sai de uso", obrigatorio: false } : undefined}
+            />
+          )}
         </div>
       </div>
 
-      {brutos.salvo === "1" && (
+      {(brutos.salvo === "1" || (brutos.versao === "programada" ? programada : brutos.versao) || (brutos.enviado === "1" && aberta)) && (
         <Alert variant="success">
-          <AlertDescription>Alteração salva.</AlertDescription>
+          <AlertDescription>
+            {brutos.enviado === "1"
+              ? "Enviado para aprovação."
+              : brutos.versao === "programada"
+                ? "Versão guardada. Ela passa a valer na data de início."
+                : brutos.versao === "substituida"
+                  ? "Versão guardada em Versões anteriores, porque começa antes da que está valendo."
+                  : brutos.versao
+                    ? "Nova versão valendo."
+                    : "Alteração salva."}
+          </AlertDescription>
         </Alert>
       )}
-      {brutos.erroArquivo === "1" && (
+      {brutos.erroArquivo === "1" && !vigente && (
         <Alert variant="warning">
           <AlertDescription>
-            O documento foi criado, mas o arquivo não pôde ser enviado. Tente
-            adicionar a versão abaixo.
+            O documento foi criado, mas o arquivo não pôde ser enviado. Tente de novo em Adicionar nova versão.
+          </AlertDescription>
+        </Alert>
+      )}
+      {doc.baixa && (
+        <Alert>
+          <AlertDescription>
+            {ROTULO_SITUACAO_DOCUMENTO[doc.situacao]}
+            {doc.baixa.em && ` em ${formatarData(doc.baixa.em)}`}
+            {doc.baixa.por && ` por ${doc.baixa.por}`}
+            {doc.baixa.motivo && `: ${doc.baixa.motivo}`}
           </AlertDescription>
         </Alert>
       )}
 
-      <Card>
-        <CardContent>
-          <p className="mb-3 text-sm font-medium">
-            Versões{" "}
-            <span className="text-muted-foreground font-normal">
-              ({doc.versoes.length})
-            </span>
-          </p>
-          {doc.versoes.length === 0 ? (
-            <EstadoVazio>
-              Nenhuma versão com arquivo. Adicione a primeira abaixo.
-            </EstadoVazio>
-          ) : (
-            <ul className="divide-y">
-              {doc.versoes.map((v) => {
-                const vig = rotuloVigencia(v)
-                return (
-                  <li
-                    key={v.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-medium">{v.nome ?? "(sem título)"}</p>
-                      <p className="text-muted-foreground text-xs">
-                        {v.criadoEm && <>Adicionada em {formatarData(v.criadoEm)}</>}
-                        {vig && <> · {vig}</>}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {v.arquivoUrl ? (
-                        <Button variant="outline" size="sm" asChild>
-                          <a
-                            href={v.arquivoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Download />
-                            Abrir PDF
-                          </a>
-                        </Button>
-                      ) : (
-                        <span className="text-muted-foreground text-xs">
-                          arquivo indisponível
-                        </span>
-                      )}
-                      <BotaoExcluirVersao versaoId={v.id} documentoId={doc.id} />
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-
-      {tarefas.length > 0 && (
+      {aberta && ativo && (
         <Card>
-          <CardContent>
-            <p className="mb-1 text-sm font-medium">
-              Tarefas que seguem este procedimento{" "}
-              <span className="text-muted-foreground font-normal">({tarefas.length})</span>
-            </p>
-            <p className="text-muted-foreground mb-3 text-xs">
-              Quem executa a tarefa abre a versão mais recente deste documento pela própria tarefa.
-            </p>
-            <ul className="grid divide-y text-sm">
-              {tarefas.map((t) => (
-                <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-                  <span className={t.concluido ? "text-muted-foreground line-through" : ""}>{t.titulo ?? "(sem título)"}</span>
-                  <span className="text-muted-foreground text-xs">
-                    {t.concluido ? "Concluída" : t.prazo ? `Prazo ${formatarData(t.prazo)}` : "Sem prazo"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {veTarefas && (
-              <Link href="/painel/ferramentas/tarefas" className="text-primary mt-2 inline-block text-xs hover:underline">
-                Ir para Tarefas
-              </Link>
+          <CardContent className="grid gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-semibold">Revisão {numeroRevisao(aberta.revisao)}</h2>
+              <SeloVersao situacao={aberta.situacao} />
+            </div>
+            {aberta.motivo && <p className="text-muted-foreground text-sm">{aberta.motivo}</p>}
+            {aberta.situacao === "em_aprovacao" && quem && (
+              <p className="text-sm">
+                {quem.aprovador.bloqueio !== undefined
+                  ? `Não há quem aprove: ${quem.aprovador.bloqueio}`
+                  : `Aguardando a decisão de ${quem.nomes.join(" ou ")}.`}
+              </p>
             )}
+            <div className="flex flex-wrap gap-2">
+              {aberta.situacao === "rascunho" && edita && (
+                <Button size="sm" asChild>
+                  <Link href={`${aqui}/rascunho`}>
+                    <FilePen />
+                    Continuar escrevendo
+                  </Link>
+                </Button>
+              )}
+              {aberta.situacao === "em_aprovacao" && quem?.aprovador.decisores.includes(String(sessao.usuario.id)) && (
+                <Button size="sm" asChild>
+                  <Link href={`/painel/perfil/documentos/${aberta.id}`}>
+                    <Check />
+                    Ler e decidir
+                  </Link>
+                </Button>
+              )}
+              <AbrirPdf versaoId={aberta.id} />
+              {aberta.situacao === "em_aprovacao" && edita && (
+                <AcaoDocumento
+                  acao={retirarDaAprovacaoAction}
+                  campos={ids(aberta)}
+                  rotulo="Retirar da aprovação"
+                  icone={<Undo2 />}
+                  pergunta="Retirar da aprovação? O texto volta a rascunho e precisa ser enviado de novo."
+                />
+              )}
+            </div>
           </CardContent>
         </Card>
       )}
 
-      <GrupoColapsavel
-        titulo="Adicionar nova versão"
-        descricao="Sobe um novo PDF como versão deste documento"
-        aberto={doc.versoes.length === 0}
-      >
-        <NovaVersaoForm documentoId={doc.id} />
-      </GrupoColapsavel>
+      <Card>
+        <CardContent className="grid gap-3">
+          <h2 className="font-semibold">{doc.controlado ? "Revisão vigente" : "Versão que está valendo"}</h2>
+          {vigente ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium">{nomeDaVersao(vigente, doc.controlado)}</p>
+                <p className="text-muted-foreground text-sm">
+                  {doc.controlado ? (
+                    vigente.vigenteDesde && `Em vigor desde ${formatarData(vigente.vigenteDesde)}`
+                  ) : (
+                    <>
+                      {desde && `Desde ${formatarData(desde)} · `}
+                      Validade: <Validade termino={vigente.vigenciaTermino} semVigencia={vigente.semVigencia} />
+                    </>
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {doc.controlado || vigente.temArquivo ? (
+                  <AbrirPdf versaoId={vigente.id} principal />
+                ) : (
+                  <span className="text-muted-foreground text-sm">Arquivo indisponível</span>
+                )}
+                {edita && ativo && !doc.controlado && (
+                  <AcaoDocumento
+                    acao={mudarVersaoAction}
+                    campos={{ ...ids(vigente), acao: "retirar" }}
+                    rotulo="Tirar de uso"
+                    icone={<X />}
+                    variante="ghost"
+                    pergunta="Retirar esta versão de uso? O arquivo continua guardado, e a versão anterior volta a valer, se houver."
+                  />
+                )}
+                {edita && doc.controlado && ativo && !aberta && (
+                  <AcaoDocumento
+                    acao={abrirRevisaoAction}
+                    campos={{ documento_id: doc.id }}
+                    rotulo="Abrir revisão"
+                    icone={<FilePen />}
+                    motivo={{ rotulo: "Motivo da revisão", obrigatorio: true }}
+                  />
+                )}
+              </div>
+            </div>
+          ) : (
+            <EstadoVazio className="py-4">
+              {doc.controlado
+                ? ativo
+                  ? "Ainda não há revisão aprovada."
+                  : "Nenhuma revisão em vigor."
+                : "Nenhuma versão valendo. Adicione um PDF ou torne vigente uma versão anterior."}
+            </EstadoVazio>
+          )}
+          {programada && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+              <div>
+                <p className="font-medium">{nomeDaVersao(programada, doc.controlado)}</p>
+                <p className="text-muted-foreground text-sm">
+                  Passa a valer em {programada.vigenciaInicio ? formatarData(programada.vigenciaInicio) : "data futura"}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <AbrirPdf versaoId={programada.id} />
+                {edita && (
+                  <>
+                    <AcaoDocumento acao={mudarVersaoAction} campos={{ ...ids(programada), acao: "valer" }} rotulo="Valer agora" icone={<Check />} />
+                    <AcaoDocumento
+                      acao={mudarVersaoAction}
+                      campos={{ ...ids(programada), acao: "retirar" }}
+                      rotulo="Tirar de uso"
+                      variante="ghost"
+                      pergunta="Retirar esta versão? Ela não entrará em vigor na data prevista."
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {edita && ativo && !doc.controlado && (
+        <GrupoColapsavel titulo="Adicionar nova versão" descricao="Envie o PDF novo ou renovado" aberto={doc.versoes.length === 0}>
+          <NovaVersaoForm documentoId={doc.id} />
+        </GrupoColapsavel>
+      )}
+
+      {anteriores.length > 0 && (
+        <GrupoColapsavel
+          titulo={doc.controlado ? "Revisões anteriores" : "Versões anteriores"}
+          resumo={<Badge variant="secondary">{anteriores.length}</Badge>}
+        >
+          <ul className="divide-y">
+            {anteriores.map((v) => (
+              <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                    {nomeDaVersao(v, doc.controlado)}
+                    <SeloVersao situacao={v.situacao} />
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {[
+                      doc.controlado && v.codigo,
+                      v.criadoEm && `Adicionada em ${formatarData(v.criadoEm)}`,
+                      !doc.controlado && (v.vigenciaInicio || v.vigenciaTermino)
+                        ? `Vigência ${v.vigenciaInicio ? `de ${formatarData(v.vigenciaInicio)} ` : ""}${v.vigenciaTermino ? `até ${formatarData(v.vigenciaTermino)}` : ""}`.trim()
+                        : null,
+                      v.motivo,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1">
+                  {(doc.controlado || v.temArquivo) && <AbrirPdf versaoId={v.id} />}
+                  {edita && ativo && !doc.controlado && (
+                    <AcaoDocumento
+                      acao={mudarVersaoAction}
+                      campos={{ ...ids(v), acao: "valer" }}
+                      rotulo="Tornar vigente"
+                      variante="ghost"
+                      pergunta="Trocar a versão que está valendo por esta?"
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </GrupoColapsavel>
+      )}
+
+      {tarefas.length > 0 && (
+        <GrupoColapsavel
+          titulo="Tarefas que seguem este documento"
+          descricao="Quem executa a tarefa abre a versão vigente pela própria tarefa"
+          resumo={<Badge variant="secondary">{tarefas.length}</Badge>}
+        >
+          <ul className="grid divide-y text-sm">
+            {tarefas.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                <span className={t.concluido ? "text-muted-foreground line-through" : ""}>{t.titulo ?? "(sem título)"}</span>
+                <span className="text-muted-foreground text-xs">
+                  {t.concluido ? "Concluída" : t.prazo ? `Prazo ${formatarData(t.prazo)}` : "Sem prazo"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {veTarefas && (
+            <Link href="/painel/ferramentas/tarefas" className="text-primary mt-2 inline-block text-xs hover:underline">
+              Ir para Tarefas
+            </Link>
+          )}
+        </GrupoColapsavel>
+      )}
+
+      {gestao && <QuemVe doc={doc} />}
+
+      {historico.length > 0 && (
+        <GrupoColapsavel titulo="Histórico" descricao="O que foi feito neste documento, por quem e quando">
+          <ul className="grid divide-y text-sm">
+            {historico.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 py-1.5">
+                <span>
+                  {ROTULO_EVENTO[e.tipo] ?? "Alteração"}
+                  {e.detalhe && <span className="text-muted-foreground"> · {e.detalhe}</span>}
+                </span>
+                <span className="text-muted-foreground text-xs">{[e.quem, formatarDataHora(e.em)].filter(Boolean).join(", ")}</span>
+              </li>
+            ))}
+          </ul>
+        </GrupoColapsavel>
+      )}
     </>
+  )
+}
+
+/** Quem vê o documento fora e dentro da área (só para a gestão). */
+async function QuemVe({ doc }: { doc: DetalheDocumento }) {
+  const [acessos, pessoas, departamentos] = await Promise.all([
+    acessosDoDocumento(doc.id),
+    doc.restrito ? usuariosDoPainel() : [],
+    doc.restrito ? departamentosParaDocumento() : [],
+  ])
+  const campos = { documento_id: doc.id }
+  return (
+    <GrupoColapsavel
+      titulo="Quem vê"
+      descricao={
+        doc.restrito
+          ? "Só quem está na lista, quem elaborou e quem aprova"
+          : doc.visivelPerfil
+            ? "Todos que usam o painel, em Meu perfil → Documentos"
+            : "Só quem tem acesso à área Documentos"
+      }
+      aberto={doc.restrito && acessos.length === 0}
+    >
+      <div className="grid gap-4 text-sm">
+        {!doc.restrito && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-medium">Meu perfil</p>
+              <p className="text-muted-foreground">
+                {doc.visivelPerfil
+                  ? "Todos que usam o painel consultam a versão vigente."
+                  : "O documento não aparece em Meu perfil → Documentos."}
+              </p>
+            </div>
+            <AcaoDocumento
+              key={String(doc.visivelPerfil)}
+              acao={definirExibicaoAction}
+              campos={{ ...campos, campo: "visivel_perfil", ligado: doc.visivelPerfil ? "0" : "1" }}
+              rotulo={doc.visivelPerfil ? "Ocultar" : "Mostrar em Meu perfil"}
+              pergunta={
+                doc.visivelPerfil
+                  ? undefined
+                  : { titulo: "Mostrar em Meu perfil?", descricao: "Todos que usam o painel poderão abrir a versão vigente.", confirmar: "Mostrar" }
+              }
+            />
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="font-medium">Acesso restrito</p>
+            <p className="text-muted-foreground">
+              {doc.restrito
+                ? "Ninguém fora da lista abre o documento, nem quem tem acesso à área."
+                : "Limita a leitura às pessoas e aos departamentos que você escolher."}
+            </p>
+          </div>
+          <AcaoDocumento
+            key={String(doc.restrito)}
+            acao={definirExibicaoAction}
+            campos={{ ...campos, campo: "restrito", ligado: doc.restrito ? "0" : "1" }}
+            rotulo={doc.restrito ? "Retirar restrição" : "Restringir"}
+            icone={<Lock />}
+            pergunta={
+              doc.restrito
+                ? "Retirar a restrição? Quem tem acesso à área Documentos volta a abrir este documento."
+                : {
+                    titulo: "Restringir o acesso?",
+                    descricao: "Só abre quem elaborou, quem aprova e quem você liberar em seguida. Se você também precisa ler, inclua o seu nome.",
+                    confirmar: "Restringir",
+                  }
+            }
+          />
+        </div>
+        {doc.restrito && (
+          <div className="grid gap-3 border-t pt-3">
+            {acessos.length === 0 ? (
+              <p className="text-muted-foreground">Ninguém liberado ainda.</p>
+            ) : (
+              <ul className="divide-y">
+                {acessos.map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                    <span>
+                      {a.nome}
+                      {a.tipo === "departamento" && <span className="text-muted-foreground"> (departamento)</span>}
+                    </span>
+                    <AcaoDocumento
+                      acao={retirarAcessoAction}
+                      campos={{ ...campos, acesso_id: a.id }}
+                      rotulo="Retirar"
+                      variante="ghost"
+                      pergunta={`Retirar o acesso de ${a.nome}?`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <IncluirAcessoForm documentoId={doc.id} pessoas={pessoas} departamentos={departamentos} />
+          </div>
+        )}
+      </div>
+    </GrupoColapsavel>
   )
 }
