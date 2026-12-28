@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile"
 import Link from "next/link"
-import { Columns3, List, ListChecks, Plus, TriangleAlert } from "lucide-react"
+import { Columns3, List, ListChecks, Plus } from "lucide-react"
 
 import { AbasVisao } from "@/components/abas-visao"
 
@@ -24,14 +24,13 @@ import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 import { SITUACOES_DEMANDA } from "@/lib/nucleo-constantes"
 
-import { listarModelos } from "@/lib/db/modelos"
 import { listarFiltrosSalvos } from "@/lib/db/filtros-salvos"
 import { departamentosComIntegrantes } from "@/lib/db/paineis"
 import { consultaCanonica } from "@/lib/ferramentas-acompanhamento"
 import { listarPessoasAtribuiveis } from "@/lib/db/nucleo"
 
 import { FiltrosSalvos } from "../filtros-salvos"
-import { UsarModelo } from "../modelos/usar-modelo"
+import { AbasDemandas } from "./abas-area"
 import { QuadroDemandas } from "./quadro-demandas"
 import { SituacaoBadge } from "./situacao-badge"
 import { SelectNativo } from "@/components/ui/select-nativo"
@@ -88,11 +87,10 @@ export default async function DemandasPage({
       : [responsavel]
     : depto?.integrantes
 
-  const [resumo, demandas, modelos] = await Promise.all([
+  const [resumo, demandas] = await Promise.all([
     resumoDemandas(),
     // O quadro mostra as três colunas: ignora o filtro de situação.
     listarDemandas({ busca, situacao: quadro ? "" : situacao, tipo: tipo || undefined, responsavelIds }),
-    editor ? listarModelos("demanda") : Promise.resolve([]),
   ])
   const feitas = demandas.filter((d) => d.situacao === "Feito")
   const doQuadro = quadro
@@ -129,38 +127,22 @@ export default async function DemandasPage({
         </Alert>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <CabecalhoPagina titulo="Demandas">
-          Frentes de atuação com prazo, responsável e tarefas
-        </CabecalhoPagina>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/painel/ferramentas/tarefas">
-              <ListChecks />
-              Tarefas
-            </Link>
-          </Button>
-          {veAnomalias && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/painel/ferramentas/anomalias">
-                <TriangleAlert />
-                Anomalias
-              </Link>
-            </Button>
-          )}
-          {editor && (
-            <UsarModelo modo="nova_demanda" modelos={modelos.map((m) => ({ id: m.id, nome: m.nome }))} pessoas={pessoas} />
-          )}
-          {editor && (
+      <CabecalhoPagina
+        titulo="Demandas"
+        acoes={
+          editor && (
             <Button asChild>
               <Link href="/painel/ferramentas/demandas/nova">
                 <Plus />
                 Nova demanda
               </Link>
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      >
+        Frentes de atuação com prazo, responsável e tarefas
+      </CabecalhoPagina>
+      <AbasDemandas atual="demandas" editor={editor} veAnomalias={veAnomalias} />
 
       <div className={GRADE_INDICADORES}>
         <TileIndicador rotulo="Demandas" valor={resumo.total} />

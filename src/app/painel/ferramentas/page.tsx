@@ -9,7 +9,6 @@ import {
   TriangleAlert,
   Wrench,
   type LucideIcon,
-  LayoutTemplate,
   Zap,
   ChartColumn,
 } from "lucide-react"
@@ -45,7 +44,7 @@ const AREAS: Area[] = [
   },
   {
     titulo: "Demandas e tarefas",
-    descricao: "Frentes de atuação e tarefas com responsável",
+    descricao: "Frentes de atuação, tarefas com responsável, modelos e formulários de pedido",
     href: "/painel/ferramentas/demandas",
     icone: ListChecks,
     chave: "ferramentas_demandas",
@@ -95,13 +94,6 @@ const AREAS: Area[] = [
     descricao: "Regras \"quando… então…\" para as tarefas: atribuir, etiquetar, avisar, mudar a prioridade e fechar a demanda",
     href: "/painel/ferramentas/automacoes",
     icone: Zap,
-    chave: "ferramentas_demandas",
-  },
-  {
-    titulo: "Modelos e pedidos",
-    descricao: "Modelos de demanda e de projeto com as tarefas prontas, e formulários de pedido que viram demanda",
-    href: "/painel/ferramentas/modelos",
-    icone: LayoutTemplate,
     chave: "ferramentas_demandas",
   },
   {

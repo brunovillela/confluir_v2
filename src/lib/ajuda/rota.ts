@@ -150,7 +150,7 @@ const EXTRAS: Record<string, string> = {
   "/painel/ferramentas/tarefas": "/painel/ajuda/ferramentas/projetos",
   "/painel/ferramentas/anomalias": "/painel/ajuda/ferramentas/projetos",
   "/painel/ferramentas/automacoes": "/painel/ajuda/ferramentas/projetos",
-  "/painel/ferramentas/modelos": "/painel/ajuda/ferramentas/projetos",
+  "/painel/ferramentas/demandas/modelos": "/painel/ajuda/ferramentas/projetos#modelos-e-pedidos",
   "/painel/ferramentas/paineis": "/painel/ajuda/ferramentas/projetos",
   "/painel/patrimonio/novo": "/painel/ajuda/patrimonio/itens",
   "/painel/patrimonio/:id": "/painel/ajuda/patrimonio/itens",

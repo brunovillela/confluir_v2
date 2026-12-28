@@ -19,7 +19,6 @@ import { type EstadoForm } from "@/lib/contas"
 import {
   aplicarModeloNaDemandaAction,
   aplicarModeloNoProjetoAction,
-  novaDemandaDoModeloAction,
   salvarComoModeloAction,
 } from "./actions"
 import { SelectNativo } from "@/components/ui/select-nativo"
@@ -28,7 +27,8 @@ type Opcao = { id: string; nome: string }
 const DATA = "[color-scheme:light] dark:[color-scheme:dark]"
 
 /**
- * Usar um modelo: nova demanda, aplicar numa demanda ou num projeto. A data
+ * Aplicar um modelo numa demanda ou num projeto que já existe (a demanda nova
+ * escolhe o modelo no próprio formulário). A data
  * de referência é o dia a partir do qual os prazos do modelo são contados.
  */
 export function UsarModelo({
@@ -37,26 +37,25 @@ export function UsarModelo({
   pessoas = [],
   alvoId,
 }: {
-  modo: "nova_demanda" | "demanda" | "projeto"
+  modo: "demanda" | "projeto"
   modelos: Opcao[]
   pessoas?: Opcao[]
   alvoId?: string
 }) {
   const [aberto, setAberto] = useState(false)
-  const acao = modo === "nova_demanda" ? novaDemandaDoModeloAction : modo === "demanda" ? aplicarModeloNaDemandaAction : aplicarModeloNoProjetoAction
+  const acao = modo === "demanda" ? aplicarModeloNaDemandaAction : aplicarModeloNoProjetoAction
   const [estado, enviar, enviando] = useActionState<EstadoForm, FormData>(acao, {})
-  const titulo = modo === "nova_demanda" ? "Nova demanda a partir de modelo" : "Aplicar modelo"
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <LayoutTemplate />
-          {modo === "nova_demanda" ? "Nova a partir de modelo" : "Aplicar modelo"}
+          Aplicar modelo
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{titulo}</DialogTitle>
+          <DialogTitle>Aplicar modelo</DialogTitle>
           <DialogDescription>
             {modo === "projeto"
               ? "Cria os marcos e as tarefas do modelo neste projeto, com os prazos contados a partir da data de referência."
@@ -65,7 +64,7 @@ export function UsarModelo({
         </DialogHeader>
         {modelos.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Nenhum modelo {modo === "projeto" ? "de projeto" : "de demanda"} ainda. Crie em Ferramentas → Modelos e pedidos.
+            Nenhum modelo {modo === "projeto" ? "de projeto" : "de demanda"} ainda. Crie em Demandas e tarefas → Modelos e pedidos.
           </p>
         ) : (
           <form action={enviar} className="grid gap-3">
@@ -82,12 +81,6 @@ export function UsarModelo({
                 ))}
               </SelectNativo>
             </div>
-            {modo === "nova_demanda" && (
-              <div className="grid gap-1.5">
-                <Label htmlFor="nome-modelo-demanda">Nome da demanda</Label>
-                <Input id="nome-modelo-demanda" name="nome" required maxLength={200} />
-              </div>
-            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor={`referencia-${modo}`}>Data de referência</Label>
@@ -110,7 +103,7 @@ export function UsarModelo({
             <div className="flex flex-wrap items-center gap-2">
               <Button type="submit" disabled={enviando}>
                 {enviando ? <Loader2 className="animate-spin" /> : <LayoutTemplate />}
-                {modo === "nova_demanda" ? "Criar demanda" : "Aplicar"}
+                Aplicar
               </Button>
               {estado.erro && <span className="text-destructive text-sm">{estado.erro}</span>}
               {estado.ok && <span className="text-success-fg text-sm">{estado.ok}</span>}

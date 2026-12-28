@@ -65,12 +65,15 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-28",
-    titulo: "Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática",
+    titulo: "Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário",
     itens: [
       { modulo: "Geral", texto: "Painel: em Tarefas pendentes, clicar na tarefa abre a página dela em Demandas, e \"abrir\" leva à lista das que estão em aberto (para quem tem acesso a Demandas ou Tarefas)." },
       { modulo: "Aquisição", texto: "Cancelar lançamento agora vale também para a compra feita pelo setor de Aquisição, e não só para a compra direta: lançada em duplicidade ou por engano, ela é cancelada junto com as ordens que não foram pagas pelo banco. Podem cancelar o comprador, quem edita compras e o Financeiro." },
       { modulo: "Ferramentas", texto: "Demandas: a situação agora é automática e segue as tarefas. Sem nenhuma tarefa em andamento ou concluída, A fazer; com alguma em andamento ou parte delas concluída, Fazendo; com todas concluídas, Feito. Ela aparece numa etiqueta ao lado do nome da demanda, no lugar da caixa de escolha." },
       { modulo: "Ferramentas", texto: "Demandas: na página da demanda, o botão Iniciar (novo) põe a tarefa em andamento; a seta ao lado a devolve para A fazer." },
+      { modulo: "Ferramentas", texto: "Modelos e pedidos agora fica dentro de Demandas e tarefas, numa aba ao lado de Demandas e Tarefas. As tarefas e os marcos de um modelo podem ser editados (lápis na linha), e os formulários só abrem quando você clica." },
+      { modulo: "Ferramentas", texto: "Nova demanda: a chave Criar a partir de um modelo substitui o botão Nova a partir de modelo. Escolha o modelo e a data, e a tela mostra as tarefas que serão criadas, com o prazo de cada uma." },
+      { modulo: "Ferramentas", texto: "Tarefas: a tarefa avulsa é criada pelo botão Nova tarefa avulsa, e o formulário não fica mais aberto na tela." },
     ],
   },
   {

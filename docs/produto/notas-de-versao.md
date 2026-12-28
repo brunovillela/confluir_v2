@@ -4,7 +4,7 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática
+## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário
 
 ### Geral
 
@@ -18,6 +18,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Demandas: a situação agora é automática e segue as tarefas. Sem nenhuma tarefa em andamento ou concluída, A fazer; com alguma em andamento ou parte delas concluída, Fazendo; com todas concluídas, Feito. Ela aparece numa etiqueta ao lado do nome da demanda, no lugar da caixa de escolha.
 - Demandas: na página da demanda, o botão Iniciar (novo) põe a tarefa em andamento; a seta ao lado a devolve para A fazer.
+- Modelos e pedidos agora fica dentro de Demandas e tarefas, numa aba ao lado de Demandas e Tarefas. As tarefas e os marcos de um modelo podem ser editados (lápis na linha), e os formulários só abrem quando você clica.
+- Nova demanda: a chave Criar a partir de um modelo substitui o botão Nova a partir de modelo. Escolha o modelo e a data, e a tela mostra as tarefas que serão criadas, com o prazo de cada uma.
+- Tarefas: a tarefa avulsa é criada pelo botão Nova tarefa avulsa, e o formulário não fica mais aberto na tela.
 
 ## 22/12/2026 — Meu caixa: lembrete de quem está com dinheiro; Contratos e Ajudas: nota fiscal junto do lançamento do pagamento; Uso fora do expediente: marcar como visto
 

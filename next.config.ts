@@ -99,6 +99,9 @@ const nextConfig: NextConfig = {
       // Aquisição; a emissão e o anexo do assinado ficam no contrato e na compra.
       { source: "/painel/compras/contratos/rpa", destination: "/painel/compras/rpa", permanent: true },
       { source: "/painel/compras/contratos/rpa/:path*", destination: "/painel/compras/rpa/:path*", permanent: true },
+      // Modelos e pedidos entrou em Demandas e tarefas (28/12/2026).
+      { source: "/painel/ferramentas/modelos", destination: "/painel/ferramentas/demandas/modelos", permanent: true },
+      { source: "/painel/ferramentas/modelos/:path*", destination: "/painel/ferramentas/demandas/modelos/:path*", permanent: true },
       // Módulo Representação Sindical: Assembleias e Oposição saíram de /painel/assembleias
       // e /painel/filiados/oposicao (esta era área de Filiados).
       { source: "/painel/assembleias", destination: "/painel/representacao/assembleias", permanent: true },

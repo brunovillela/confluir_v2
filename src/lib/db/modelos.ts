@@ -99,7 +99,7 @@ export async function excluirModelo(id: string): Promise<{ erro?: string }> {
 
 export async function adicionarItemModelo(
   modeloId: string,
-  item: { tipo: "tarefa" | "marco"; titulo: string; dias: number; prioridade: PrioridadeTarefa; procedimentoId: string | null; checklist: string[] }
+  item: Omit<ItemModelo, "id">
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
@@ -120,6 +120,35 @@ export async function adicionarItemModelo(
   })
   if (error) return { erro: `Falha ao adicionar ao modelo: ${mensagemErro(error)}` }
   return {}
+}
+
+export async function editarItemModelo(itemId: string, item: Omit<ItemModelo, "id">): Promise<{ erro?: string; modeloId?: string }> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: atual } = await admin
+    .from("demandas_modelo_itens")
+    .select("modelo_id, modelo:modelo_id (tipo)")
+    .eq("id", itemId)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
+  if (!atual) return { erro: "Item não encontrado." }
+  if (item.tipo === "marco" && (atual.modelo as unknown as Linha | null)?.tipo !== "projeto") return { erro: "Marcos só existem em modelos de projeto." }
+  const { data, error } = await admin
+    .from("demandas_modelo_itens")
+    .update({
+      tipo: item.tipo,
+      titulo: item.titulo,
+      dias: item.dias,
+      prioridade: item.prioridade,
+      procedimento_id: item.procedimentoId,
+      checklist: item.checklist,
+    })
+    .eq("id", itemId)
+    .eq("emp_proprietaria_id", emp)
+    .select("id")
+  if (error) return { erro: `Falha ao salvar o item: ${mensagemErro(error)}` }
+  if (!data?.length) return { erro: "Item não encontrado." }
+  return { modeloId: String(atual.modelo_id) }
 }
 
 export async function excluirItemModelo(itemId: string): Promise<{ erro?: string; modeloId?: string }> {

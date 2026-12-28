@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { CalendarDays, ChartGantt, Columns3, Gauge, List, ListChecks, TriangleAlert } from "lucide-react"
+import { CalendarDays, ChartGantt, Columns3, Gauge, List } from "lucide-react"
 
 import { AbasVisao } from "@/components/abas-visao"
 import { Gantt } from "@/components/gantt"
@@ -20,13 +20,14 @@ import { somarDias } from "@/lib/deliberacoes-constantes"
 import { cargaPorPessoa, DIAS_FEITO_NO_QUADRO, semanasDoMes } from "@/lib/nucleo-constantes"
 import { podeAcessar } from "@/lib/permissoes"
 
+import { AbasDemandas } from "../demandas/abas-area"
 import { FiltrosSalvos } from "../filtros-salvos"
 import { CalendarioPrazos, type ItemCalendario } from "./calendario-prazos"
 import { CargaTrabalho } from "./carga-trabalho"
 import { ConversaTarefa } from "./conversa-tarefa"
 import { GerenciarEtiquetas } from "./gerenciar-etiquetas"
 import { QuadroTarefas } from "./quadro-tarefas"
-import { AdicionarTarefa } from "./tarefa-forms"
+import { NovaTarefaAvulsa } from "./nova-tarefa-avulsa"
 import { TarefasLista } from "./tarefas-lista"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
@@ -180,33 +181,28 @@ export default async function TarefasPage({
     return `/painel/ferramentas/tarefas${q ? `?${q}` : ""}`
   }
 
+  const abasVisao = (
+    <AbasVisao
+      atual={visao}
+      abas={[
+        { id: "lista", rotulo: "Lista", icone: List, href: comFiltros({ status: status === "pendentes" ? "" : status }) },
+        { id: "quadro", rotulo: "Quadro", icone: Columns3, href: comFiltros({ visao: "quadro" }) },
+        { id: "calendario", rotulo: "Calendário", icone: CalendarDays, href: comFiltros({ visao: "calendario" }) },
+        { id: "gantt", rotulo: "Linha do tempo", icone: ChartGantt, href: comFiltros({ visao: "gantt" }) },
+        { id: "carga", rotulo: "Carga por pessoa", icone: Gauge, href: comFiltros({ visao: "carga" }) },
+      ]}
+    />
+  )
+
   return (
     <>
       {tarefaDoAviso && (
         <ConversaTarefa tarefaId={tarefaDoAviso.id} titulo={tarefaDoAviso.titulo} abertaDeInicio semBotao />
       )}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <CabecalhoPagina titulo="Tarefas">
-          Tarefas de demandas, projetos e anomalias — ou avulsas
-        </CabecalhoPagina>
-        <div className="flex flex-wrap gap-2">
-          <GerenciarEtiquetas etiquetas={etiquetas} />
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/painel/ferramentas/demandas">
-              <ListChecks />
-              Demandas
-            </Link>
-          </Button>
-          {veAnomalias && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/painel/ferramentas/anomalias">
-                <TriangleAlert />
-                Anomalias
-              </Link>
-            </Button>
-          )}
-        </div>
-      </div>
+      <CabecalhoPagina titulo="Tarefas" acoes={<GerenciarEtiquetas etiquetas={etiquetas} />}>
+        Tarefas de demandas, projetos e anomalias — ou avulsas
+      </CabecalhoPagina>
+      <AbasDemandas atual="tarefas" editor={podeAcessar(sessao.permissoes, "ferramentas_demandas")} veAnomalias={veAnomalias} />
 
       {!disponivel && (
         <Alert variant="warning">
@@ -217,24 +213,10 @@ export default async function TarefasPage({
         </Alert>
       )}
 
-      <AbasVisao
-        atual={visao}
-        abas={[
-          { id: "lista", rotulo: "Lista", icone: List, href: comFiltros({ status: status === "pendentes" ? "" : status }) },
-          { id: "quadro", rotulo: "Quadro", icone: Columns3, href: comFiltros({ visao: "quadro" }) },
-          { id: "calendario", rotulo: "Calendário", icone: CalendarDays, href: comFiltros({ visao: "calendario" }) },
-          { id: "gantt", rotulo: "Linha do tempo", icone: ChartGantt, href: comFiltros({ visao: "gantt" }) },
-          { id: "carga", rotulo: "Carga por pessoa", icone: Gauge, href: comFiltros({ visao: "carga" }) },
-        ]}
-      />
-
-      {disponivel && (visao === "lista" || visao === "quadro") && (
-        <Card>
-          <CardContent>
-            <p className="mb-3 text-sm font-medium">Nova tarefa avulsa</p>
-            <AdicionarTarefa pessoas={pessoas} />
-          </CardContent>
-        </Card>
+      {disponivel && (visao === "lista" || visao === "quadro") ? (
+        <NovaTarefaAvulsa pessoas={pessoas}>{abasVisao}</NovaTarefaAvulsa>
+      ) : (
+        abasVisao
       )}
 
       {porPessoa.length > 0 && (

@@ -32,7 +32,7 @@ import { TarefasLista } from "../../tarefas/tarefas-lista"
 import { SeloSituacaoProjeto } from "../selo-situacao"
 import { listarModelos } from "@/lib/db/modelos"
 
-import { UsarModelo } from "../../modelos/usar-modelo"
+import { UsarModelo } from "../../demandas/modelos/usar-modelo"
 import { MarcosProjeto } from "./marcos"
 import { ProjetoAcoes } from "./projeto-acoes"
 import { DespesasDoProjeto } from "./despesas"

@@ -29,7 +29,7 @@ import { listarModelos } from "@/lib/db/modelos"
 import { estadoDeSeguir } from "@/lib/db/seguidores"
 
 import { BotaoSeguir } from "../../botao-seguir"
-import { SalvarComoModelo, UsarModelo } from "../../modelos/usar-modelo"
+import { SalvarComoModelo, UsarModelo } from "../modelos/usar-modelo"
 import { SituacaoBadge } from "../situacao-badge"
 import { ExcluirDemanda } from "./demanda-acoes"
 
@@ -40,13 +40,13 @@ export default async function DemandaPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ salvo?: string }>
+  searchParams: Promise<{ salvo?: string; modelo?: string }>
 }) {
   const sessao = await requirePermissao("ferramentas_demandas", ["ferramentas_tarefas"])
   // Quem só tem Tarefas trabalha nas tarefas; editar a demanda é de Demandas.
   const editor = podeAcessar(sessao.permissoes, "ferramentas_demandas")
   const { id } = await params
-  const { salvo } = await searchParams
+  const { salvo, modelo } = await searchParams
 
   const [demanda, pessoas, resumoExclusao, atendimento, avulsas, modelos, seguir] = await Promise.all([
     obterDemanda(id),
@@ -78,6 +78,13 @@ export default async function DemandaPage({
         </Link>
       </Button>
 
+      {modelo === "incompleto" && (
+        <Alert variant="warning">
+          <AlertDescription>
+            A demanda foi criada, mas nem todas as tarefas do modelo entraram. Confira a lista abaixo e adicione as que faltam.
+          </AlertDescription>
+        </Alert>
+      )}
       {salvo && (
         <Alert variant="success">
           <AlertDescription>Demanda salva com sucesso.</AlertDescription>

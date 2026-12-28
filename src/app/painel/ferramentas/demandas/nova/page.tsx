@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
+import { listarModelos } from "@/lib/db/modelos"
 import { listarPessoasAtribuiveis } from "@/lib/db/nucleo"
 
 import { criarDemandaAction } from "../actions"
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Nova demanda — Confluir" }
 
 export default async function NovaDemandaPage() {
   await requirePermissao("ferramentas_demandas")
-  const pessoas = await listarPessoasAtribuiveis()
+  const [pessoas, modelos] = await Promise.all([listarPessoasAtribuiveis(), listarModelos("demanda")])
 
   return (
     <>
@@ -30,7 +31,15 @@ export default async function NovaDemandaPage() {
 
       <Card>
         <CardContent className="pt-6">
-          <DemandaForm action={criarDemandaAction} pessoas={pessoas} />
+          <DemandaForm
+            action={criarDemandaAction}
+            pessoas={pessoas}
+            modelos={modelos.map((m) => ({
+              id: m.id,
+              nome: m.nome,
+              tarefas: m.itens.filter((i) => i.tipo === "tarefa").map((i) => ({ id: i.id, titulo: i.titulo, dias: i.dias })),
+            }))}
+          />
         </CardContent>
       </Card>
     </>

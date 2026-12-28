@@ -23,6 +23,7 @@ import {
   SITUACOES_DEMANDA,
   type SituacaoDemanda,
 } from "@/lib/nucleo-constantes"
+import { aplicarModeloNaDemanda, obterModelo } from "@/lib/db/modelos"
 import { depoisDaResposta } from "@/lib/db/avisos"
 import { avisarPedidoConcluido } from "@/lib/db/pedidos"
 import { avisarSituacaoAosSeguidores } from "@/lib/db/seguidores"
@@ -66,8 +67,28 @@ export async function criarDemandaAction(
   const dados = lerDados(formData)
   if (!dados.nome) return { erro: "Informe o nome da demanda." }
 
+  // "Criar a partir de um modelo": confere tudo antes de criar a demanda.
+  const usarModelo = texto(formData, "usar_modelo") === "1"
+  const modeloId = texto(formData, "modelo_id")
+  const referencia = dataISO(texto(formData, "referencia"))
+  if (usarModelo) {
+    if (!modeloId) return { erro: "Escolha o modelo." }
+    if (!referencia) return { erro: "Informe a data de referência (o dia do evento ou da entrega)." }
+    if ((await obterModelo(modeloId))?.tipo !== "demanda") return { erro: "Modelo não encontrado. Atualize a página e escolha de novo." }
+    dados.prazo ??= referencia
+  }
+
   const { id, erro } = await criarDemanda({ ...dados, situacao: "A fazer" }, sessao.usuario.id)
-  if (erro) return { erro }
+  if (erro || !id) return { erro: erro ?? "Falha ao criar a demanda." }
+  if (usarModelo && referencia) {
+    const r = await aplicarModeloNaDemanda(modeloId, id, referencia, texto(formData, "responsavel_tarefas") || null, String(sessao.usuario.id))
+    if (r.erro) {
+      // A demanda já existe: abre a página dela com o aviso (tentar de novo aqui criaria outra).
+      console.error("Nova demanda a partir de modelo, incompleta:", r.erro)
+      revalidatePath("/painel/ferramentas/demandas")
+      redirect(`/painel/ferramentas/demandas/${id}?modelo=incompleto`)
+    }
+  }
   revalidatePath("/painel/ferramentas/demandas")
   redirect(`/painel/ferramentas/demandas/${id}?salvo=1`)
 }

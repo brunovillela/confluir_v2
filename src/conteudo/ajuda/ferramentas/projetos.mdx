@@ -5,8 +5,8 @@ trabalho do time da entidade. Em **Ferramentas**, os cartões são **Projetos**,
 <RequerPermissao>Projetos</RequerPermissao>, <RequerPermissao>Demandas</RequerPermissao>, <RequerPermissao>Tarefas</RequerPermissao> ou <RequerPermissao>Anomalias</RequerPermissao>
 
 **Onde fica:** em **Ferramentas**, os cartões **Projetos**, **Demandas e tarefas**,
-**Anomalias**, **Automações**, **Modelos e pedidos** e **Painéis**. A tela de
-**Tarefas** abre pelo botão **Tarefas**, no alto de Demandas.
+**Anomalias**, **Automações** e **Painéis**. Em **Demandas e tarefas**, as abas no
+alto levam a **Demandas**, **Tarefas** e **Modelos e pedidos**.
 
 ## Projetos
 
@@ -216,7 +216,9 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
 <PassoAPasso>
   <Passo titulo="Demanda">
     Uma frente de atuação. **Nova demanda** pede o **Nome da demanda** (obrigatório),
-    o **Responsável**, o **Prazo**, o **Orçamento** e a **Descrição**. Na página da
+    o **Responsável**, o **Prazo**, o **Orçamento** e a **Descrição**. A chave
+    **Criar a partir de um modelo**, ao lado, traz as tarefas prontas (veja
+    [Modelos e pedidos](#modelos-e-pedidos)). Na página da
     demanda, as tarefas dela ficam listadas. Ali também dá para **vincular uma tarefa
     avulsa** e **desvincular** uma tarefa, que continua existindo, avulsa.
   </Passo>
@@ -237,7 +239,7 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
   <Passo titulo="Tarefa">
     Algo **a fazer**, com responsável, prazo e **prioridade** (Alta, Média ou Baixa;
     a padrão é Média). Pode ser ligada a uma demanda, a um
-    projeto ou a uma anomalia, ou ser **avulsa**, criada em **Tarefas**. A tela
+    projeto ou a uma anomalia, ou ser **avulsa**, criada em **Tarefas**, no botão **Nova tarefa avulsa**. A tela
     **Tarefas** filtra por **Pendentes**, **Atrasadas**, **Concluídas** ou **Todas**, e
     por responsável: **De todos**, **Minhas** ou uma pessoa. No quadro **Atrasadas por
     responsável**, cada nome diz quantas tarefas da pessoa passaram do prazo; o clique
@@ -463,32 +465,36 @@ respondendo ao filiado.
 
 ## Modelos e pedidos
 
-Em **Ferramentas → Modelos e pedidos**, quem tem **Demandas** monta:
+Em **Ferramentas → Demandas e tarefas**, na aba **Modelos e pedidos**, quem tem **Demandas** monta:
 
 <PassoAPasso>
   <Passo titulo="Crie o modelo">
-    No cartão **Modelos**, escreva o nome (por exemplo, "Congresso regional"),
+    No cartão **Modelos**, clique em **Novo modelo**, escreva o nome (por exemplo, "Congresso regional"),
     escolha **De demanda** ou **De projeto** e clique em **Criar modelo**. A
     página do modelo abre. Um modelo guarda as tarefas de um trabalho que se
     repete (um congresso, uma campanha salarial, um evento cultural); o de
     projeto guarda também os **marcos**.
   </Passo>
   <Passo titulo="Adicione as tarefas e os marcos">
-    Em **Adicionar ao modelo**: no modelo de projeto, escolha **Tarefa** ou
+    Clique em **Nova tarefa** (ou **Nova tarefa ou marco**): no modelo de projeto, escolha **Tarefa** ou
     **Marco**; escreva o título ("Contratar o espaço"); diga quando, em número de
     dias e **dias antes**, **dias depois** ou **no dia** (até 730 dias); escolha a
     **Prioridade** e, se houver, o **Procedimento** (um documento de Documentos).
     No campo de checklist, escreva um passo por linha. Clique em **Adicionar ao
-    modelo**. Repita para cada item.
+    modelo**. O formulário continua aberto para o próximo item.
   </Passo>
   <Passo titulo="Corrija o que precisar">
-    Os itens não se editam: a lixeira da linha (**Excluir do modelo**) tira o item
-    depois de confirmar, e você o adiciona de novo do jeito certo. O nome e a
-    descrição do modelo mudam no cartão **Sobre o modelo**, com **Salvar**.
+    O lápis da linha abre a tarefa (ou o marco) para editar: título, dias,
+    prioridade, procedimento e checklist. Confirme em **Salvar**. A mudança vale para
+    as próximas demandas; as já criadas não mudam. A lixeira (**Excluir do modelo**)
+    tira o item depois de confirmar. O nome e a descrição do modelo mudam no lápis
+    do cartão **Sobre o modelo**.
   </Passo>
   <Passo titulo="Use o modelo">
-    Em **Demandas**, **Nova a partir de modelo** cria a demanda já com as tarefas
-    (pede **Modelo**, **Nome da demanda** e **Data de referência**). Na página da
+    Em **Nova demanda**, ligue a chave **Criar a partir de um modelo** e escolha o
+    **Modelo** e a **Data de referência**: a tela mostra as tarefas que serão criadas,
+    com o prazo de cada uma. Sem **Prazo** preenchido, a demanda fica com a data de
+    referência. Na página da
     demanda, **Aplicar modelo** acrescenta as tarefas; na página do projeto,
     **Aplicar modelo** cria os marcos e as tarefas. A **Data de referência** é o
     dia do evento ou da entrega: os prazos são contados a partir dela. Em demanda,
@@ -507,8 +513,8 @@ Em **Ferramentas → Modelos e pedidos**, quem tem **Demandas** monta:
     procedimento.
   </Passo>
   <Passo titulo="Formulários de pedido">
-    No cartão **Formulários de pedido**, em **Novo formulário**, preencha o nome
-    (por exemplo, "Pedido à Comunicação"), **Quem recebe os pedidos…**
+    No cartão **Formulários de pedido**, clique em **Novo formulário** e preencha o nome
+    (por exemplo, "Pedido à Comunicação"), **Quem recebe os pedidos**
     (obrigatório), o modelo de demanda (ou **Sem modelo (só a demanda)**) e a
     orientação para quem pede (o que informar, prazo mínimo). Deixe marcado
     **Recebendo pedidos** e clique em **Criar formulário**. Ele aparece em
@@ -518,8 +524,8 @@ Em **Ferramentas → Modelos e pedidos**, quem tem **Demandas** monta:
     avisado quando a demanda vai para **Feito**.
   </Passo>
   <Passo titulo="Editar, pausar ou excluir o formulário">
-    Cada formulário existente aparece no mesmo cartão, já preenchido: mude os
-    campos e clique em **Salvar**. Desmarcar **Recebendo pedidos** pausa o
+    Cada formulário aparece no mesmo cartão, com quem recebe, o modelo e se está
+    recebendo pedidos. O lápis abre a edição: mude os campos e clique em **Salvar**. Desmarcar **Recebendo pedidos** pausa o
     formulário sem apagá-lo. **Excluir** pede confirmação: o formulário deixa de
     receber pedidos, e as demandas já criadas continuam.
   </Passo>
@@ -660,7 +666,7 @@ tem Demandas ou Tarefas vê e executa as **tarefas** ligadas a uma anomalia (na 
 o vínculo aparece só como "Anomalia", sem o fato nem o link), mas não abre a anomalia.
 Quem só tem Anomalias não vê as demandas.
 
-<Print src="ferramentas/projetos.png" alt="Tela Demandas: os botões Tarefas, Anomalias e Nova demanda, os totais por situação, a busca e a lista com responsável, prazo, tarefas e situação." legenda="As demandas do time." />
+<Print src="ferramentas/projetos.png" alt="Tela Demandas: o botão Nova demanda, os totais por situação, a busca e a lista com responsável, prazo, tarefas e situação." legenda="As demandas do time." />
 
 ## Erros comuns
 

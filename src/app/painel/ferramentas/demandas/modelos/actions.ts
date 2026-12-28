@@ -10,16 +10,16 @@ import {
   aplicarModeloNaDemanda,
   aplicarModeloNoProjeto,
   criarModelo,
+  editarItemModelo,
   editarModelo,
   excluirItemModelo,
   excluirModelo,
   salvarDemandaComoModelo,
 } from "@/lib/db/modelos"
-import { criarDemanda } from "@/lib/db/nucleo"
 import { excluirFormulario, salvarFormulario } from "@/lib/db/pedidos"
 import { ehPrioridadeTarefa } from "@/lib/nucleo-constantes"
 
-const BASE = "/painel/ferramentas/modelos"
+const BASE = "/painel/ferramentas/demandas/modelos"
 const t = (fd: FormData, c: string) => String(fd.get(c) ?? "").trim()
 const data = (v: string) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
 
@@ -53,30 +53,45 @@ export async function excluirModeloAction(id: string): Promise<EstadoForm> {
   redirect(BASE)
 }
 
-export async function adicionarItemModeloAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  await requirePermissao("ferramentas_demandas")
-  const modeloId = t(fd, "modelo_id")
-  const titulo = t(fd, "titulo").slice(0, 200)
-  if (!titulo) return { erro: "Descreva a tarefa ou o marco." }
-  const n = Math.abs(Math.trunc(Number(t(fd, "dias_n") || "0")))
+/** Os campos do item, os mesmos ao adicionar e ao editar. */
+function lerItem(fd: FormData) {
+  const n = Math.min(730, Math.abs(Math.trunc(Number(t(fd, "dias_n")) || 0)))
   const sentido = t(fd, "sentido")
-  const dias = sentido === "antes" ? -n : sentido === "depois" ? n : 0
   const prioridade = t(fd, "prioridade")
-  const r = await adicionarItemModelo(modeloId, {
-    tipo: t(fd, "tipo") === "marco" ? "marco" : "tarefa",
-    titulo,
-    dias,
-    prioridade: ehPrioridadeTarefa(prioridade) ? prioridade : "media",
+  return {
+    tipo: t(fd, "tipo") === "marco" ? ("marco" as const) : ("tarefa" as const),
+    titulo: t(fd, "titulo").slice(0, 200),
+    dias: n === 0 ? 0 : sentido === "antes" ? -n : sentido === "depois" ? n : 0,
+    prioridade: ehPrioridadeTarefa(prioridade) ? prioridade : ("media" as const),
     procedimentoId: t(fd, "procedimento_id") || null,
     checklist: t(fd, "checklist")
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean)
       .slice(0, 30),
-  })
+  }
+}
+
+export async function adicionarItemModeloAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  await requirePermissao("ferramentas_demandas")
+  const modeloId = t(fd, "modelo_id")
+  const item = lerItem(fd)
+  if (!item.titulo) return { erro: "Descreva a tarefa ou o marco." }
+  const r = await adicionarItemModelo(modeloId, item)
   if (r.erro) return { erro: r.erro }
   revalidatePath(`${BASE}/${modeloId}`)
   return { ok: "Adicionado ao modelo." }
+}
+
+/** Corrige um item. Vale para as próximas demandas: as já criadas não mudam. */
+export async function editarItemModeloAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  await requirePermissao("ferramentas_demandas")
+  const item = lerItem(fd)
+  if (!item.titulo) return { erro: "Descreva a tarefa ou o marco." }
+  const r = await editarItemModelo(t(fd, "item_id"), item)
+  if (r.erro) return { erro: r.erro }
+  if (r.modeloId) revalidatePath(`${BASE}/${r.modeloId}`)
+  return { ok: "Item do modelo salvo." }
 }
 
 export async function excluirItemModeloAction(itemId: string): Promise<EstadoForm> {
@@ -88,28 +103,6 @@ export async function excluirItemModeloAction(itemId: string): Promise<EstadoFor
 }
 
 // ── Usar o modelo ────────────────────────────────────────────────────────────
-
-/** Nova demanda a partir de um modelo (Demandas). */
-export async function novaDemandaDoModeloAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  const sessao = await requirePermissao("ferramentas_demandas")
-  const modeloId = t(fd, "modelo_id")
-  const nome = t(fd, "nome").slice(0, 200)
-  const referencia = data(t(fd, "referencia"))
-  const responsavel = t(fd, "responsavel_id") || null
-  if (!modeloId) return { erro: "Escolha o modelo." }
-  if (!nome) return { erro: "Dê um nome à demanda." }
-  if (!referencia) return { erro: "Informe a data de referência (o dia do evento ou da entrega)." }
-  const eu = String(sessao.usuario.id)
-  const { id, erro } = await criarDemanda(
-    { nome, descricao: null, situacao: "A fazer", prazo: referencia, orcamento: null, membro_responsavel_id: responsavel },
-    eu
-  )
-  if (erro || !id) return { erro: erro ?? "Falha ao criar a demanda." }
-  const r = await aplicarModeloNaDemanda(modeloId, id, referencia, responsavel, eu)
-  if (r.erro) return { erro: r.erro }
-  revalidatePath("/painel/ferramentas/demandas")
-  redirect(`/painel/ferramentas/demandas/${id}?salvo=1`)
-}
 
 /** Aplica um modelo a uma demanda que já existe (página da demanda). */
 export async function aplicarModeloNaDemandaAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
