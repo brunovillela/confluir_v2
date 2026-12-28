@@ -45,6 +45,8 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
     ...(controlados
       ? [
           { chave: "elaboracao" as const, rotulo: "Em elaboração" },
+          // Fila da gestão (Caixa de entrada), quando a regra deixa o número com ela.
+          ...(gestao && config?.vigente?.regras.codigo.confirma === "gestao" ? [{ chave: "numero" as const, rotulo: "Aguardando número" }] : []),
           { chave: "aprovacao" as const, rotulo: "Aguardando aprovação" },
         ]
       : []),

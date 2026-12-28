@@ -64,6 +64,17 @@ export const REGRAS_PADRAO: RegrasDocumentos = {
 }
 
 /** O que veio do banco, com o padrão no que faltar. */
+/**
+ * A gestão confirma o número deste rascunho? Só pelas regras em vigor: o
+ * rascunho de regras antigas é antes atualizado por quem escreve.
+ */
+export function gestaoConfirmaNumero(
+  vigor: { configId: string; regras: RegrasDocumentos } | null,
+  rascunho: { configId: string | null; norteador: boolean }
+): boolean {
+  return vigor?.regras.codigo.confirma === "gestao" && !rascunho.norteador && rascunho.configId === vigor.configId
+}
+
 export function lerRegras(json: unknown): RegrasDocumentos {
   const r = (json && typeof json === "object" ? json : {}) as Partial<RegrasDocumentos>
   return {

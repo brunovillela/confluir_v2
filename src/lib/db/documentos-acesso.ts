@@ -12,7 +12,7 @@ import {
   type Aprovador,
   type RegrasAprovacao,
 } from "@/lib/documentos-constantes"
-import { lerRegras } from "@/lib/documentos-regras"
+import { gestaoConfirmaNumero, lerRegras } from "@/lib/documentos-regras"
 import { podeAcessar } from "@/lib/permissoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -183,6 +183,45 @@ export async function contarParaAprovar(client: SupabaseClient, emp: string, usu
   if (!count) return 0
   const abertas = await revisoesAbertas(client, emp)
   return abertas.filter((r) => esperaPor(r, usuarioId)).length
+}
+
+/**
+ * Documentos com o rascunho parado à espera do número, quando a regra da
+ * entidade deixa a confirmação com a gestão. A Caixa de entrada conta daqui e a
+ * aba "Aguardando número" lista daqui.
+ */
+export async function documentosSemNumero(client: SupabaseClient, emp: string): Promise<Set<string>> {
+  const { data: config, error } = await client
+    .from("fa_documentos_config")
+    .select("id, regras")
+    .eq("emp_proprietaria_id", emp)
+    .eq("situacao", "vigente")
+    .maybeSingle()
+  if (error) throw error
+  const vigor = config ? { configId: String(config.id), regras: lerRegras(config.regras) } : null
+  if (vigor?.regras.codigo.confirma !== "gestao") return new Set()
+  const rascunhos = await lerEmLotes<Linha>((de, ate) =>
+    client
+      .from("fa_documentos_versao")
+      .select("id, documento_id, config_id")
+      .eq("emp_proprietaria_id", emp)
+      .eq("situacao", "rascunho")
+      .is("codigo", null)
+      .order("id")
+      .range(de, ate)
+  )
+  const docs = await lerEmLotesPorIds<Linha>([...new Set(rascunhos.map((v) => String(v.documento_id)))], (f, de, ate) =>
+    client.from("fa_documentos").select("id, norteador").eq("controlado", true).eq("situacao", "ativo").in("id", f).order("id").range(de, ate)
+  )
+  const norteador = new Map(docs.map((d) => [String(d.id), d.norteador === true]))
+  return new Set(
+    rascunhos
+      .filter((v) => {
+        const n = norteador.get(String(v.documento_id))
+        return n !== undefined && gestaoConfirmaNumero(vigor, { configId: texto(v.config_id), norteador: n })
+      })
+      .map((v) => String(v.documento_id))
+  )
 }
 
 /** Quem aprovaria uma revisão nova do documento hoje (para torná-lo obsoleto). */

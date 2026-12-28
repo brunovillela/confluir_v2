@@ -216,6 +216,13 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
     acesso: ["veiculos_gestao"],
   },
   {
+    id: "documentos",
+    nome: "Documentos",
+    descricao: "Documentos controlados esperando a gestão confirmar o número.",
+    filas: ["documentos_numero"],
+    acesso: ["ferramentas_documentos_gestao"],
+  },
+  {
     id: "sistema_anomalias",
     nome: "Sistema — anomalias",
     descricao: "Sugestões de anomalia a avaliar.",
@@ -277,6 +284,7 @@ export const NOMES_FILAS: Readonly<Record<string, string>> = {
   votacao_link_nao_usado: "Link de voto não usado",
   votacao_entrega_ruim: "Entrega do e-mail de voto",
   preventivas: "Revisões preventivas",
+  documentos_numero: "Documentos aguardando número",
   anomalias_sugeridas: "Anomalias sugeridas",
   relatos_sistema: "Relatos sobre o sistema",
 }

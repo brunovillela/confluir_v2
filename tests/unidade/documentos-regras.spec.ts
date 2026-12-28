@@ -9,6 +9,7 @@ import {
   faltasDasRegras,
   FORMULARIOS_PADRAO,
   gerarProcedimento,
+  gestaoConfirmaNumero,
   identidadeDoProcedimento,
   lerRegras,
   partesPelasRegras,
@@ -184,4 +185,16 @@ test.describe("aprovação pelas regras", () => {
     expect(resolverAssinante(g(), "2027-01-02")?.assinantes).toEqual(["maria"])
     expect(resolverAssinante(g({ maximoId: null }), "2026-12-28")).toBeNull()
   })
+})
+
+test("a gestão confirma o número só com a regra em vigor e fora do procedimento norteador", () => {
+  const gestao = { configId: "c2", regras: R({ codigo: { ...R().codigo, confirma: "gestao" } }) }
+  const autor = { configId: "c2", regras: R({ codigo: { ...R().codigo, confirma: "autor" } }) }
+  const rascunho = { configId: "c2", norteador: false }
+  expect(gestaoConfirmaNumero(gestao, rascunho)).toBe(true)
+  expect(gestaoConfirmaNumero(autor, rascunho)).toBe(false)
+  expect(gestaoConfirmaNumero(null, rascunho)).toBe(false)
+  expect(gestaoConfirmaNumero(gestao, { ...rascunho, configId: "c1" })).toBe(false)
+  expect(gestaoConfirmaNumero(gestao, { ...rascunho, configId: null })).toBe(false)
+  expect(gestaoConfirmaNumero(gestao, { ...rascunho, norteador: true })).toBe(false)
 })

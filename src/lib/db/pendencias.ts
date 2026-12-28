@@ -8,7 +8,7 @@ import { EM_ANDAMENTO_DESFILIACAO, EM_ANDAMENTO_FILIACAO } from "@/lib/filiacao"
 import type { SessaoPainel } from "@/lib/auth"
 import { alcadaDoUsuario } from "@/lib/db/compras"
 import { hojeSP } from "@/lib/db/comum"
-import { contarParaAprovar } from "@/lib/db/documentos-acesso"
+import { contarParaAprovar, documentosSemNumero } from "@/lib/db/documentos-acesso"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
@@ -1190,6 +1190,26 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
           console.error("pendências: documentos a aprovar", e)
           return null
         }),
+    })
+  }
+
+  // Rascunho que não pode ser enviado enquanto a gestão não confirma o número.
+  if (pode("ferramentas_documentos_gestao")) {
+    fontes.push({
+      chave: "documentos_numero",
+      titulo: "Documentos aguardando número",
+      descricao: "Sem o número, não podem ser enviados para aprovação",
+      href: "/painel/ferramentas/documentos?aba=numero",
+      tabela: "fa_documentos_versao",
+      montar: head,
+      contarCom: () =>
+        documentosSemNumero(client, emp).then(
+          (d) => d.size,
+          (e) => {
+            console.error("pendências: documentos sem número", e)
+            return null
+          }
+        ),
     })
   }
 

@@ -19,7 +19,7 @@ import {
   type SituacaoVersao,
   type TipoControlado,
 } from "@/lib/documentos-constantes"
-import { nomeDoCargo, partesPelasRegras } from "@/lib/documentos-regras"
+import { gestaoConfirmaNumero, nomeDoCargo, partesPelasRegras } from "@/lib/documentos-regras"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { normalizarCorpo } from "@/lib/oficio-formatacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -419,9 +419,8 @@ function lerNumero(campo: string): { informado: number | null; erro?: string } {
 /** Rascunho cujo número a gestão confirma, pelas regras em vigor (null = não se aplica). */
 export async function numeroAConfirmar(documentoId: string): Promise<{ versaoId: string; numero: number | null; codigo: string | null } | null> {
   const vigor = await regrasEmVigor()
-  if (vigor?.regras.codigo.confirma !== "gestao") return null
   const base = await baseDoDocumento(documentoId, "rascunho")
-  if (!base?.versaoId || base.norteador || base.configId !== vigor.configId) return null
+  if (!base?.versaoId || !gestaoConfirmaNumero(vigor, base)) return null
   return { versaoId: base.versaoId, numero: base.numero, codigo: base.codigo }
 }
 
