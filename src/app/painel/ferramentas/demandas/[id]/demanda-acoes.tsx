@@ -1,65 +1,13 @@
 "use client"
 
-import { useActionState, useRef } from "react"
+import { useActionState } from "react"
 import { Loader2, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { type EstadoForm } from "@/lib/contas"
-import { SITUACOES_DEMANDA, avisoTarefasAoFinalizar } from "@/lib/nucleo-constantes"
 
-import {
-  definirSituacaoDemandaAction,
-  excluirDemandaAction,
-} from "../actions"
-import { confirmar, confirmarEnvio } from "@/components/ui/confirmacao"
-import { SelectNativo } from "@/components/ui/select-nativo"
-
-/** Troca rápida de situação (submete ao mudar). */
-export function SituacaoDemanda({
-  demandaId,
-  situacao,
-  pendentes = 0,
-}: {
-  demandaId: string
-  situacao: string | null
-  /** Tarefas abertas: passar para "Feito" avisa que serão finalizadas. */
-  pendentes?: number
-}) {
-  const [estado, formAction, pendente] = useActionState<EstadoForm, FormData>(
-    definirSituacaoDemandaAction,
-    {}
-  )
-  const anterior = useRef(situacao ?? "A fazer")
-
-  return (
-    <form action={formAction} className="flex items-center gap-2">
-      <input type="hidden" name="demanda_id" value={demandaId} />
-      <SelectNativo
-        name="situacao"
-        defaultValue={situacao ?? "A fazer"}
-        className="w-auto"
-        onChange={async (e) => {
-          const select = e.currentTarget
-          if (select.value === "Feito" && pendentes > 0 && !(await confirmar(avisoTarefasAoFinalizar(pendentes, "demanda")))) {
-            select.value = anterior.current
-            return
-          }
-          anterior.current = select.value
-          select.form?.requestSubmit()
-        }}
-      >
-        {SITUACOES_DEMANDA.map((s) => (
-          <option key={s} value={s}>
-            {s}
-          </option>
-        ))}
-      </SelectNativo>
-      {pendente && <Loader2 className="text-muted-foreground size-4 animate-spin" />}
-      {estado.erro && <span className="text-destructive text-xs">{estado.erro}</span>}
-      {estado.ok && estado.ok !== "Situação atualizada." && <span className="text-success-fg text-xs">{estado.ok}</span>}
-    </form>
-  )
-}
+import { excluirDemandaAction } from "../actions"
+import { confirmarEnvio } from "@/components/ui/confirmacao"
 
 /**
  * Exclusão da demanda — só aparece para quem pode apagar (o criador; nas

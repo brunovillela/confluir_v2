@@ -15,6 +15,7 @@ import {
 import { avisar, depoisDaResposta, usuariosComPermissao } from "@/lib/db/avisos"
 import { removerAnexosDaTarefa } from "@/lib/db/tarefa-conversa"
 import { definirEtiquetasDaTarefa } from "@/lib/db/tarefa-extras"
+import { sincronizarSituacaoDaDemanda } from "@/lib/db/demanda-situacao"
 import { aplicarRegras } from "@/lib/db/regras"
 import { avisarConclusaoAosSeguidores } from "@/lib/db/seguidores"
 import { opcoesDeProcedimento } from "@/lib/db/documentos"
@@ -193,6 +194,7 @@ export async function criarTarefaAction(
   // Automações "quando uma tarefa for criada" (antes do aviso: a regra pode atribuir).
   if (novaId) await aplicarRegras("tarefa_criada", novaId).catch((e) => console.error("regras:", e))
   avisarResponsavel(dados, acesso.usuarioId)
+  await sincronizarSituacaoDaDemanda(dados.demanda_id, acesso.usuarioId)
   revalidarTarefa(formData, { demandaId: dados.demanda_id })
   return { ok: "Tarefa criada." }
 }
@@ -234,12 +236,15 @@ export async function alternarConclusaoTarefaAction(
   if (erro) return { erro }
   // Recorrente: concluir cria a próxima (uma vez só por tarefa).
   const proxima = concluir ? await gerarProximaRecorrencia(id) : {}
+  // Depois da próxima (ela conta como a fazer) e antes das regras.
+  const pais = await paisDaTarefa(id)
+  await sincronizarSituacaoDaDemanda(pais?.demandaId, String(sessao.usuario.id))
   if (concluir) {
     avisarLiberadas(id, String(sessao.usuario.id))
     depoisDaResposta(() => avisarConclusaoAosSeguidores(id, String(sessao.usuario.id)))
     await aplicarRegras("tarefa_concluida", id).catch((e) => console.error("regras:", e))
   }
-  revalidarTarefa(formData)
+  revalidarTarefa(formData, { demandaId: pais?.demandaId })
   if (proxima.erro) return { erro: proxima.erro }
   if (proxima.prazo) {
     const [a, m, d] = proxima.prazo.split("-")
@@ -278,6 +283,7 @@ export async function vincularTarefaAction(
 
   const { erro } = await vincularTarefa(tarefaId, { demandaId, projetoId: projetoDaTarefa })
   if (erro) return { erro }
+  await sincronizarSituacaoDaDemanda(demandaId, acesso.usuarioId)
   revalidarTarefa(formData, { demandaId })
   if (projetoDaTarefa) revalidatePath(`/painel/ferramentas/projetos/${projetoDaTarefa}`)
   return { ok: "Tarefa vinculada." }
@@ -300,6 +306,7 @@ export async function desvincularTarefaAction(
   }
   const { erro } = await desvincularTarefa(tarefaId, { demandaId, projetoId })
   if (erro) return { erro }
+  await sincronizarSituacaoDaDemanda(demandaId, acesso.usuarioId)
   revalidarTarefa(formData, { demandaId })
   return { ok: "Tarefa desvinculada." }
 }
@@ -364,6 +371,7 @@ export async function excluirTarefaAction(_prev: EstadoForm, formData: FormData)
   await removerAnexosDaTarefa(id)
   const { erro } = await excluirTarefa(id)
   if (erro) return { erro }
+  await sincronizarSituacaoDaDemanda(pais?.demandaId, acesso.usuarioId)
   revalidarPais(pais)
   return { ok: "Tarefa excluída." }
 }
@@ -396,6 +404,7 @@ export async function moverTarefaAction(tarefaId: string, coluna: string): Promi
     const { erro } = await definirConclusaoTarefa(tarefaId, true)
     if (erro) return { erro }
     const proxima = await gerarProximaRecorrencia(tarefaId)
+    await sincronizarSituacaoDaDemanda(pais?.demandaId, String(sessao.usuario.id))
     avisarLiberadas(tarefaId, String(sessao.usuario.id))
     depoisDaResposta(() => avisarConclusaoAosSeguidores(tarefaId, String(sessao.usuario.id)))
     await aplicarRegras("tarefa_concluida", tarefaId).catch((e) => console.error("regras:", e))
@@ -412,6 +421,7 @@ export async function moverTarefaAction(tarefaId: string, coluna: string): Promi
   if (reabrir.erro) return { erro: reabrir.erro }
   const { erro } = await definirAndamentoTarefa(tarefaId, coluna === "em_andamento")
   if (erro) return { erro }
+  await sincronizarSituacaoDaDemanda(pais?.demandaId, String(sessao.usuario.id))
   revalidarPais(pais)
   revalidatePath("/painel/perfil/tarefas")
   return { ok: "Tarefa movida." }

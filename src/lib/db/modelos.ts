@@ -1,6 +1,7 @@
 import "server-only"
 
 import { esquemaAusente, texto } from "@/lib/db/comum"
+import { sincronizarSituacaoDaDemanda } from "@/lib/db/demanda-situacao"
 import { criarTarefa, garantirDemandaDoProjeto } from "@/lib/db/nucleo"
 import { aplicarRegras } from "@/lib/db/regras"
 import { adicionarItem } from "@/lib/db/tarefa-extras"
@@ -152,11 +153,15 @@ async function criarTarefasDoModelo(
       demanda_id: alvo.demandaId,
       projeto_id: alvo.projetoId ?? null,
     })
-    if (erro || !id) return { criadas, erro: erro ?? "Falha ao criar a tarefa." }
+    if (erro || !id) {
+      if (criadas) await sincronizarSituacaoDaDemanda(alvo.demandaId, criadoPor)
+      return { criadas, erro: erro ?? "Falha ao criar a tarefa." }
+    }
     for (const passo of i.checklist) await adicionarItem(id, passo)
     await aplicarRegras("tarefa_criada", id).catch(() => 0)
     criadas++
   }
+  if (criadas) await sincronizarSituacaoDaDemanda(alvo.demandaId, criadoPor)
   return { criadas }
 }
 

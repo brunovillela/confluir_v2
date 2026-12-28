@@ -601,6 +601,8 @@ export async function criarCronograma(ctx: Ctx, d: { copiarDe: string | null }):
     )
     if (error) return { erro: `O projeto foi criado, mas as tarefas não: ${mensagemErro(error)}`, projetoId }
     criadas = lista.length
+    const { sincronizarSituacaoDaDemanda } = await import("@/lib/db/demanda-situacao")
+    await sincronizarSituacaoDaDemanda(demanda.id, usuarioId)
   }
   const marcos = await sincronizarMarcosDoCongresso(c.id)
   const hoje = hojeSP()

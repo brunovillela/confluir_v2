@@ -8,8 +8,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { type EstadoForm } from "@/lib/contas"
 import { type OpcaoPessoa } from "@/lib/db/nucleo"
-import { SITUACOES_DEMANDA, avisoTarefasAoFinalizar } from "@/lib/nucleo-constantes"
-import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Textarea } from "@/components/ui/textarea"
@@ -18,7 +16,6 @@ export type DemandaFormDados = {
   id?: string
   nome?: string | null
   descricao?: string | null
-  situacao?: string | null
   prazo?: string | null
   orcamento?: number | null
   membro_responsavel_id?: string | null
@@ -28,22 +25,13 @@ export function DemandaForm({
   action,
   dados,
   pessoas,
-  pendentes = 0,
 }: {
   action: (prev: EstadoForm, formData: FormData) => Promise<EstadoForm>
   dados?: DemandaFormDados
   pessoas: OpcaoPessoa[]
-  /** Tarefas abertas da demanda: salvar como "Feito" avisa que serão finalizadas. */
-  pendentes?: number
 }) {
   const [estado, formAction, pendente] = useActionState(action, {})
-  const envio = useEnvioFormulario(formAction, estado, {
-    antes: (e) => {
-      const situacao = new FormData(e.currentTarget).get("situacao")
-      if (situacao === "Feito" && dados?.situacao !== "Feito" && pendentes > 0)
-        confirmarEnvio(e, avisoTarefasAoFinalizar(pendentes, "demanda"))
-    },
-  })
+  const envio = useEnvioFormulario(formAction, estado)
 
   return (
     <form action={formAction} {...envio} className="grid max-w-2xl gap-4">
@@ -61,21 +49,6 @@ export function DemandaForm({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="situacao">Situação</Label>
-          <SelectNativo
-            id="situacao"
-            name="situacao"
-            defaultValue={dados?.situacao ?? "A fazer"}
-
-          >
-            {SITUACOES_DEMANDA.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </SelectNativo>
-        </div>
         <div className="grid gap-1.5">
           <Label htmlFor="membro_responsavel_id">Responsável</Label>
           <SelectNativo

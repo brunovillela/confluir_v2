@@ -50,13 +50,11 @@ export default async function EditarDemandaPage({
               id: demanda.id,
               nome: demanda.nome,
               descricao: demanda.descricao,
-              situacao: demanda.situacao,
               prazo: demanda.prazo,
               orcamento: demanda.orcamento,
               membro_responsavel_id: demanda.responsavelId,
             }}
             pessoas={pessoas}
-            pendentes={demanda.tarefas.filter((t) => !t.concluido).length}
           />
         </CardContent>
       </Card>

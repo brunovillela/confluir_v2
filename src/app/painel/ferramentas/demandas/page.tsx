@@ -7,7 +7,6 @@ import { AbasVisao } from "@/components/abas-visao"
 
 import { PessoaNome } from "@/components/pessoa-nome"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
@@ -34,6 +33,7 @@ import { listarPessoasAtribuiveis } from "@/lib/db/nucleo"
 import { FiltrosSalvos } from "../filtros-salvos"
 import { UsarModelo } from "../modelos/usar-modelo"
 import { QuadroDemandas } from "./quadro-demandas"
+import { SituacaoBadge } from "./situacao-badge"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
@@ -43,12 +43,6 @@ import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 const FEITO_NO_QUADRO = 30
 
 export const metadata: Metadata = { title: "Demandas — Confluir" }
-
-const CLASSE_SITUACAO: Record<string, string> = {
-  "A fazer": "border-warning/40 bg-warning/10 text-warning-fg",
-  Fazendo: "border-primary/40 text-primary",
-  Feito: "text-muted-foreground",
-}
 
 type Params = {
   busca?: string
@@ -293,14 +287,7 @@ export default async function DemandasPage({
                           : "—"}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={
-                            CLASSE_SITUACAO[d.situacao ?? ""] ?? "text-muted-foreground"
-                          }
-                        >
-                          {d.situacao ?? "—"}
-                        </Badge>
+                        <SituacaoBadge situacao={d.situacao} />
                       </TableCell>
                     </TableRow>
                   ))}

@@ -358,7 +358,7 @@ export async function garantirDemandaDoProjeto(
     .insert({
       nome: `Projeto: ${texto(p.descricao_sumaria) ?? "(sem título)"}`,
       descricao: "Demanda criada pelo projeto para reunir as tarefas dele.",
-      situacao: p.finalizado === true ? "Feito" : "Fazendo",
+      situacao: p.finalizado === true ? "Feito" : "A fazer",
       prazo: texto(p.termino_previsao),
       membro_responsavel_id: usuarioId,
       criado_por: usuarioId,
@@ -511,7 +511,7 @@ export async function excluirDemanda(id: string): Promise<{ erro?: string }> {
 
 export async function atualizarDemanda(
   id: string,
-  dados: DadosDemanda
+  dados: Omit<DadosDemanda, "situacao">
 ): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin

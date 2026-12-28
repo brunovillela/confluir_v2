@@ -216,10 +216,18 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
 <PassoAPasso>
   <Passo titulo="Demanda">
     Uma frente de atuação. **Nova demanda** pede o **Nome da demanda** (obrigatório),
-    a **Situação** (A fazer, Fazendo ou Feito), o **Responsável**, o **Prazo**, o
-    **Orçamento** e a **Descrição**. Na página da demanda, a situação troca direto e
-    as tarefas dela ficam listadas. Ali também dá para **vincular uma tarefa avulsa**
-    e **desvincular** uma tarefa, que continua existindo, avulsa.
+    o **Responsável**, o **Prazo**, o **Orçamento** e a **Descrição**. Na página da
+    demanda, as tarefas dela ficam listadas. Ali também dá para **vincular uma tarefa
+    avulsa** e **desvincular** uma tarefa, que continua existindo, avulsa.
+  </Passo>
+  <Passo titulo="A situação da demanda é automática">
+    A etiqueta ao lado do nome mostra a situação, que segue as tarefas:
+    - **A fazer**: nenhuma tarefa em andamento nem concluída (ou demanda sem tarefas).
+    - **Fazendo**: alguma tarefa em andamento, ou parte delas já concluída.
+    - **Feito**: todas as tarefas concluídas.
+
+    Ela muda sozinha quando uma tarefa é criada, concluída, reaberta, posta em
+    andamento (no **Quadro** de Tarefas), vinculada, desvinculada ou excluída.
   </Passo>
   <Passo titulo="Tarefa">
     Algo **a fazer**, com responsável, prazo e **prioridade** (Alta, Média ou Baixa;
@@ -269,7 +277,8 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
 
     Em **Demandas**, a aba **Quadro** mostra as colunas **A fazer**, **Fazendo** e
     **Feito**; quem tem Demandas arrasta os cartões. Levar para Feito com tarefas
-    abertas pede confirmação e conclui as tarefas, como no seletor de situação.
+    abertas pede confirmação e conclui as tarefas. Fora isso, a demanda com tarefas
+    só muda de coluna pelas tarefas; a que não tem nenhuma se move à mão.
   </Passo>
   <Passo titulo="Filtrar e ordenar">
     Acima de cada lista de tarefas, **Prioridade** mostra só as **Alta**, **Média** ou
@@ -343,9 +352,10 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
     Demandas. Os avisos de prazo e a caixa de entrada levam para essa página.
   </Passo>
   <Passo titulo="Finalizar">
-    Passar a demanda para **Feito** finaliza as tarefas que ainda estavam abertas,
-    com a data de hoje. O sistema avisa antes. Voltar a demanda para A fazer ou
-    Fazendo não reabre as tarefas.
+    Conclua as tarefas: na última, a demanda passa para **Feito** sozinha. Para
+    encerrar tudo de uma vez, leve a demanda para **Feito** no **Quadro**: o sistema
+    avisa antes e finaliza as tarefas abertas com a data de hoje. Para voltar a
+    demanda, reabra uma tarefa.
   </Passo>
 </PassoAPasso>
 
@@ -354,7 +364,6 @@ Mexe nas tarefas do projeto quem tem **Projetos — editar**, **Tarefas** ou **D
 | Campo | Obrigatório | O que preencher |
 |---|---|---|
 | **Nome da demanda** | Sim | A frente de atuação, como "Atuação no Conselho Nacional de Saúde" |
-| **Situação** | — | **A fazer**, **Fazendo** ou **Feito** |
 | **Responsável** | Não | Quem conduz. "(não definido)" deixa sem dono |
 | **Prazo** | Não | A demanda com prazo vencido e não Feito entra em **Atrasadas (prazo vencido)** |
 | **Orçamento (R$)** | Não | Só informativo |
@@ -396,14 +405,15 @@ registrado, aparece para o **responsável**.
 
 <Aviso tipo="perigo" titulo="Excluir a demanda não tem volta">
   Não há lixeira nem como recuperar a demanda pela tela. Se a demanda só perdeu o
-  sentido, prefira passá-la para **Feito**: o histórico fica guardado.
+  sentido, prefira passá-la para **Feito** no **Quadro**: o histórico fica guardado.
 </Aviso>
 
 <Aviso tipo="atencao" titulo="Demanda que veio do portal">
   Quando a demanda nasce de uma solicitação do filiado pelo portal, ela não vai para
   **Feito** direto. Para concluir, use **Responder e concluir** no bloco **Conversa
-  com o filiado**, na página da demanda: a demanda passa a Feito junto. Mudar para
-  **Fazendo** avisa que a equipe começou.
+  com o filiado**, na página da demanda: a demanda passa a Feito junto. Até lá, mesmo
+  com todas as tarefas concluídas, ela fica em **Fazendo**. A passagem para
+  **Fazendo** avisa o filiado de que a equipe começou.
 </Aviso>
 
 ## Automações
@@ -635,7 +645,7 @@ verificada. A sugestão do sistema que não é anomalia se **Descarta** antes de
 
 | Permissão | O que libera |
 |---|---|
-| **Demandas** | Criar, editar e mudar a situação das demandas; excluir só as que a própria pessoa criou; Automações e Modelos e pedidos; e tudo o que Tarefas libera |
+| **Demandas** | Criar e editar demandas e movê-las no quadro; excluir só as que a própria pessoa criou; Automações e Modelos e pedidos; e tudo o que Tarefas libera |
 | **Tarefas** | Ver as demandas (sem editá-las) e trabalhar nas tarefas: criar, editar, concluir, excluir, vincular e desvincular, avulsas, de demandas ou de projetos |
 | **Projetos — editar** | Além do projeto, as tarefas dele: criar, editar, concluir, excluir, vincular e desvincular |
 | **Anomalias** | Ver, registrar e tratar anomalias: o fato, a causa raiz e as providências, que são tarefas (criar, editar, concluir e excluir) |
@@ -664,8 +674,10 @@ Quem só tem Anomalias não vê as demandas.
   Verifique o **Responsável**.
 - **"Só quem criou a demanda pode excluí-la."** A exclusão é de quem criou. Em
   demanda antiga, sem criador registrado, é do responsável por ela.
-- **"Não consigo marcar a demanda como Feito."** Ela veio do portal: use **Responder
-  e concluir**.
+- **"Não encontro onde mudar a situação da demanda."** Ela é automática e segue as
+  tarefas. Para mudar, conclua, reabra ou ponha em andamento uma tarefa.
+- **"Todas as tarefas estão concluídas, mas a demanda não vai para Feito."** Ela veio
+  do portal: use **Responder e concluir**.
 - **"Sem permissão para esta tarefa."** Quem só tem **Anomalias** mexe apenas nas
   tarefas das anomalias; quem só tem **Projetos — editar**, apenas nas dos projetos.
   As demais pedem **Tarefas** ou **Demandas**.

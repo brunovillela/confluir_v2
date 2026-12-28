@@ -11,9 +11,9 @@ import { avisoTarefasAoFinalizar, SITUACOES_DEMANDA } from "@/lib/nucleo-constan
 import { definirSituacaoDemandaAction } from "./actions"
 
 /**
- * Quadro de demandas (A fazer · Fazendo · Feito). Mover usa a mesma ação do
- * seletor de situação — com as mesmas regras (a demanda do portal não vai a
- * Feito direto) e o mesmo aviso: Feito conclui as tarefas abertas.
+ * Quadro de demandas (A fazer · Fazendo · Feito). A situação segue as tarefas:
+ * com tarefas, só dá para levar a Feito, que conclui as abertas (avisa antes);
+ * sem tarefas, move à mão. A demanda do portal não vai a Feito direto.
  */
 export function QuadroDemandas({
   demandas,

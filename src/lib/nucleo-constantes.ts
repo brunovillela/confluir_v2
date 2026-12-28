@@ -9,6 +9,24 @@ import { somarDias } from "./deliberacoes-constantes"
 export const SITUACOES_DEMANDA = ["A fazer", "Fazendo", "Feito"] as const
 export type SituacaoDemanda = (typeof SITUACOES_DEMANDA)[number]
 
+/**
+ * A situação da demanda pelas tarefas: todas concluídas = Feito; alguma em
+ * andamento ou concluída = Fazendo; nenhuma (ou sem tarefas) = A fazer.
+ * `portal` é a situação da solicitação do filiado, se a demanda nasceu de uma:
+ * concluída = Feito; aberta para ele, a demanda não passa de Fazendo e não
+ * volta a A fazer depois que a equipe começou. Sem tarefas, null (não mexe).
+ */
+export function situacaoPelasTarefas(
+  t: { total: number; concluidas: number; emAndamento: number },
+  portal: string | null = null
+): SituacaoDemanda | null {
+  if (portal === "concluida") return "Feito"
+  if (t.total === 0) return portal ? null : "A fazer"
+  if (portal) return portal !== "aberta" || t.concluidas > 0 || t.emAndamento > 0 ? "Fazendo" : "A fazer"
+  if (t.concluidas >= t.total) return "Feito"
+  return t.concluidas > 0 || t.emAndamento > 0 ? "Fazendo" : "A fazer"
+}
+
 /** Situação derivada de uma Tarefa (não é coluna — vem de `concluido` + prazo). */
 export type SituacaoTarefa = "concluida" | "atrasada" | "pendente"
 

@@ -65,10 +65,11 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-28",
-    titulo: "Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda",
+    titulo: "Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática",
     itens: [
       { modulo: "Geral", texto: "Painel: em Tarefas pendentes, clicar na tarefa abre a página dela em Demandas, e \"abrir\" leva à lista das que estão em aberto (para quem tem acesso a Demandas ou Tarefas)." },
       { modulo: "Aquisição", texto: "Cancelar lançamento agora vale também para a compra feita pelo setor de Aquisição, e não só para a compra direta: lançada em duplicidade ou por engano, ela é cancelada junto com as ordens que não foram pagas pelo banco. Podem cancelar o comprador, quem edita compras e o Financeiro." },
+      { modulo: "Ferramentas", texto: "Demandas: a situação agora é automática e segue as tarefas. Sem nenhuma tarefa em andamento ou concluída, A fazer; com alguma em andamento ou parte delas concluída, Fazendo; com todas concluídas, Feito. Ela aparece numa etiqueta ao lado do nome da demanda, no lugar da caixa de escolha." },
     ],
   },
   {

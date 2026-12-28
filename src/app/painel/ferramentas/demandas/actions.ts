@@ -14,6 +14,7 @@ import {
   obterDemanda,
   type DadosDemanda,
 } from "@/lib/db/nucleo"
+import { situacaoCalculada } from "@/lib/db/demanda-situacao"
 import {
   recusaDaSituacaoDaDemanda,
   sincronizarAtendimentoDaDemanda,
@@ -46,11 +47,11 @@ function situacao(valor: string): SituacaoDemanda {
     : "A fazer"
 }
 
-function lerDados(formData: FormData): DadosDemanda {
+/** A situação não vem do formulário: segue as tarefas (lib/db/demanda-situacao). */
+function lerDados(formData: FormData): Omit<DadosDemanda, "situacao"> {
   return {
     nome: texto(formData, "nome"),
     descricao: texto(formData, "descricao") || null,
-    situacao: situacao(texto(formData, "situacao")),
     prazo: dataISO(texto(formData, "prazo")),
     orcamento: moeda(texto(formData, "orcamento")),
     membro_responsavel_id: texto(formData, "membro_responsavel_id") || null,
@@ -65,7 +66,7 @@ export async function criarDemandaAction(
   const dados = lerDados(formData)
   if (!dados.nome) return { erro: "Informe o nome da demanda." }
 
-  const { id, erro } = await criarDemanda(dados, sessao.usuario.id)
+  const { id, erro } = await criarDemanda({ ...dados, situacao: "A fazer" }, sessao.usuario.id)
   if (erro) return { erro }
   revalidatePath("/painel/ferramentas/demandas")
   redirect(`/painel/ferramentas/demandas/${id}?salvo=1`)
@@ -113,31 +114,14 @@ export async function atualizarDemandaAction(
   _prev: EstadoForm,
   formData: FormData
 ): Promise<EstadoForm> {
-  const sessao = await requirePermissao("ferramentas_demandas")
+  await requirePermissao("ferramentas_demandas")
   const id = texto(formData, "demanda_id")
   if (!id) return { erro: "Demanda inválida." }
   const dados = lerDados(formData)
-  const antes = (await obterDemanda(id))?.situacao ?? null
   if (!dados.nome) return { erro: "Informe o nome da demanda." }
-
-  // Demanda que nasceu de uma solicitação do portal: a situação conversa com
-  // a dela (A13) — "Feito" só respondendo ao filiado; "Fazendo" avisa que a
-  // equipe começou. O resto do formulário segue igual.
-  const recusa = await recusaDaSituacaoDaDemanda(id, dados.situacao)
-  if (recusa) return { erro: recusa }
 
   const { erro } = await atualizarDemanda(id, dados)
   if (erro) return { erro }
-  // Finalizar a demanda conclui as tarefas que ainda estavam abertas (a tela avisa antes).
-  if (dados.situacao === "Feito") {
-    await concluirTarefasPendentes({ demandaId: id })
-    depoisDaResposta(() => avisarPedidoConcluido(id))
-  }
-  if (antes !== dados.situacao) {
-    depoisDaResposta(() => avisarSituacaoAosSeguidores(id, dados.situacao, String(sessao.usuario.id)))
-  }
-  await sincronizarAtendimentoDaDemanda(id, dados.situacao)
-  revalidarAtendimento()
   revalidatePath("/painel/ferramentas/demandas")
   revalidatePath(`/painel/ferramentas/demandas/${id}`)
   redirect(`/painel/ferramentas/demandas/${id}?salvo=1`)
@@ -148,6 +132,7 @@ function revalidarAtendimento() {
   revalidatePath("/painel/filiados/atendimentos", "layout")
 }
 
+/** Mover no quadro de demandas. */
 export async function definirSituacaoDemandaAction(
   _prev: EstadoForm,
   formData: FormData
@@ -157,9 +142,21 @@ export async function definirSituacaoDemandaAction(
   const nova = situacao(texto(formData, "situacao"))
   if (!id) return { erro: "Demanda inválida." }
 
-  // Ver atualizarDemandaAction: a solicitação do portal acompanha (A13).
+  // Demanda que nasceu de uma solicitação do portal: a situação conversa com
+  // a dela (A13) — "Feito" só respondendo ao filiado; "Fazendo" avisa que a
+  // equipe começou.
   const recusa = await recusaDaSituacaoDaDemanda(id, nova)
   if (recusa) return { erro: recusa }
+
+  // Com tarefas, a situação é a delas. Só "Feito" passa, porque conclui as abertas.
+  if (nova !== "Feito") {
+    const { situacao: atual, totalTarefas } = await situacaoCalculada(id)
+    if (totalTarefas > 0 && atual !== nova) {
+      return {
+        erro: "A situação desta demanda segue as tarefas dela. Para mudar, conclua, reabra ou ponha em andamento uma tarefa.",
+      }
+    }
+  }
 
   const { erro } = await definirSituacaoDemanda(id, nova)
   if (erro) return { erro }

@@ -6,7 +6,6 @@ import { ArrowLeft, FolderKanban, Pencil } from "lucide-react"
 import { TextoComLinks } from "@/components/texto-com-links"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -31,7 +30,8 @@ import { estadoDeSeguir } from "@/lib/db/seguidores"
 
 import { BotaoSeguir } from "../../botao-seguir"
 import { SalvarComoModelo, UsarModelo } from "../../modelos/usar-modelo"
-import { ExcluirDemanda, SituacaoDemanda } from "./demanda-acoes"
+import { SituacaoBadge } from "../situacao-badge"
+import { ExcluirDemanda } from "./demanda-acoes"
 
 export const metadata: Metadata = { title: "Demanda — Confluir" }
 
@@ -66,7 +66,6 @@ export default async function DemandaPage({
     : demanda.responsavelId === sessao.usuario.id
 
   const concluidas = demanda.tarefas.filter((t) => t.concluido).length
-  const pendentes = demanda.tarefas.length - concluidas
 
   const progresso = demanda.tarefas.length > 0 ? (concluidas / demanda.tarefas.length) * 100 : null
 
@@ -86,16 +85,15 @@ export default async function DemandaPage({
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {demanda.nome ?? "(sem nome)"}
-        </h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            {demanda.nome ?? "(sem nome)"}
+          </h1>
+          {/* Segue as tarefas sozinha (lib/db/demanda-situacao). */}
+          <SituacaoBadge situacao={demanda.situacao ?? "A fazer"} />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <BotaoSeguir tipo="demanda" id={id} seguindo={seguir.seguindo} total={seguir.total} />
-          {editor ? (
-            <SituacaoDemanda demandaId={id} situacao={demanda.situacao} pendentes={pendentes} />
-          ) : (
-            demanda.situacao && <Badge variant="outline">{demanda.situacao}</Badge>
-          )}
           {editor && (
             <UsarModelo modo="demanda" alvoId={id} modelos={modelos.map((m) => ({ id: m.id, nome: m.nome }))} pessoas={pessoas} />
           )}
