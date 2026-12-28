@@ -20,6 +20,8 @@ export const metadata: Metadata = { title: "Documentos — Confluir" }
 const BASE = "/painel/perfil/documentos"
 const AVISO: Record<string, string> = {
   aprovada: "Documento aprovado e em vigor.",
+  assinar: "Documento aprovado. Ele entra em vigor depois da assinatura.",
+  assinada: "Documento assinado e em vigor.",
   devolvida: "Documento devolvido para ajuste.",
   obsoleto: "Documento tornado obsoleto.",
 }
@@ -53,7 +55,7 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
       {aprovar.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Para você aprovar</CardTitle>
+            <CardTitle className="text-base">Esperam a sua decisão</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="divide-y">
@@ -73,7 +75,7 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
                     </p>
                   </div>
                   <Button size="sm" asChild>
-                    <Link href={`${BASE}/${r.versaoId}`}>Ler e decidir</Link>
+                    <Link href={`${BASE}/${r.versaoId}`}>{r.assinar ? "Ler e assinar" : "Ler e decidir"}</Link>
                   </Button>
                 </li>
               ))}

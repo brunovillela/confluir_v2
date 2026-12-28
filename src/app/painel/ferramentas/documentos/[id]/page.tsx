@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Archive, ArchiveRestore, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Undo2, X } from "lucide-react"
+import { Archive, ArchiveRestore, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Settings2, Undo2, X } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
 import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
@@ -25,6 +25,7 @@ import {
 import { hojeSP } from "@/lib/db/comum"
 import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
 import { aprovadorDaRevisao, departamentosParaDocumento } from "@/lib/db/documentos-controlados"
+import { documentosARevisar } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_EVENTO, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, valeDesde } from "@/lib/documentos-constantes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
@@ -109,7 +110,7 @@ export default async function DocumentoPage({
     )
   }
 
-  if (brutos.editar === "1" && edita) {
+  if (brutos.editar === "1" && (doc.norteador ? gestao : edita)) {
     return (
       <>
         <div>
@@ -135,11 +136,19 @@ export default async function DocumentoPage({
   const aberta = doc.versoes.find((v) => v.situacao === "rascunho" || v.situacao === "em_aprovacao" || v.situacao === "aguardando_assinatura")
   const programada = doc.versoes.find((v) => v.situacao === "programada")
   const anteriores = doc.versoes.filter((v) => v !== vigente && v !== aberta && v !== programada)
-  const [tarefas, historico, quem] = await Promise.all([
+  const usuarioId = String(sessao.usuario.id)
+  // O procedimento com as regras é cuidado pela gestão.
+  const escreve = doc.norteador ? gestao : edita
+  const [tarefas, historico, quem, revisar] = await Promise.all([
     tarefasDoProcedimento(id),
     historicoDoDocumento(id),
     aberta ? aprovadorDaRevisao(id) : null,
+    doc.controlado && !doc.norteador && ativo && vigente ? documentosARevisar(id).then((r) => r[0] ?? null) : null,
   ])
+  const minhaVez =
+    aberta?.situacao === "em_aprovacao"
+      ? (quem?.aprovador.decisores.includes(usuarioId) ?? false)
+      : aberta?.situacao === "aguardando_assinatura" && (quem?.assinantes?.ids.includes(usuarioId) ?? false)
   const ids = (v: VersaoDocumento) => ({ documento_id: doc.id, versao_id: v.id })
 
   return (
@@ -167,7 +176,7 @@ export default async function DocumentoPage({
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {edita && ativo && (
+          {escreve && ativo && (
             <Button variant="outline" size="sm" asChild>
               <Link href={`${aqui}?editar=1`}>
                 <Pencil />
@@ -205,9 +214,7 @@ export default async function DocumentoPage({
       )}
       {brutos.erroArquivo === "1" && !vigente && (
         <Alert variant="warning">
-          <AlertDescription>
-            O documento foi criado, mas o arquivo não pôde ser enviado. Tente de novo em Adicionar nova versão.
-          </AlertDescription>
+          <AlertDescription>O documento foi criado, mas o arquivo não pôde ser enviado. Tente de novo em Adicionar nova versão.</AlertDescription>
         </Alert>
       )}
       {doc.baixa && (
@@ -236,8 +243,15 @@ export default async function DocumentoPage({
                   : `Aguardando a decisão de ${quem.nomes.join(" ou ")}.`}
               </p>
             )}
+            {aberta.situacao === "aguardando_assinatura" && (
+              <p className="text-sm">
+                {quem?.assinantes?.nomes.length
+                  ? `Aprovada. Aguardando a assinatura de ${quem.assinantes.nomes.join(" ou ")}.`
+                  : "Aprovada, mas não há quem assine: a gestão precisa indicar quem ocupa o cargo máximo."}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
-              {aberta.situacao === "rascunho" && edita && (
+              {aberta.situacao === "rascunho" && escreve && (
                 <Button size="sm" asChild>
                   <Link href={`${aqui}/rascunho`}>
                     <FilePen />
@@ -245,16 +259,16 @@ export default async function DocumentoPage({
                   </Link>
                 </Button>
               )}
-              {aberta.situacao === "em_aprovacao" && quem?.aprovador.decisores.includes(String(sessao.usuario.id)) && (
+              {minhaVez && (
                 <Button size="sm" asChild>
                   <Link href={`/painel/perfil/documentos/${aberta.id}`}>
                     <Check />
-                    Ler e decidir
+                    {aberta.situacao === "aguardando_assinatura" ? "Ler e assinar" : "Ler e decidir"}
                   </Link>
                 </Button>
               )}
               <AbrirPdf versaoId={aberta.id} />
-              {aberta.situacao === "em_aprovacao" && edita && (
+              {aberta.situacao !== "rascunho" && escreve && (
                 <AcaoDocumento
                   acao={retirarDaAprovacaoAction}
                   campos={ids(aberta)}
@@ -302,7 +316,15 @@ export default async function DocumentoPage({
                     pergunta="Retirar esta versão de uso? O arquivo continua guardado, e a versão anterior volta a valer, se houver."
                   />
                 )}
-                {edita && doc.controlado && ativo && !aberta && (
+                {doc.norteador && gestao && !aberta && (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`${BASE}/regras`}>
+                      <Settings2 />
+                      Regras
+                    </Link>
+                  </Button>
+                )}
+                {edita && doc.controlado && !doc.norteador && ativo && !aberta && (
                   <AcaoDocumento
                     acao={abrirRevisaoAction}
                     campos={{ documento_id: doc.id }}
@@ -321,6 +343,15 @@ export default async function DocumentoPage({
                   : "Nenhuma revisão em vigor."
                 : "Nenhuma versão valendo. Adicione um PDF ou torne vigente uma versão anterior."}
             </EstadoVazio>
+          )}
+          {revisar && (
+            <p className={revisar.motivo === "regras" || revisar.ate < hojeSP() ? "text-warning-fg text-sm" : "text-muted-foreground text-sm"}>
+              {revisar.motivo === "regras"
+                ? `As regras dos documentos mudaram e atingem este. ${aberta ? "Conclua a revisão" : "Abra uma revisão"} até ${formatarData(revisar.ate)}.`
+                : revisar.ate < hojeSP()
+                  ? `A revisão periódica venceu em ${formatarData(revisar.ate)}.`
+                  : `Revisão periódica até ${formatarData(revisar.ate)}.`}
+            </p>
           )}
           {programada && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
@@ -471,9 +502,7 @@ async function QuemVe({ doc }: { doc: DetalheDocumento }) {
             <div className="min-w-0">
               <p className="font-medium">Meu perfil</p>
               <p className="text-muted-foreground">
-                {doc.visivelPerfil
-                  ? "Todos que usam o painel consultam a versão vigente."
-                  : "O documento não aparece em Meu perfil → Documentos."}
+                {doc.visivelPerfil ? "Todos que usam o painel consultam a versão vigente." : "O documento não aparece em Meu perfil → Documentos."}
               </p>
             </div>
             <AcaoDocumento
@@ -489,32 +518,34 @@ async function QuemVe({ doc }: { doc: DetalheDocumento }) {
             />
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-medium">Acesso restrito</p>
-            <p className="text-muted-foreground">
-              {doc.restrito
-                ? "Ninguém fora da lista abre o documento, nem quem tem acesso à área."
-                : "Limita a leitura às pessoas e aos departamentos que você escolher."}
-            </p>
+        {!doc.norteador && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-medium">Acesso restrito</p>
+              <p className="text-muted-foreground">
+                {doc.restrito
+                  ? "Ninguém fora da lista abre o documento, nem quem tem acesso à área."
+                  : "Limita a leitura às pessoas e aos departamentos que você escolher."}
+              </p>
+            </div>
+            <AcaoDocumento
+              key={String(doc.restrito)}
+              acao={definirExibicaoAction}
+              campos={{ ...campos, campo: "restrito", ligado: doc.restrito ? "0" : "1" }}
+              rotulo={doc.restrito ? "Retirar restrição" : "Restringir"}
+              icone={<Lock />}
+              pergunta={
+                doc.restrito
+                  ? "Retirar a restrição? Quem tem acesso à área Documentos volta a abrir este documento."
+                  : {
+                      titulo: "Restringir o acesso?",
+                      descricao: "Só abre quem elaborou, quem aprova e quem você liberar em seguida. Se você também precisa ler, inclua o seu nome.",
+                      confirmar: "Restringir",
+                    }
+              }
+            />
           </div>
-          <AcaoDocumento
-            key={String(doc.restrito)}
-            acao={definirExibicaoAction}
-            campos={{ ...campos, campo: "restrito", ligado: doc.restrito ? "0" : "1" }}
-            rotulo={doc.restrito ? "Retirar restrição" : "Restringir"}
-            icone={<Lock />}
-            pergunta={
-              doc.restrito
-                ? "Retirar a restrição? Quem tem acesso à área Documentos volta a abrir este documento."
-                : {
-                    titulo: "Restringir o acesso?",
-                    descricao: "Só abre quem elaborou, quem aprova e quem você liberar em seguida. Se você também precisa ler, inclua o seu nome.",
-                    confirmar: "Restringir",
-                  }
-            }
-          />
-        </div>
+        )}
         {doc.restrito && (
           <div className="grid gap-3 border-t pt-3">
             {acessos.length === 0 ? (

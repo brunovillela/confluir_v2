@@ -1,11 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FilePlus2, FileText, Lock, Plus, Tags } from "lucide-react"
+import { FilePlus2, FileText, Lock, Plus, Settings2, Tags } from "lucide-react"
 
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { AbasLink } from "@/components/pessoal/abas-link"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -15,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { requirePermissao } from "@/lib/auth"
 import { listarCategoriasDocumentos, listarDocumentos, type AbaDocumentos } from "@/lib/db/documentos"
 import { controleAtivo, departamentosParaDocumento } from "@/lib/db/documentos-controlados"
+import { obterConfiguracao } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, TIPOS_REDIGIDOS } from "@/lib/documentos-constantes"
 import { formatarData } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
@@ -33,7 +35,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
   const brutos = await searchParams
   const busca = (brutos.busca ?? "").trim()
   const [categorias, controlados] = await Promise.all([listarCategoriasDocumentos(), controleAtivo()])
-  const departamentos = controlados ? await departamentosParaDocumento() : []
+  const [departamentos, config] = controlados ? await Promise.all([departamentosParaDocumento(), obterConfiguracao()]) : [[], null]
   const categoriaId = categorias.some((c) => c.id === brutos.categoria) ? brutos.categoria! : ""
   const tipo = controlados && [...(TIPOS_REDIGIDOS as string[]), "comum"].includes(brutos.tipo ?? "") ? brutos.tipo! : ""
   const departamentoId = departamentos.some((d) => d.id === brutos.departamento) ? brutos.departamento! : ""
@@ -82,7 +84,15 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
               </Link>
             </Button>
           )}
-          {edita && controlados && (
+          {gestao && controlados && (
+            <Button variant="outline" asChild>
+              <Link href={`${BASE}/regras`}>
+                <Settings2 />
+                Regras
+              </Link>
+            </Button>
+          )}
+          {edita && config?.vigente && (
             <Button variant="outline" asChild>
               <Link href={`${BASE}/novo?controlado=1`}>
                 <FilePlus2 />
@@ -100,6 +110,19 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
           )}
         </div>
       </div>
+
+      {gestao && config && !config.vigente && (
+        <Alert>
+          <AlertDescription>
+            {config.aberta?.situacao === "em_aprovacao"
+              ? "O procedimento com as regras dos documentos está em aprovação. Depois dela, a criação de documentos controlados fica liberada."
+              : "Para criar políticas, manuais, procedimentos, instruções e formulários aqui, defina antes as regras da entidade."}{" "}
+            <Link href={`${BASE}/regras`} className="font-medium underline">
+              {config.aberta ? "Continuar" : "Definir as regras"}
+            </Link>
+          </AlertDescription>
+        </Alert>
+      )}
 
       <AbasLink rotulo="Situação dos documentos" abas={abas.map((a) => ({ href: hrefAba(a.chave), rotulo: a.rotulo, ativo: a.chave === aba }))} />
 

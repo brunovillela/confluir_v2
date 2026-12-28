@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-35 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+37 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -31,11 +31,13 @@
 | [fa_documentos_acessos](#fa_documentos_acessos) | identificação | Pessoas e departamentos que abrem um documento restrito. |
 | [fa_documentos_ajustes](#fa_documentos_ajustes) | identificação | Gestão documental da entidade: documentos controlados ligados e quem ocupa hoje o cargo máximo e a alternância. |
 | [fa_documentos_aprovacoes](#fa_documentos_aprovacoes) | identificação | Decisões sobre as revisões (aprovada ou devolvida); só recebe acréscimo. |
+| [fa_documentos_assinaturas](#fa_documentos_assinaturas) | identificação | Assinatura eletrônica do cargo máximo em nome da entidade, por revisão; só recebe acréscimo. |
 | [fa_documentos_autores](#fa_documentos_autores) | identificação | Quem mexeu em cada revisão controlada; nenhum deles a aprova. Só recebe acréscimo. |
 | [fa_documentos_categorias](#fa_documentos_categorias) | — | Categorias dos documentos institucionais, migradas do Bubble. |
 | [fa_documentos_categorias_junction](#fa_documentos_categorias_junction) | — | Ligação muitos-para-muitos entre documentos institucionais e categorias. |
 | [fa_documentos_codigos](#fa_documentos_codigos) | — | Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados. |
 | [fa_documentos_config](#fa_documentos_config) | — | Regras da gestão documental da entidade, por versão. |
+| [fa_documentos_contadores](#fa_documentos_contadores) | — | Último número usado em cada sequência de códigos. |
 | [fa_documentos_eventos](#fa_documentos_eventos) | identificação | Histórico de cada documento; só recebe acréscimo. |
 | [fa_documentos_partes](#fa_documentos_partes) | — | Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…). |
 | [fa_documentos_substitutos](#fa_documentos_substitutos) | identificação | Substituto de quem aprova documentos, por período. |
@@ -757,12 +759,14 @@ Documentos institucionais da entidade (estatuto, regimentos, normas), migrados d
 | `baixa_em` | timestamp with time zone | sim |  |  |  |  |
 | `baixa_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem arquivou, cancelou ou tornou obsoleto. |
 | `baixa_motivo` | text | sim |  |  |  | Motivo do arquivamento, cancelamento ou obsolescência. |
+| `norteador` | boolean | não | `false` |  |  | Procedimento com as regras da gestão documental, gerado da configuração. Um ativo por entidade. |
+| `formulario_padrao` | text | sim |  |  |  | Chave do formulário padrão criado pelo sistema (ficha_presenca). Um de cada por entidade. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Checks: `fa_documentos_situacao_check` `CHECK ((situacao = ANY (ARRAY['ativo'::text, 'arquivado'::text, 'cancelado'::text, 'obsoleto'::text])))`; `fa_documentos_tipo_check` `CHECK (((controlado AND (tipo IS NOT NULL) AND (tipo = ANY (ARRAY['politica'::text, 'manual'::text, 'procedimento'::text, 'instrucao'::text, 'formulario'::text, 'especificacao_treinamento'::text]))) OR ((NOT controlado) AND (tipo IS NULL))))`
+Checks: `fa_documentos_norteador_check` `CHECK (((NOT norteador) OR (controlado AND (tipo = 'procedimento'::text))))`; `fa_documentos_situacao_check` `CHECK ((situacao = ANY (ARRAY['ativo'::text, 'arquivado'::text, 'cancelado'::text, 'obsoleto'::text])))`; `fa_documentos_tipo_check` `CHECK (((controlado AND (tipo IS NOT NULL) AND (tipo = ANY (ARRAY['politica'::text, 'manual'::text, 'procedimento'::text, 'instrucao'::text, 'formulario'::text, 'especificacao_treinamento'::text]))) OR ((NOT controlado) AND (tipo IS NULL))))`
 
-Índices: `fa_documentos_bubble_id_key`, `fa_documentos_id_emp_uidx`, `fa_documentos_pkey`
+Índices: `fa_documentos_bubble_id_key`, `fa_documentos_formulario_padrao_uidx`, `fa_documentos_id_emp_uidx`, `fa_documentos_norteador_uidx`, `fa_documentos_pkey`
 
 ## fa_documentos_acessos
 
@@ -836,6 +840,31 @@ Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documento
 Checks: `fa_documentos_aprovacoes_decisao_check` `CHECK ((decisao = ANY (ARRAY['aprovada'::text, 'devolvida'::text])))`; `fa_documentos_aprovacoes_motivo_check` `CHECK (((decisao = 'aprovada'::text) OR (btrim(COALESCE(motivo, ''::text)) <> ''::text)))`; `fa_documentos_aprovacoes_papel_check` `CHECK ((papel = ANY (ARRAY['coordenador'::text, 'maximo'::text, 'alternativo'::text])))`
 
 Índices: `fa_documentos_aprovacoes_pkey`, `fa_documentos_aprovacoes_versao_idx`
+
+## fa_documentos_assinaturas
+
+Assinatura eletrônica do cargo máximo em nome da entidade, por revisão; só recebe acréscimo.
+
+- **LGPD:** identificação · titulares: diretores
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_so_acrescimo`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem assinou. |
+| `em_nome_de` | uuid | sim |  | → usuarios (set null) | identificação | Titular substituído, quando quem assinou foi o substituto. |
+| `cargo` | text | não |  |  |  | Cargo com que assinou, como nas regras da revisão. |
+| `hash_conteudo` | text | não |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id)`
+
+Índices: `fa_documentos_assinaturas_pkey`, `fa_documentos_assinaturas_versao_uk`
 
 ## fa_documentos_autores
 
@@ -918,7 +947,7 @@ Regras da gestão documental da entidade, por versão.
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `config_proteger` → `fa_documentos_config_proteger`, `set_emp_from_jwt` → `set_emp_from_jwt`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -926,16 +955,38 @@ Regras da gestão documental da entidade, por versão.
 | `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
 | `numero` | integer | não |  |  |  |  |
 | `situacao` | text | não | `'rascunho'::text` |  |  |  |
-| `regras` | jsonb | não | `'{}'::jsonb` |  |  |  |
+| `regras` | jsonb | não | `'{}'::jsonb` |  |  | Siglas, código, partes, quem elabora e aprova, prazos e assinatura. Congeladas ao sair do rascunho. Não guarda pessoas. |
 | `criado_por` | uuid | sim |  | → usuarios (set null) |  |  |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim |  |  |  |  |
+| `motivo` | text | sim |  |  |  | Motivo da mudança das regras; vira o motivo da revisão do procedimento. |
+| `modelo` | integer | sim |  |  |  | Versão do modelo de texto que gerou o procedimento. |
 
 Únicas: `UNIQUE (emp_proprietaria_id, numero)`
 
 Checks: `fa_documentos_config_situacao_check` `CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'em_aprovacao'::text, 'vigente'::text, 'substituida'::text, 'descartada'::text])))`
 
-Índices: `fa_documentos_config_id_emp_uidx`, `fa_documentos_config_numero_uk`, `fa_documentos_config_pkey`, `fa_documentos_config_vigente_uidx`
+Índices: `fa_documentos_config_aberta_uidx`, `fa_documentos_config_id_emp_uidx`, `fa_documentos_config_numero_uk`, `fa_documentos_config_pkey`, `fa_documentos_config_vigente_uidx`
+
+## fa_documentos_contadores
+
+Último número usado em cada sequência de códigos.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `serie` | text | não |  |  |  |  |
+| `ultimo` | integer | não | `0` |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, serie)`
+
+Índices: `fa_documentos_contadores_pkey`, `fa_documentos_contadores_serie_uk`
 
 ## fa_documentos_eventos
 
@@ -982,6 +1033,7 @@ Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangênci
 | `atualizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem escreveu por último. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `travada` | boolean | não | `false` |  |  | Texto gerado das regras: só muda quando as regras mudam. |
 
 Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
 
@@ -1020,7 +1072,7 @@ Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigen
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`, `versao_apos_apagar` → `fa_documentos_versao_apos_apagar`, `versao_preparar` → `fa_documentos_versao_preparar`, `versao_proteger` → `fa_documentos_versao_proteger`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `config_acompanha` → `fa_documentos_config_acompanha`, `set_emp_from_jwt` → `set_emp_from_jwt`, `versao_apos_apagar` → `fa_documentos_versao_apos_apagar`, `versao_preparar` → `fa_documentos_versao_preparar`, `versao_proteger` → `fa_documentos_versao_proteger`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1049,6 +1101,7 @@ Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigen
 | `vigente_desde` | timestamp with time zone | sim |  |  |  |  |
 | `encerrada_em` | timestamp with time zone | sim |  |  |  |  |
 | `hash_conteudo` | text | sim |  |  |  | Resumo SHA-256 do conteúdo enviado e aprovado. |
+| `numero` | integer | sim |  |  |  | Número sequencial usado no código, sem siglas nem zeros. Vazio quando o código veio de fora. |
 
 Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `documento_id, emp_proprietaria_id` → fa_documentos; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
 

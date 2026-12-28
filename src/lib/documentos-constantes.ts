@@ -148,7 +148,9 @@ export const ROTULO_EVENTO: Record<string, string> = {
   enviado: "Enviado para aprovação",
   retirado_da_aprovacao: "Retirado da aprovação",
   devolvido: "Devolvido para ajuste",
-  aprovado: "Aprovado e em vigor",
+  aprovado: "Aprovado",
+  assinado: "Assinado em nome da entidade",
+  regras_atualizadas: "Rascunho atualizado pelas regras vigentes",
   descartado: "Rascunho descartado",
   cancelado: "Documento cancelado",
   obsoleto: "Tornado obsoleto",
@@ -206,6 +208,9 @@ export type RegrasAprovacao = {
   substitutos: { titularId: string; substitutoId: string; inicio: string; fim: string }[]
   /** Pessoas ativas que podem decidir (sem contas de função). */
   podeDecidir: ReadonlySet<string>
+  /** Regras da entidade: o autor pode aprovar; quem decide documento de um departamento. */
+  autorAprova?: boolean
+  umDepartamento?: "coordenador" | "maximo"
 }
 
 export type Aprovador =
@@ -219,11 +224,11 @@ export type Aprovador =
  * substituto do período decide junto com o titular.
  */
 export function resolverAprovador(
-  r: { departamentos: string[]; departamentosVigentes?: string[]; autores: string[] },
+  r: { departamentos: string[]; departamentosVigentes?: string[]; autores: string[]; /** Procedimento norteador: sempre o cargo máximo. */ norteador?: boolean },
   regras: RegrasAprovacao,
   hoje: string
 ): Aprovador {
-  const autores = new Set(r.autores)
+  const autores = new Set(regras.autorAprova ? [] : r.autores)
   const abrangidos = [...new Set([...r.departamentos, ...(r.departamentosVigentes ?? [])])]
   if (abrangidos.length === 0) return { bloqueio: "Escolha pelo menos um departamento.", decisores: [] }
 
@@ -243,7 +248,9 @@ export function resolverAprovador(
   })
 
   let motivo = "Documento de mais de um departamento"
-  if (abrangidos.length === 1) {
+  if (r.norteador) motivo = "Procedimento com as regras de toda a entidade"
+  else if (abrangidos.length === 1 && regras.umDepartamento === "maximo") motivo = "Documento de um departamento"
+  else if (abrangidos.length === 1) {
     const coord = regras.coordenadores.get(abrangidos[0]) ?? null
     if (serve(coord)) return com("coordenador", coord, "Documento de um departamento")
     motivo = !coord
@@ -259,6 +266,14 @@ export function resolverAprovador(
     : "Quem ocupa o cargo máximo não pode decidir pelo sistema"
   if (serve(regras.alternativoId)) return com("alternativo", regras.alternativoId, porQue)
   return { bloqueio: `${porQue}, e não há aprovador alternativo disponível.`, decisores: [] }
+}
+
+/** Quem assina em nome da entidade: o cargo máximo ou o substituto do período. Assinar não é aprovar: o autor pode. */
+export function resolverAssinante(regras: RegrasAprovacao, hoje: string): { titularId: string; assinantes: string[] } | null {
+  const id = regras.maximoId
+  if (!id) return null
+  const ids = [id, ...regras.substitutos.filter((s) => s.titularId === id && s.inicio <= hoje && hoje <= s.fim).map((s) => s.substitutoId)]
+  return { titularId: id, assinantes: [...new Set(ids)].filter((x) => regras.podeDecidir.has(x)) }
 }
 
 // ── Quem abre ────────────────────────────────────────────────────────────────

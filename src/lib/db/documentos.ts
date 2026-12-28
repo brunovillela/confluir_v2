@@ -252,6 +252,8 @@ export type DetalheDocumento = {
   codigo: string | null
   tipo: string | null
   controlado: boolean
+  /** O procedimento com as regras dos documentos. */
+  norteador: boolean
   restrito: boolean
   visivelPerfil: boolean
   situacao: SituacaoDocumento
@@ -267,7 +269,7 @@ export async function obterDocumento(id: string): Promise<DetalheDocumento | nul
   const emp = await tenantAtual()
   const { data: doc } = await admin
     .from("fa_documentos")
-    .select("id, documento, codigo, tipo, controlado, restrito, visivel_perfil, situacao, baixa_em, baixa_por, baixa_motivo")
+    .select("id, documento, codigo, tipo, controlado, norteador, restrito, visivel_perfil, situacao, baixa_em, baixa_por, baixa_motivo")
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
@@ -294,6 +296,7 @@ export async function obterDocumento(id: string): Promise<DetalheDocumento | nul
     codigo: texto(doc.codigo),
     tipo: texto(doc.tipo),
     controlado: doc.controlado === true,
+    norteador: doc.norteador === true,
     restrito: doc.restrito === true,
     visivelPerfil: doc.visivel_perfil === true,
     situacao: String(doc.situacao) as SituacaoDocumento,

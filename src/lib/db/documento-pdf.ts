@@ -5,8 +5,10 @@ import { renderToBuffer } from "@react-pdf/renderer"
 
 import { obterRevisao } from "@/lib/db/documentos-controlados"
 import { texto } from "@/lib/db/comum"
+import { regrasDaRevisao } from "@/lib/db/documentos-regras"
 import { urlLogo } from "@/lib/db/organizacao"
 import { numeroRevisao, rotuloTipo, SELO_VERSAO } from "@/lib/documentos-constantes"
+import { nomeDoCargo } from "@/lib/documentos-regras"
 import { formatarData } from "@/lib/formato"
 import { DocumentoControladoPDF, type DadosDocumentoPDF } from "@/lib/pdf/documento-controlado"
 import { logoDataUri } from "@/lib/pdf/logo-pdf"
@@ -21,7 +23,7 @@ export async function pdfDaRevisao(versaoId: string): Promise<{ pdf: Buffer; nom
   if (!r) return null
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const [{ data: org }, { data: doc }, { data: revisoes }] = await Promise.all([
+  const [{ data: org }, { data: doc }, { data: revisoes }, regras] = await Promise.all([
     admin.from("empresa").select("nome_razao, nome_fantasia, logomarca").eq("id", emp).maybeSingle(),
     admin.from("fa_documentos").select("situacao").eq("id", r.documentoId).eq("emp_proprietaria_id", emp).maybeSingle(),
     admin
@@ -32,12 +34,14 @@ export async function pdfDaRevisao(versaoId: string): Promise<{ pdf: Buffer; nom
       .lte("revisao", r.numero)
       .order("revisao", { ascending: false })
       .limit(200),
+    regrasDaRevisao(r.configId),
   ])
+  const cargo = nomeDoCargo(regras?.aprova.cargoMaximo ?? "")
   const aprovacao = r.decisoes.find((x) => x.decisao === "aprovada")
   const marcas: Partial<Record<typeof r.situacao, string>> = {
     rascunho: "RASCUNHO",
     em_aprovacao: "EM APROVAÇÃO",
-    aguardando_assinatura: "EM APROVAÇÃO",
+    aguardando_assinatura: "NÃO ASSINADO",
     substituida: doc?.situacao === "obsoleto" ? "OBSOLETO" : "SUBSTITUÍDA",
     descartada: "DESCARTADA",
   }
@@ -50,12 +54,26 @@ export async function pdfDaRevisao(versaoId: string): Promise<{ pdf: Buffer; nom
     revisao: numeroRevisao(r.numero),
     situacao: r.situacao === "substituida" ? "Substituída" : SELO_VERSAO[r.situacao].rotulo,
     vigenteDesde: r.vigenteDesde ? dataSP(r.vigenteDesde) : null,
-    departamentos: r.departamentos.map((x) => x.nome),
+    departamentos: r.norteador ? null : r.departamentos.map((x) => x.nome),
+    rodape: regras?.rodape || null,
     marca: marcas[r.situacao] ?? null,
-    partes: r.partes,
+    partes: r.partes.filter((p) => !(r.norteador && p.omitida)),
     elaborado: r.elaboradoPor,
     aprovado: aprovacao
-      ? [aprovacao.quem, aprovacao.emNomeDe ? `em substituição a ${aprovacao.emNomeDe}` : null, `em ${dataSP(aprovacao.em)}`]
+      ? [
+          aprovacao.quem && aprovacao.papel === "maximo" && cargo ? `${aprovacao.quem} (${cargo})` : aprovacao.quem,
+          aprovacao.emNomeDe ? `em substituição a ${aprovacao.emNomeDe}` : null,
+          `em ${dataSP(aprovacao.em)}`,
+        ]
+          .filter(Boolean)
+          .join(", ")
+      : null,
+    assinado: r.assinatura
+      ? [
+          r.assinatura.quem && `${r.assinatura.quem} (${r.assinatura.cargo})`,
+          r.assinatura.emNomeDe ? `em substituição a ${r.assinatura.emNomeDe}` : null,
+          `em ${dataSP(r.assinatura.em)}, eletronicamente`,
+        ]
           .filter(Boolean)
           .join(", ")
       : null,

@@ -3,6 +3,9 @@
 import { useActionState, useId, useState } from "react"
 import { Loader2, Save, Send } from "lucide-react"
 
+import Link from "next/link"
+
+import { OficioCorpo } from "@/components/oficio-corpo"
 import { EditorOficio } from "@/components/editor-oficio"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -14,13 +17,13 @@ import { Label } from "@/components/ui/label"
 import { SelectNativo } from "@/components/ui/select-nativo"
 import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
-import { finalidadeTipo, partesDoTipo, rotuloTipo, TIPOS_REDIGIDOS, type TipoControlado } from "@/lib/documentos-constantes"
+import { finalidadeTipo, rotuloTipo, TIPOS_REDIGIDOS, type TipoControlado } from "@/lib/documentos-constantes"
 
 import { criarControladoAction, enviarRevisaoAction, salvarCabecalhoAction, salvarParteAction } from "./actions"
 
 type Opcao = { id: string; nome: string }
 
-function Departamentos({ opcoes, marcados = [] }: { opcoes: Opcao[]; marcados?: string[] }) {
+function Departamentos({ opcoes, marcados = [], quemAprova }: { opcoes: Opcao[]; marcados?: string[]; quemAprova: string }) {
   return (
     <fieldset className="grid gap-2">
       <legend className="mb-2 text-sm font-medium">Departamentos abrangidos *</legend>
@@ -32,9 +35,7 @@ function Departamentos({ opcoes, marcados = [] }: { opcoes: Opcao[]; marcados?: 
           </label>
         ))}
       </div>
-      <p className="text-muted-foreground text-xs">
-        Com um departamento, aprova a coordenação dele. Com mais de um, quem ocupa o cargo máximo da entidade.
-      </p>
+      <p className="text-muted-foreground text-xs">{quemAprova}</p>
     </fieldset>
   )
 }
@@ -47,46 +48,53 @@ function Erro({ texto }: { texto?: string }) {
   ) : null
 }
 
-export function NovoControladoForm({ departamentos, aoCancelarHref }: { departamentos: Opcao[]; aoCancelarHref: string }) {
+export function NovoControladoForm({
+  departamentos,
+  partes,
+  quemAprova,
+  aoCancelarHref,
+}: {
+  departamentos: Opcao[]
+  /** Títulos das partes de cada tipo, pelas regras da entidade. */
+  partes: Partial<Record<TipoControlado, string[]>>
+  quemAprova: string
+  aoCancelarHref: string
+}) {
   const [estado, formAction, pendente] = useActionState(criarControladoAction, {})
   const envio = useEnvioFormulario(formAction, estado)
   const [tipo, setTipo] = useState<TipoControlado | "">("")
   return (
     <form action={formAction} {...envio} className="grid gap-4">
       <Erro texto={estado.erro} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="tipo">Tipo *</Label>
-          <SelectNativo id="tipo" name="tipo" required value={tipo} onChange={(e) => setTipo(e.target.value as TipoControlado | "")}>
-            <option value="">Escolha o tipo</option>
-            {TIPOS_REDIGIDOS.map((t) => (
-              <option key={t} value={t}>
-                {rotuloTipo(t)}
-              </option>
-            ))}
-          </SelectNativo>
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="codigo">Código</Label>
-          <Input id="codigo" name="codigo" maxLength={60}  />
-          <p className="text-muted-foreground text-xs">Pode ficar para depois; é exigido no envio para aprovação.</p>
-        </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor="tipo">Tipo *</Label>
+        <SelectNativo id="tipo" name="tipo" required value={tipo} onChange={(e) => setTipo(e.target.value as TipoControlado | "")}>
+          <option value="">Escolha o tipo</option>
+          {TIPOS_REDIGIDOS.map((t) => (
+            <option key={t} value={t}>
+              {rotuloTipo(t)}
+            </option>
+          ))}
+        </SelectNativo>
+        <p className="text-muted-foreground text-xs">O sistema sugere o código pelas regras da entidade.</p>
       </div>
       {tipo && (
         <p className="text-muted-foreground text-sm">
-          {finalidadeTipo(tipo)}. Partes: {partesDoTipo(tipo).map((p) => p.titulo).join(", ")}.
+          {finalidadeTipo(tipo)}. Partes: {partes[tipo]?.join(", ")}.
         </p>
       )}
       <div className="grid gap-1.5">
         <Label htmlFor="titulo">Título *</Label>
         <Input id="titulo" name="titulo" required maxLength={200} />
       </div>
-      <Departamentos opcoes={departamentos} />
+      <Departamentos opcoes={departamentos} quemAprova={quemAprova} />
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="restrito" className="accent-primary mt-0.5 size-4" />
         <span>
           Acesso restrito
-          <span className="text-muted-foreground block text-xs">Só abre para você, para quem aprova e para quem for liberado na página do documento.</span>
+          <span className="text-muted-foreground block text-xs">
+            Só abre para você, para quem aprova e para quem for liberado na página do documento.
+          </span>
         </span>
       </label>
       <div className="flex justify-end gap-2">
@@ -102,18 +110,23 @@ export function NovoControladoForm({ departamentos, aoCancelarHref }: { departam
   )
 }
 
-type Parte = { chave: string; titulo: string; texto: string | null; omitida: boolean; carimbo: string }
+type Parte = { chave: string; titulo: string; texto: string | null; omitida: boolean; travada: boolean; carimbo: string }
+
+/** Número do documento no código: quem pode trocá-lo e o código que resulta. */
+type Numero = { valor: number | null; codigo: string | null; editavel: boolean }
 
 /** O rascunho inteiro: identificação, partes e envio. Cada parte é salva à parte. */
 export function EditorRascunho({
   documentoId,
   versaoId,
   titulo,
-  codigo,
+  numero,
   motivo,
   pedeMotivo,
   departamentos,
   marcados,
+  quemAprova,
+  regrasHref,
   partes,
   faltas,
   aprovador,
@@ -123,12 +136,15 @@ export function EditorRascunho({
   documentoId: string
   versaoId: string
   titulo: string
-  codigo: string | null
+  numero: Numero
   motivo: string | null
   /** Da revisão 01 em diante. */
   pedeMotivo: boolean
   departamentos: Opcao[]
   marcados: string[]
+  quemAprova: string
+  /** Procedimento norteador: a identificação e o texto travado vêm das regras. */
+  regrasHref: string | null
   partes: Parte[]
   faltas: string[]
   aprovador: string | null
@@ -147,14 +163,42 @@ export function EditorRascunho({
   const ids = { documentoId, versaoId }
   return (
     <>
-      <Card>
-        <CardContent>
-          <Cabecalho {...ids} {...{ titulo, codigo, motivo, pedeMotivo, departamentos, marcados }} aoMudar={(a) => marcar("_", a)} />
-        </CardContent>
-      </Card>
-      {partes.map((p, i) => (
-        <ParteForm key={p.chave} {...ids} parte={p} numero={i + 1} alterada={alteradas.has(p.chave)} aoMudar={(a) => marcar(p.chave, a)} />
-      ))}
+      {regrasHref ? (
+        <Card>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground max-w-prose text-sm">
+              O título, o código e as partes marcadas com &quot;Das regras&quot; são escritos pelo sistema. Para mudá-los, mude a regra; o texto
+              acompanha.
+            </p>
+            <Button size="sm" variant="outline" asChild>
+              <Link href={regrasHref}>Alterar as regras</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent>
+            <Cabecalho {...ids} {...{ titulo, numero, motivo, pedeMotivo, departamentos, marcados, quemAprova }} aoMudar={(a) => marcar("_", a)} />
+          </CardContent>
+        </Card>
+      )}
+      {partes.map((p, i) =>
+        p.travada ? (
+          <Card key={p.chave}>
+            <CardContent className="grid gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-semibold">
+                  {i + 1}. {p.titulo}
+                </h2>
+                <Badge variant="outline">Das regras</Badge>
+              </div>
+              <OficioCorpo corpo={p.texto} className="text-sm" />
+            </CardContent>
+          </Card>
+        ) : (
+          <ParteForm key={p.chave} {...ids} parte={p} numero={i + 1} alterada={alteradas.has(p.chave)} aoMudar={(a) => marcar(p.chave, a)} />
+        )
+      )}
       <Card>
         <CardContent>
           <Envio {...ids} {...{ faltas, aprovador, bloqueio, hash }} semSalvar={alteradas.size} />
@@ -180,21 +224,23 @@ function Cabecalho({
   documentoId,
   versaoId,
   titulo,
-  codigo,
+  numero,
   motivo,
   pedeMotivo,
   departamentos,
   marcados,
+  quemAprova,
   aoMudar,
 }: {
   documentoId: string
   versaoId: string
   titulo: string
-  codigo: string | null
+  numero: Numero
   motivo: string | null
   pedeMotivo: boolean
   departamentos: Opcao[]
   marcados: string[]
+  quemAprova: string
   aoMudar: (alterada: boolean) => void
 }) {
   const [estado, formAction, pendente] = useSalvar(salvarCabecalhoAction, aoMudar)
@@ -211,8 +257,22 @@ function Cabecalho({
           <Input id="titulo" name="titulo" required maxLength={200} defaultValue={titulo} />
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="codigo">Código *</Label>
-          <Input id="codigo" name="codigo" maxLength={60} defaultValue={codigo ?? ""} />
+          <Label htmlFor="numero">Número do documento</Label>
+          <Input
+            key={numero.codigo ?? ""}
+            id="numero"
+            name="numero"
+            type="number"
+            min={1}
+            max={99999}
+            defaultValue={numero.valor ?? ""}
+            readOnly={!numero.editavel}
+            aria-describedby="codigo-atual"
+          />
+          <p id="codigo-atual" className="text-muted-foreground text-xs">
+            {numero.codigo ? `Código: ${numero.codigo}.` : numero.editavel ? "Em branco, o sistema usa o próximo ao salvar." : "Ainda sem código."}
+            {!numero.editavel && " A gestão de Documentos confirma o número."}
+          </p>
         </div>
       </div>
       {pedeMotivo && (
@@ -221,7 +281,7 @@ function Cabecalho({
           <Textarea id="motivo" name="motivo" rows={2} required defaultValue={motivo ?? ""} />
         </div>
       )}
-      <Departamentos opcoes={departamentos} marcados={marcados} />
+      <Departamentos opcoes={departamentos} marcados={marcados} quemAprova={quemAprova} />
       <div>
         <Button type="submit" size="sm" variant="outline" disabled={pendente}>
           {pendente ? <Loader2 className="animate-spin" /> : <Save />}
@@ -275,7 +335,13 @@ function ParteForm({
           <input type="hidden" name="chave" value={parte.chave} />
           <input type="hidden" name="carimbo" value={parte.carimbo} />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="omitida" checked={omitida} onChange={(e) => setOmitida(e.target.checked)} className="accent-primary size-4" />
+            <input
+              type="checkbox"
+              name="omitida"
+              checked={omitida}
+              onChange={(e) => setOmitida(e.target.checked)}
+              className="accent-primary size-4"
+            />
             Não se aplica a este documento
           </label>
           <div hidden={omitida}>

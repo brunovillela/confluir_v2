@@ -2,15 +2,24 @@ import "server-only"
 
 import type { SessaoPainel } from "@/lib/auth"
 import { nomesDosUsuarios, texto } from "@/lib/db/comum"
-import { aprovadorDoVigente, departamentosDasVersoes, revisoesAbertas } from "@/lib/db/documentos-acesso"
+import { aprovadorDoVigente, departamentosDaPessoa, departamentosDasVersoes, esperaPor, revisoesAbertas } from "@/lib/db/documentos-acesso"
+import {
+  conferirProcedimento,
+  criarFormulariosPadrao,
+  definirCodigo,
+  pelasRegrasEmVigor,
+  regrasDaRevisao,
+  regrasEmVigor,
+} from "@/lib/db/documentos-regras"
 import {
   ehTipoRedigido,
   impedimentosDoEnvio,
-  partesDoTipo,
   type Aprovador,
   type PapelAprovador,
   type SituacaoVersao,
+  type TipoControlado,
 } from "@/lib/documentos-constantes"
+import { nomeDoCargo, partesPelasRegras } from "@/lib/documentos-regras"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { normalizarCorpo } from "@/lib/oficio-formatacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -65,6 +74,8 @@ export type ParteRevisao = {
   ordem: number
   texto: string | null
   omitida: boolean
+  /** Sai das regras: não se edita aqui. */
+  travada: boolean
   /** Carimbo da última gravação, para não passar por cima do que outra pessoa salvou. */
   carimbo: string
 }
@@ -76,7 +87,12 @@ export type Revisao = {
   restrito: boolean
   titulo: string
   codigo: string | null
+  /** Número da revisão. */
   numero: number
+  /** Número do documento no código. */
+  sequencia: number | null
+  norteador: boolean
+  configId: string | null
   motivo: string | null
   situacao: SituacaoVersao
   departamentos: OpcaoDepartamento[]
@@ -86,6 +102,7 @@ export type Revisao = {
   enviadoEm: string | null
   vigenteDesde: string | null
   hash: string | null
+  assinatura: { quem: string | null; emNomeDe: string | null; cargo: string; em: string } | null
   decisoes: { decisao: string; papel: PapelAprovador; quem: string | null; emNomeDe: string | null; motivo: string | null; em: string }[]
 }
 
@@ -96,28 +113,47 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
   const emp = await tenantAtual()
   const { data: v } = await admin
     .from("fa_documentos_versao")
-    .select("id, documento_id, titulo, codigo, revisao, motivo, situacao, elaborado_por, enviado_por, enviado_em, vigente_desde")
+    .select("id, documento_id, titulo, codigo, numero, config_id, revisao, motivo, situacao, elaborado_por, enviado_por, enviado_em, vigente_desde")
     .eq("id", versaoId)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
   if (!v) return null
-  const [{ data: d }, { data: partes, error: erroPartes }, { data: decisoes, error: erroDecisoes }, deptos, resumo] = await Promise.all([
-    admin.from("fa_documentos").select("id, tipo, controlado, restrito").eq("id", v.documento_id).eq("emp_proprietaria_id", emp).maybeSingle(),
-    admin.from("fa_documentos_partes").select("chave, titulo, ordem, texto, omitida, updated_at").eq("versao_id", versaoId).order("ordem"),
+  const [
+    { data: d },
+    { data: partes, error: erroPartes },
+    { data: decisoes, error: erroDecisoes },
+    { data: assinatura, error: erroAssinatura },
+    deptos,
+    resumo,
+  ] = await Promise.all([
+    admin
+      .from("fa_documentos")
+      .select("id, tipo, controlado, restrito, norteador")
+      .eq("id", v.documento_id)
+      .eq("emp_proprietaria_id", emp)
+      .maybeSingle(),
+    admin.from("fa_documentos_partes").select("chave, titulo, ordem, texto, omitida, travada, updated_at").eq("versao_id", versaoId).order("ordem"),
     admin
       .from("fa_documentos_aprovacoes")
       .select("decisao, papel, usuario_id, em_nome_de, motivo, created_at")
       .eq("versao_id", versaoId)
       .order("created_at", { ascending: false }),
+    admin.from("fa_documentos_assinaturas").select("usuario_id, em_nome_de, cargo, created_at").eq("versao_id", versaoId).maybeSingle(),
     departamentosDasVersoes(admin, [versaoId]),
     rpc("fa_documento_hash", { p_versao: versaoId }),
   ])
-  if (erroPartes ?? erroDecisoes) throw erroPartes ?? erroDecisoes
+  if (erroPartes ?? erroDecisoes ?? erroAssinatura) throw erroPartes ?? erroDecisoes ?? erroAssinatura
   if (!d || d.controlado !== true) return null
   const ids = deptos.get(versaoId) ?? []
   const [nomes, todos] = await Promise.all([
     nomesDosUsuarios(
-      [v.elaborado_por, v.enviado_por, ...(decisoes ?? []).flatMap((x) => [x.usuario_id, x.em_nome_de])].map((x) => String(x ?? ""))
+      [
+        v.elaborado_por,
+        v.enviado_por,
+        assinatura?.usuario_id,
+        assinatura?.em_nome_de,
+        ...(decisoes ?? []).flatMap((x) => [x.usuario_id, x.em_nome_de]),
+      ].map((x) => String(x ?? ""))
     ),
     departamentosParaDocumento(ids),
   ])
@@ -130,6 +166,9 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
     titulo: texto(v.titulo) ?? "(sem título)",
     codigo: texto(v.codigo),
     numero: Number(v.revisao ?? 0),
+    sequencia: typeof v.numero === "number" ? v.numero : null,
+    norteador: d.norteador === true,
+    configId: texto(v.config_id),
     motivo: texto(v.motivo),
     situacao: String(v.situacao) as SituacaoVersao,
     departamentos: todos.filter((x) => ids.includes(x.id)),
@@ -139,6 +178,7 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
       ordem: Number(p.ordem),
       texto: texto(p.texto),
       omitida: p.omitida === true,
+      travada: p.travada === true,
       carimbo: String(p.updated_at),
     })),
     elaboradoPor: nome(v.elaborado_por),
@@ -146,6 +186,14 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
     enviadoEm: texto(v.enviado_em),
     vigenteDesde: texto(v.vigente_desde),
     hash: typeof resumo.data === "string" ? resumo.data : null,
+    assinatura: assinatura
+      ? {
+          quem: nome(assinatura.usuario_id),
+          emNomeDe: nome(assinatura.em_nome_de),
+          cargo: String(assinatura.cargo),
+          em: String(assinatura.created_at),
+        }
+      : null,
     decisoes: (decisoes ?? []).map((x) => ({
       decisao: String(x.decisao),
       papel: String(x.papel) as PapelAprovador,
@@ -170,25 +218,42 @@ export async function revisaoVigente(documentoId: string): Promise<Revisao | nul
   return data ? obterRevisao(String(data.id)) : null
 }
 
-export type AprovadorNomeado = { aprovador: Aprovador; nomes: string[] }
+export type AprovadorNomeado = {
+  aprovador: Aprovador
+  nomes: string[]
+  /** Quem assina, se espera a assinatura. */ assinantes: { ids: string[]; nomes: string[] } | null
+}
 
 /** Quem decide a revisão aberta do documento, com os nomes. */
 export async function aprovadorDaRevisao(documentoId: string): Promise<AprovadorNomeado | null> {
   const admin = await createAdminClient()
   const [aberta] = await revisoesAbertas(admin, await tenantAtual(), documentoId)
   if (!aberta) return null
-  const nomes = await nomesDosUsuarios(aberta.aprovador.decisores)
-  return { aprovador: aberta.aprovador, nomes: aberta.aprovador.decisores.map((id) => nomes.get(id) ?? "(sem nome)") }
+  const assinam = aberta.assinante?.assinantes ?? []
+  const nomes = await nomesDosUsuarios([...aberta.aprovador.decisores, ...assinam])
+  const nome = (id: string) => nomes.get(id) ?? "(sem nome)"
+  return {
+    aprovador: aberta.aprovador,
+    nomes: aberta.aprovador.decisores.map(nome),
+    assinantes: aberta.situacao === "aguardando_assinatura" ? { ids: assinam, nomes: assinam.map(nome) } : null,
+  }
 }
 
-export type ItemParaAprovar = { versaoId: string; titulo: string; codigo: string | null; tipo: string | null; numero: number; enviadoPor: string | null; enviadoEm: string | null }
+export type ItemParaAprovar = {
+  versaoId: string
+  titulo: string
+  codigo: string | null
+  tipo: string | null
+  numero: number
+  assinar: boolean
+  enviadoPor: string | null
+  enviadoEm: string | null
+}
 
 /** O que espera a decisão da pessoa (Meu perfil › Documentos). */
 export async function revisoesParaAprovar(usuarioId: string): Promise<ItemParaAprovar[]> {
   const admin = await createAdminClient()
-  const minhas = (await revisoesAbertas(admin, await tenantAtual())).filter(
-    (r) => r.situacao === "em_aprovacao" && r.aprovador.decisores.includes(usuarioId)
-  )
+  const minhas = (await revisoesAbertas(admin, await tenantAtual())).filter((r) => esperaPor(r, usuarioId))
   if (minhas.length === 0) return []
   const revisoes = await Promise.all(minhas.map((r) => obterRevisao(r.versaoId)))
   return revisoes
@@ -199,6 +264,7 @@ export async function revisoesParaAprovar(usuarioId: string): Promise<ItemParaAp
       codigo: r.codigo,
       tipo: r.tipo,
       numero: r.numero,
+      assinar: r.situacao === "aguardando_assinatura",
       enviadoPor: r.enviadoPor,
       enviadoEm: r.enviadoEm,
     }))
@@ -213,43 +279,159 @@ export async function aprovaVigente(versaoId: string, usuarioId: string): Promis
 
 // ── Escrita ──────────────────────────────────────────────────────────────────
 
+/**
+ * A pessoa pode elaborar documento destes departamentos? A permissão da área é
+ * conferida antes; aqui vale a regra da entidade.
+ */
+export async function recusaDeElaborar(usuarioId: string, departamentos: string[]): Promise<string | null> {
+  const vigor = await regrasEmVigor()
+  if (vigor?.regras.elabora !== "departamento") return null
+  const meus = new Set(await departamentosDaPessoa(usuarioId))
+  return departamentos.some((d) => meus.has(d)) ? null : "Pelas regras da entidade, elabora quem faz parte de um dos departamentos do documento."
+}
+
+/** O documento controlado: papel, tipo e a revisão de que se parte. */
+async function baseDoDocumento(documentoId: string, situacao: "rascunho" | "vigente") {
+  if (!UUID.test(documentoId)) return null
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: d } = await admin
+    .from("fa_documentos")
+    .select("tipo, norteador")
+    .eq("id", documentoId)
+    .eq("emp_proprietaria_id", emp)
+    .eq("controlado", true)
+    .maybeSingle()
+  if (!d) return null
+  const { data: v } = await admin
+    .from("fa_documentos_versao")
+    .select("id, codigo, numero")
+    .eq("documento_id", documentoId)
+    .eq("situacao", situacao)
+    .maybeSingle()
+  const departamentos = v ? ((await departamentosDasVersoes(admin, [String(v.id)])).get(String(v.id)) ?? []) : []
+  return {
+    tipo: String(d.tipo) as TipoControlado,
+    norteador: d.norteador === true,
+    versaoId: v ? String(v.id) : null,
+    codigo: texto(v?.codigo),
+    numero: typeof v?.numero === "number" ? v.numero : null,
+    departamentos,
+  }
+}
+
+/**
+ * Por que a pessoa não pode mexer neste documento (null = pode). O procedimento
+ * norteador é da gestão; os demais, de quem tem a permissão de editar e, se a
+ * regra da entidade pedir, faz parte do departamento.
+ */
+export async function recusaDeEditar(documentoId: string, usuarioId: string, p: { edita: boolean; gestao: boolean }): Promise<string | null> {
+  const base = await baseDoDocumento(documentoId, "rascunho")
+  if (base?.norteador) return p.gestao ? null : "O procedimento de documentos é cuidado pela gestão de Documentos."
+  if (!p.edita) return "Você não tem permissão para editar este documento."
+  if (!base) return null
+  const deptos = base.versaoId ? base.departamentos : ((await baseDoDocumento(documentoId, "vigente"))?.departamentos ?? [])
+  return deptos.length ? recusaDeElaborar(usuarioId, deptos) : null
+}
+
+const SEM_REGRAS = "Antes de criar documentos controlados, a entidade precisa aprovar o procedimento com as regras."
+
 export async function criarControlado(
-  d: { titulo: string; tipo: string; codigo: string; restrito: boolean; departamentos: string[] },
+  d: { titulo: string; tipo: string; restrito: boolean; departamentos: string[]; gestao: boolean },
   usuarioId: string
 ): Promise<{ id?: string; erro?: string }> {
   if (!ehTipoRedigido(d.tipo)) return { erro: "Escolha o tipo do documento." }
   if (!d.titulo.trim()) return { erro: "Informe o título do documento." }
   const departamentos = d.departamentos.filter((x) => UUID.test(x))
   if (departamentos.length === 0) return { erro: "Escolha pelo menos um departamento." }
+  const vigor = await regrasEmVigor()
+  if (!vigor) return { erro: SEM_REGRAS }
+  const recusa = await recusaDeElaborar(usuarioId, departamentos)
+  if (recusa) return { erro: recusa }
+  const c = await definirCodigo({
+    regras: vigor.regras,
+    tipo: d.tipo,
+    departamentos,
+    informado: null,
+    atual: { codigo: null, numero: null },
+    gestao: d.gestao,
+  })
+  if (c.erro !== undefined) return { erro: c.erro }
   const { data, erro } = await rpc("fa_documento_criar_controlado", {
     p_usuario: usuarioId,
     p_titulo: d.titulo,
     p_tipo: d.tipo,
-    p_codigo: d.codigo,
+    p_codigo: c.codigo ?? "",
     p_restrito: d.restrito,
     p_departamentos: departamentos,
-    p_partes: partesDoTipo(d.tipo),
+    p_partes: partesPelasRegras(vigor.regras, d.tipo),
+    p_numero: c.numero,
   })
   return erro ? { erro } : { id: String(data) }
 }
 
-export async function abrirRevisao(documentoId: string, motivo: string, usuarioId: string): Promise<{ erro?: string }> {
-  const { erro } = await rpc("fa_documento_abrir_revisao", { p_documento: documentoId, p_usuario: usuarioId, p_motivo: motivo })
+/** Revisão nova: parte da vigente e já segue as regras em vigor. */
+export async function abrirRevisao(documentoId: string, motivo: string, usuarioId: string, gestao: boolean): Promise<{ erro?: string }> {
+  const [vigor, base] = await Promise.all([regrasEmVigor(), baseDoDocumento(documentoId, "vigente")])
+  if (!vigor) return { erro: SEM_REGRAS }
+  if (!base?.versaoId) return { erro: "Este documento ainda não tem revisão vigente." }
+  if (base.norteador) return { erro: "A revisão deste procedimento começa pelas regras." }
+  const r = await pelasRegrasEmVigor({ ...base, regras: vigor.regras, documentoId, gestao })
+  if (r.erro !== undefined) return { erro: r.erro }
+  const { erro } = await rpc("fa_documento_abrir_revisao", {
+    p_documento: documentoId,
+    p_usuario: usuarioId,
+    p_motivo: motivo,
+    p_codigo: r.codigo,
+    p_numero: r.numero,
+    p_partes: r.partes,
+  })
+  return { erro }
+}
+
+/** Rascunho que começou com regras antigas passa a seguir as que valem. */
+export async function atualizarPelasRegras(documentoId: string, usuarioId: string, gestao: boolean): Promise<{ erro?: string }> {
+  const [vigor, base] = await Promise.all([regrasEmVigor(), baseDoDocumento(documentoId, "rascunho")])
+  if (!vigor) return { erro: SEM_REGRAS }
+  if (!base?.versaoId) return { erro: "Este documento não tem rascunho aberto." }
+  const r = await pelasRegrasEmVigor({ ...base, regras: vigor.regras, documentoId, gestao })
+  if (r.erro !== undefined) return { erro: r.erro }
+  const { erro } = await rpc("fa_documento_atualizar_rascunho", {
+    p_versao: base.versaoId,
+    p_usuario: usuarioId,
+    p_codigo: r.codigo,
+    p_numero: r.numero,
+    p_partes: r.partes,
+  })
   return { erro }
 }
 
 export async function salvarCabecalho(
+  documentoId: string,
   versaoId: string,
-  d: { titulo: string; codigo: string; motivo: string; departamentos: string[] },
+  d: { titulo: string; numero: string; motivo: string; departamentos: string[]; gestao: boolean },
   usuarioId: string
 ): Promise<{ erro?: string }> {
+  const [vigor, base] = await Promise.all([regrasEmVigor(), baseDoDocumento(documentoId, "rascunho")])
+  if (!vigor) return { erro: SEM_REGRAS }
+  if (!base || base.versaoId !== versaoId) return { erro: "Esta revisão não está em rascunho e não pode ser alterada." }
+  const departamentos = d.departamentos.filter((x) => UUID.test(x))
+  if (departamentos.length === 0) return { erro: "Escolha pelo menos um departamento." }
+  const recusa = await recusaDeElaborar(usuarioId, departamentos)
+  if (recusa) return { erro: recusa }
+  const informado = d.numero ? Number(d.numero) : null
+  if (informado !== null && (!Number.isInteger(informado) || informado < 1 || informado > 99999))
+    return { erro: "O número do documento vai de 1 a 99999." }
+  const c = await definirCodigo({ regras: vigor.regras, tipo: base.tipo, departamentos, informado, atual: base, gestao: d.gestao })
+  if (c.erro !== undefined) return { erro: c.erro }
   const { erro } = await rpc("fa_documento_salvar_cabecalho", {
     p_versao: versaoId,
     p_usuario: usuarioId,
     p_titulo: d.titulo,
-    p_codigo: d.codigo,
+    p_codigo: c.codigo ?? "",
     p_motivo: d.motivo,
-    p_departamentos: d.departamentos.filter((x) => UUID.test(x)),
+    p_departamentos: departamentos,
+    p_numero: c.numero,
   })
   return { erro }
 }
@@ -274,6 +456,7 @@ export async function salvarParte(
     .eq("emp_proprietaria_id", await tenantAtual())
     .eq("versao_id", versaoId)
     .eq("chave", chave)
+    .eq("travada", false)
     .eq("updated_at", d.carimbo)
     .select("id")
   if (error) return { erro: mensagemErro(error) }
@@ -286,6 +469,10 @@ export async function salvarParte(
 export async function enviarParaAprovacao(versaoId: string, hash: string, usuarioId: string): Promise<{ erro?: string }> {
   const r = await obterRevisao(versaoId)
   if (!r) return { erro: "Revisão não encontrada." }
+  if (r.norteador) {
+    const { erro } = await conferirProcedimento(r.partes, usuarioId)
+    if (erro) return { erro }
+  }
   const faltas = impedimentosDoEnvio({ codigo: r.codigo, departamentos: r.departamentos.map((d) => d.id), partes: r.partes })
   if (faltas.length) return { erro: faltas[0] }
   const quem = await aprovadorDaRevisao(r.documentoId)
@@ -304,7 +491,7 @@ export async function decidirRevisao(
   decisao: "aprovada" | "devolvida",
   d: { motivo: string; hash: string },
   sessao: SessaoPainel
-): Promise<{ documentoId?: string; erro?: string }> {
+): Promise<{ documentoId?: string; /** Aprovada, falta a assinatura. */ assinar?: boolean; erro?: string }> {
   if (decisao === "devolvida" && !d.motivo.trim()) return { erro: "Diga o que precisa ser ajustado." }
   const usuarioId = String(sessao.usuario.id)
   const admin = await createAdminClient()
@@ -313,6 +500,20 @@ export async function decidirRevisao(
   if (!v) return { erro: "Revisão não encontrada." }
   // Recalculado na hora: quem deixou a coordenação já não decide.
   const aberta = (await revisoesAbertas(admin, emp, String(v.documento_id))).find((r) => r.versaoId === versaoId)
+  if (aberta?.situacao === "aguardando_assinatura" && decisao === "devolvida") {
+    // Quem assinaria também pode devolver.
+    if (!esperaPor(aberta, usuarioId)) return { erro: "Você não é quem assina esta revisão." }
+    const { erro } = await rpc("fa_documento_decidir", {
+      p_versao: versaoId,
+      p_usuario: usuarioId,
+      p_em_nome_de: aberta.assinante!.titularId,
+      p_papel: "maximo",
+      p_decisao: decisao,
+      p_motivo: d.motivo,
+      p_hash: d.hash,
+    })
+    return erro ? { erro } : { documentoId: String(v.documento_id) }
+  }
   if (!aberta || aberta.situacao !== "em_aprovacao") return { erro: "Esta revisão não está mais em aprovação." }
   const a = aberta.aprovador
   if (a.bloqueio !== undefined || !a.decisores.includes(usuarioId)) return { erro: "Você não é quem aprova esta revisão." }
@@ -325,7 +526,51 @@ export async function decidirRevisao(
     p_motivo: d.motivo,
     p_hash: d.hash,
   })
-  return erro ? { erro } : { documentoId: String(v.documento_id) }
+  if (erro) return { erro }
+  if (decisao === "aprovada" && aberta.norteador) await depoisDoProcedimento()
+  return { documentoId: String(v.documento_id), assinar: decisao === "aprovada" && (await situacaoDa(versaoId)) === "aguardando_assinatura" }
+}
+
+async function situacaoDa(versaoId: string): Promise<string | null> {
+  const admin = await createAdminClient()
+  const { data } = await admin
+    .from("fa_documentos_versao")
+    .select("situacao")
+    .eq("id", versaoId)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
+  return texto(data?.situacao)
+}
+
+/** Com o procedimento em vigor, nascem os formulários padrão. Se falhar, a tela das regras oferece criar. */
+async function depoisDoProcedimento() {
+  try {
+    if (!(await regrasEmVigor())) return // ainda espera a assinatura
+    const { erro } = await criarFormulariosPadrao()
+    if (erro) console.error("documentos: formulários padrão não criados:", erro)
+  } catch (e) {
+    console.error("documentos: formulários padrão não criados:", e)
+  }
+}
+
+/** Assinatura do cargo máximo em nome da entidade. */
+export async function assinarRevisao(versaoId: string, hash: string, usuarioId: string): Promise<{ erro?: string }> {
+  const r = await obterRevisao(versaoId)
+  if (!r) return { erro: "Revisão não encontrada." }
+  const admin = await createAdminClient()
+  const aberta = (await revisoesAbertas(admin, await tenantAtual(), r.documentoId)).find((x) => x.versaoId === versaoId)
+  if (aberta?.situacao !== "aguardando_assinatura") return { erro: "Esta revisão não está aguardando assinatura." }
+  if (!esperaPor(aberta, usuarioId)) return { erro: "Você não é quem assina esta revisão." }
+  const { erro } = await rpc("fa_documento_assinar", {
+    p_versao: versaoId,
+    p_usuario: usuarioId,
+    p_em_nome_de: aberta.assinante!.titularId,
+    p_cargo: nomeDoCargo((await regrasDaRevisao(r.configId))?.aprova.cargoMaximo ?? "") || "Cargo máximo da entidade",
+    p_hash: hash,
+  })
+  if (erro) return { erro }
+  if (r.norteador) await depoisDoProcedimento()
+  return {}
 }
 
 export async function descartarRascunho(versaoId: string, motivo: string, usuarioId: string): Promise<{ erro?: string }> {

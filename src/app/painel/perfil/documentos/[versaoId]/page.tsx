@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Ban, Check, FileText, Undo2 } from "lucide-react"
+import { Ban, Check, FileText, Signature, Undo2 } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
+import { ResumoMudanca } from "@/components/documentos/resumo-mudanca"
 import { SeloVersao } from "@/components/documentos/selo-documento"
 import { OficioCorpo } from "@/components/oficio-corpo"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -15,11 +16,12 @@ import { compararTextos } from "@/lib/comparar-textos"
 import { requireSessaoPainel } from "@/lib/auth"
 import { versaoParaAbrir } from "@/lib/db/documentos-acesso"
 import { aprovadorDaRevisao, aprovaVigente, obterRevisao, revisaoVigente } from "@/lib/db/documentos-controlados"
+import { regrasDaRevisao, resumoDaMudanca } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_PAPEL, rotuloTipo } from "@/lib/documentos-constantes"
 import { formatarData } from "@/lib/formato"
 import { corpoEmTexto } from "@/lib/oficio-formatacao"
 
-import { aprovarRevisaoAction, devolverRevisaoAction, tornarObsoletoAction } from "../actions"
+import { aprovarRevisaoAction, assinarRevisaoAction, devolverRevisaoAction, tornarObsoletoAction } from "../actions"
 
 export const metadata: Metadata = { title: "Documento — Confluir" }
 
@@ -34,13 +36,17 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
   const r = await obterRevisao(versaoId)
   if (!r) notFound()
 
-  const emAprovacao = r.situacao === "em_aprovacao"
-  const [quem, atual, obsoleta] = await Promise.all([
+  const aAssinar = r.situacao === "aguardando_assinatura"
+  const emAprovacao = r.situacao === "em_aprovacao" || aAssinar
+  const regras = await regrasDaRevisao(r.configId)
+  const [quem, atual, obsoleta, resumo] = await Promise.all([
     emAprovacao ? aprovadorDaRevisao(r.documentoId) : null,
     r.situacao === "vigente" ? null : revisaoVigente(r.documentoId),
-    r.situacao === "vigente" ? aprovaVigente(r.id, usuarioId) : false,
+    r.situacao === "vigente" && !r.norteador ? aprovaVigente(r.id, usuarioId) : false,
+    r.norteador && emAprovacao && regras ? resumoDaMudanca(regras) : null,
   ])
-  const decide = quem?.aprovador.decisores.includes(usuarioId) ?? false
+  const decide = (aAssinar ? quem?.assinantes?.ids.includes(usuarioId) : quem?.aprovador.decisores.includes(usuarioId)) ?? false
+  const depoisAssina = !aAssinar && Boolean(regras?.assinatura.some((t) => t === r.tipo))
   const comparar = emAprovacao ? atual : null
   const campos = { versao_id: r.id, hash: r.hash ?? "" }
 
@@ -56,7 +62,7 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
           </p>
           <p className="text-muted-foreground mt-1 text-xs">
             {[
-              r.departamentos.map((d) => d.nome).join(", "),
+              r.norteador ? "Toda a entidade" : r.departamentos.map((d) => d.nome).join(", "),
               r.elaboradoPor && `elaborado por ${r.elaboradoPor}`,
               r.vigenteDesde && `em vigor desde ${formatarData(r.vigenteDesde)}`,
             ]
@@ -86,61 +92,73 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
       {emAprovacao && (r.motivo || comparar) && (
         <Alert>
           <AlertDescription>
-            {comparar ? `Substitui a revisão ${numeroRevisao(comparar.numero)}, que segue valendo até a aprovação.` : "Primeira emissão deste documento."}
+            {comparar
+              ? `Substitui a revisão ${numeroRevisao(comparar.numero)}, que segue valendo até a aprovação.`
+              : "Primeira emissão deste documento."}
             {comparar && r.motivo && ` Motivo: ${r.motivo}`}
           </AlertDescription>
         </Alert>
       )}
 
+      {resumo && <ResumoMudanca resumo={resumo} />}
+
       <Card>
         <CardContent className="grid gap-6">
-          {r.partes.map((p, i) => {
-            const antes = comparar?.partes.find((x) => x.chave === p.chave)
-            const de = antes && !antes.omitida ? corpoEmTexto(antes.texto) : ""
-            const para = p.omitida ? "" : corpoEmTexto(p.texto)
-            const mudou = Boolean(comparar) && de !== para
-            return (
-              <section key={p.chave} className="grid gap-2">
-                <h2 className="flex flex-wrap items-center gap-2 font-semibold">
-                  {i + 1}. {p.titulo}
-                  {mudou && <Badge variant="info">Alterada</Badge>}
-                </h2>
-                {p.omitida ? (
-                  <p className="text-muted-foreground text-sm">Não se aplica a este documento.</p>
-                ) : (
-                  <OficioCorpo corpo={p.texto} className="text-sm" />
-                )}
-                {mudou && (
-                  <details className="rounded-md border p-3 text-sm">
-                    <summary className="cursor-pointer font-medium">O que mudou em relação à revisão vigente</summary>
-                    <p className="mt-2 whitespace-pre-wrap">
-                      {compararTextos(de, para).map((t, k) =>
-                        t.tipo === "igual" ? (
-                          <span key={k}>{t.texto}</span>
-                        ) : t.tipo === "incluido" ? (
-                          <ins key={k} className="bg-success/15 text-success-fg no-underline">
-                            {t.texto}
-                          </ins>
-                        ) : (
-                          <del key={k} className="bg-error/10 text-error-fg">
-                            {t.texto}
-                          </del>
-                        )
-                      )}
-                    </p>
-                  </details>
-                )}
-              </section>
-            )
-          })}
+          {r.partes
+            .filter((p) => !(r.norteador && p.omitida))
+            .map((p, i) => {
+              const antes = comparar?.partes.find((x) => x.chave === p.chave)
+              const de = antes && !antes.omitida ? corpoEmTexto(antes.texto) : ""
+              const para = p.omitida ? "" : corpoEmTexto(p.texto)
+              const mudou = Boolean(comparar) && de !== para
+              return (
+                <section key={p.chave} className="grid gap-2">
+                  <h2 className="flex flex-wrap items-center gap-2 font-semibold">
+                    {i + 1}. {p.titulo}
+                    {mudou && <Badge variant="info">Alterada</Badge>}
+                  </h2>
+                  {p.omitida ? (
+                    <p className="text-muted-foreground text-sm">Não se aplica a este documento.</p>
+                  ) : (
+                    <OficioCorpo corpo={p.texto} className="text-sm" />
+                  )}
+                  {mudou && (
+                    <details className="rounded-md border p-3 text-sm">
+                      <summary className="cursor-pointer font-medium">O que mudou em relação à revisão vigente</summary>
+                      <p className="mt-2 whitespace-pre-wrap">
+                        {compararTextos(de, para).map((t, k) =>
+                          t.tipo === "igual" ? (
+                            <span key={k}>{t.texto}</span>
+                          ) : t.tipo === "incluido" ? (
+                            <ins key={k} className="bg-success/15 text-success-fg no-underline">
+                              {t.texto}
+                            </ins>
+                          ) : (
+                            <del key={k} className="bg-error/10 text-error-fg">
+                              {t.texto}
+                            </del>
+                          )
+                        )}
+                      </p>
+                    </details>
+                  )}
+                </section>
+              )
+            })}
         </CardContent>
       </Card>
 
-      {r.decisoes.length > 0 && (
+      {(r.decisoes.length > 0 || r.assinatura) && (
         <Card>
           <CardContent>
             <h2 className="mb-2 font-semibold">Decisões</h2>
             <ul className="grid gap-1 text-sm">
+              {r.assinatura && (
+                <li>
+                  Assinada em nome da entidade em {formatarData(r.assinatura.em)} por {r.assinatura.quem ?? "(sem nome)"}
+                  {r.assinatura.emNomeDe ? `, em substituição a ${r.assinatura.emNomeDe}` : ""} ({r.assinatura.cargo})
+                </li>
+              )}
               {r.decisoes.map((d, i) => (
                 <li key={i}>
                   {d.decisao === "aprovada" ? "Aprovada" : "Devolvida"} em {formatarData(d.em)} por {d.quem ?? "(sem nome)"}
@@ -157,18 +175,41 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
           <CardContent className="grid gap-3">
             <h2 className="font-semibold">Sua decisão</h2>
             <p className="text-muted-foreground text-sm">
-              Ao aprovar, a revisão entra em vigor na hora{comparar ? " e a anterior sai de uso" : ""}. Ao devolver, o texto volta a rascunho com o seu
-              motivo.
+              {aAssinar
+                ? "A revisão já foi aprovada. Ao assinar, você assina em nome da entidade, e ela"
+                : depoisAssina
+                  ? "Ao aprovar, a revisão segue para a assinatura do cargo máximo. Depois dela,"
+                  : "Ao aprovar, a revisão"}{" "}
+              entra em vigor na hora{comparar ? " e a anterior sai de uso" : ""}. Ao devolver, o texto volta a rascunho com o seu motivo.
             </p>
             <div className="flex flex-wrap items-start gap-2">
-              <AcaoDocumento
-                acao={aprovarRevisaoAction}
-                campos={campos}
-                rotulo="Aprovar"
-                icone={<Check />}
-                variante="default"
-                pergunta={{ titulo: "Aprovar esta revisão?", descricao: "Ela entra em vigor agora.", confirmar: "Aprovar" }}
-              />
+              {aAssinar ? (
+                <AcaoDocumento
+                  acao={assinarRevisaoAction}
+                  campos={campos}
+                  rotulo="Assinar"
+                  icone={<Signature />}
+                  variante="default"
+                  pergunta={{
+                    titulo: "Assinar em nome da entidade?",
+                    descricao: "Ficam registrados o seu nome, o cargo, a data e a hora. A revisão entra em vigor agora.",
+                    confirmar: "Assinar",
+                  }}
+                />
+              ) : (
+                <AcaoDocumento
+                  acao={aprovarRevisaoAction}
+                  campos={campos}
+                  rotulo="Aprovar"
+                  icone={<Check />}
+                  variante="default"
+                  pergunta={{
+                    titulo: "Aprovar esta revisão?",
+                    descricao: depoisAssina ? "Ela segue para a assinatura." : "Ela entra em vigor agora.",
+                    confirmar: "Aprovar",
+                  }}
+                />
+              )}
               <AcaoDocumento
                 acao={devolverRevisaoAction}
                 campos={campos}

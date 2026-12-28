@@ -62,12 +62,15 @@ export type DadosDocumentoPDF = {
   revisao: string
   situacao: string
   vigenteDesde: string | null
-  departamentos: string[]
+  /** Nulo: abrange toda a entidade. */
+  departamentos: string[] | null
+  rodape: string | null
   /** Escrita por cima do texto quando a revisão não está em vigor. */
   marca: string | null
   partes: { titulo: string; texto: string | null; omitida: boolean }[]
   elaborado: string | null
   aprovado: string | null
+  assinado: string | null
   historico: { revisao: string; data: string; motivo: string }[]
   geradoEm: string
 }
@@ -102,7 +105,9 @@ export function DocumentoControladoPDF({ d }: { d: DadosDocumentoPDF }) {
         </View>
 
         <Text style={{ fontSize: 8.5, color: COR.apoio }}>
-          {d.departamentos.length === 1 ? "Departamento" : "Departamentos"}: {d.departamentos.join(", ")}
+          {d.departamentos === null
+            ? "Abrange toda a entidade"
+            : `${d.departamentos.length === 1 ? "Departamento" : "Departamentos"}: ${d.departamentos.join(", ")}`}
         </Text>
 
         {d.partes.map((p, i) => (
@@ -125,6 +130,12 @@ export function DocumentoControladoPDF({ d }: { d: DadosDocumentoPDF }) {
           <Text style={{ width: 80 }}>Aprovado por</Text>
           <Text style={s.colTexto}>{d.aprovado ?? "Ainda não aprovado"}</Text>
         </View>
+        {d.assinado ? (
+          <View style={s.linha}>
+            <Text style={{ width: 80 }}>Assinado por</Text>
+            <Text style={s.colTexto}>{d.assinado}</Text>
+          </View>
+        ) : null}
 
         {d.historico.length > 0 ? (
           <Text style={s.secao} minPresenceAhead={50}>
@@ -140,7 +151,8 @@ export function DocumentoControladoPDF({ d }: { d: DadosDocumentoPDF }) {
         ))}
 
         <View style={s.rodape} fixed>
-          <Text>
+          <Text style={{ flex: 1, paddingRight: 12 }}>
+            {d.rodape ? `${d.rodape}\n` : ""}
             {[d.codigo, `Revisão ${d.revisao}`, `Gerado em ${d.geradoEm}`].filter(Boolean).join(" · ")} · Confira a revisão vigente no sistema
           </Text>
           <Text render={({ pageNumber, totalPages }) => `${pageNumber}/${totalPages}`} />

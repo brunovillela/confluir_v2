@@ -7,10 +7,12 @@ import { hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import {
   podeAbrirVersao,
   resolverAprovador,
+  resolverAssinante,
   SITUACOES_ABERTAS,
   type Aprovador,
   type RegrasAprovacao,
 } from "@/lib/documentos-constantes"
+import { lerRegras } from "@/lib/documentos-regras"
 import { podeAcessar } from "@/lib/permissoes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -27,16 +29,13 @@ type Linha = Record<string, unknown>
 
 /** Coordenadores, cargo máximo, alternativo e substitutos da entidade. */
 export async function regrasDeAprovacao(client: SupabaseClient, emp: string): Promise<RegrasAprovacao> {
-  const [deptos, ajustes, substitutos] = await Promise.all([
+  const [deptos, ajustes, substitutos, config] = await Promise.all([
     client.from("empresa_departamentos").select("id, coordenador_id").eq("emp_proprietaria_id", emp),
     client.from("fa_documentos_ajustes").select("aprovador_maximo_id, aprovador_alternativo_id").eq("emp_proprietaria_id", emp).maybeSingle(),
-    client
-      .from("fa_documentos_substitutos")
-      .select("titular_id, substituto_id, inicio, fim")
-      .eq("emp_proprietaria_id", emp)
-      .gte("fim", hojeSP()),
+    client.from("fa_documentos_substitutos").select("titular_id, substituto_id, inicio, fim").eq("emp_proprietaria_id", emp).gte("fim", hojeSP()),
+    client.from("fa_documentos_config").select("regras").eq("emp_proprietaria_id", emp).eq("situacao", "vigente").maybeSingle(),
   ])
-  const erro = deptos.error ?? ajustes.error ?? substitutos.error
+  const erro = deptos.error ?? ajustes.error ?? substitutos.error ?? config.error
   if (erro) throw erro
   const coordenadores = new Map<string, string | null>((deptos.data ?? []).map((d) => [String(d.id), texto(d.coordenador_id)]))
   const maximoId = texto(ajustes.data?.aprovador_maximo_id)
@@ -51,22 +50,17 @@ export async function regrasDeAprovacao(client: SupabaseClient, emp: string): Pr
     ...new Set([...coordenadores.values(), maximoId, alternativoId, ...subs.map((s) => s.substitutoId)].filter((v): v is string => !!v)),
   ]
   const usuarios = await lerEmLotesPorIds<Linha>(pessoas, (fatia, de, ate) =>
-    client
-      .from("usuarios")
-      .select("id, inativo, deletado, conta_funcao")
-      .eq("emp_proprietaria_id", emp)
-      .in("id", fatia)
-      .order("id")
-      .range(de, ate)
+    client.from("usuarios").select("id, inativo, deletado, conta_funcao").eq("emp_proprietaria_id", emp).in("id", fatia).order("id").range(de, ate)
   )
+  const { aprova } = lerRegras(config.data?.regras)
   return {
+    autorAprova: aprova.autor,
+    umDepartamento: aprova.umDepartamento,
     coordenadores,
     maximoId,
     alternativoId,
     substitutos: subs,
-    podeDecidir: new Set(
-      usuarios.filter((u) => u.inativo !== true && u.deletado !== true && u.conta_funcao !== true).map((u) => String(u.id))
-    ),
+    podeDecidir: new Set(usuarios.filter((u) => u.inativo !== true && u.deletado !== true && u.conta_funcao !== true).map((u) => String(u.id))),
   }
 }
 
@@ -75,8 +69,17 @@ export type RevisaoParaAprovar = {
   documentoId: string
   situacao: string
   restrito: boolean
+  norteador: boolean
   aprovador: Aprovador
+  /** Quem assina em nome da entidade, se a revisão espera a assinatura. */
+  assinante: ReturnType<typeof resolverAssinante>
   autores: string[]
+}
+
+/** A revisão espera uma ação desta pessoa (aprovar ou assinar)? */
+export function esperaPor(r: RevisaoParaAprovar, usuarioId: string): boolean {
+  if (r.situacao === "em_aprovacao") return r.aprovador.decisores.includes(usuarioId)
+  return r.situacao === "aguardando_assinatura" && (r.assinante?.assinantes.includes(usuarioId) ?? false)
 }
 
 /** Autores de cada versão: todos que abriram, escreveram, mudaram a identificação ou enviaram. */
@@ -117,7 +120,9 @@ export async function revisoesAbertas(client: SupabaseClient, emp: string, docum
   const docIds = [...new Set(versoes.map((v) => String(v.documento_id)))]
   const [regras, docs, vigentes, autores] = await Promise.all([
     regrasDeAprovacao(client, emp),
-    lerEmLotesPorIds<Linha>(docIds, (f, de, ate) => client.from("fa_documentos").select("id, restrito").in("id", f).order("id").range(de, ate)),
+    lerEmLotesPorIds<Linha>(docIds, (f, de, ate) =>
+      client.from("fa_documentos").select("id, restrito, norteador").in("id", f).order("id").range(de, ate)
+    ),
     lerEmLotesPorIds<Linha>(docIds, (f, de, ate) =>
       client.from("fa_documentos_versao").select("id, documento_id").eq("situacao", "vigente").in("documento_id", f).order("id").range(de, ate)
     ),
@@ -126,6 +131,8 @@ export async function revisoesAbertas(client: SupabaseClient, emp: string, docum
   const vigentePorDoc = new Map(vigentes.map((v) => [String(v.documento_id), String(v.id)]))
   const deptos = await departamentosDasVersoes(client, [...versoes.map((v) => String(v.id)), ...vigentePorDoc.values()])
   const restritos = new Set(docs.filter((d) => d.restrito === true).map((d) => String(d.id)))
+  const norteadores = new Set(docs.filter((d) => d.norteador === true).map((d) => String(d.id)))
+  const assinante = resolverAssinante(regras, hojeSP())
   return versoes.map((v) => {
     const versaoId = String(v.id)
     const docId = String(v.documento_id)
@@ -135,12 +142,15 @@ export async function revisoesAbertas(client: SupabaseClient, emp: string, docum
       documentoId: docId,
       situacao: String(v.situacao),
       restrito: restritos.has(docId),
+      norteador: norteadores.has(docId),
       autores: quem,
+      assinante: v.situacao === "aguardando_assinatura" ? assinante : null,
       aprovador: resolverAprovador(
         {
           departamentos: deptos.get(versaoId) ?? [],
           departamentosVigentes: deptos.get(vigentePorDoc.get(docId) ?? "") ?? [],
           autores: quem,
+          norteador: norteadores.has(docId),
         },
         regras,
         hojeSP()
@@ -168,11 +178,11 @@ export async function contarParaAprovar(client: SupabaseClient, emp: string, usu
     .from("fa_documentos_versao")
     .select("id", { count: "exact", head: true })
     .eq("emp_proprietaria_id", emp)
-    .eq("situacao", "em_aprovacao")
+    .in("situacao", ["em_aprovacao", "aguardando_assinatura"])
   if (error) throw error
   if (!count) return 0
   const abertas = await revisoesAbertas(client, emp)
-  return abertas.filter((r) => r.situacao === "em_aprovacao" && r.aprovador.decisores.includes(usuarioId)).length
+  return abertas.filter((r) => esperaPor(r, usuarioId)).length
 }
 
 /** Quem aprovaria uma revisão nova do documento hoje (para torná-lo obsoleto). */
@@ -183,6 +193,21 @@ export async function aprovadorDoVigente(client: SupabaseClient, emp: string, ve
 
 // ── Quem abre ────────────────────────────────────────────────────────────────
 
+/** Departamentos em que a pessoa trabalha ou que coordena. */
+export async function departamentosDaPessoa(usuarioId: string): Promise<string[]> {
+  const admin = await createAdminClient()
+  const [integ, coord] = await Promise.all([
+    admin.from("empresa_departamentos_integrantes").select("departamento_id").eq("usuario_id", usuarioId),
+    admin
+      .from("empresa_departamentos")
+      .select("id")
+      .eq("emp_proprietaria_id", await tenantAtual())
+      .eq("coordenador_id", usuarioId),
+  ])
+  if (integ.error ?? coord.error) throw integ.error ?? coord.error
+  return [...new Set([...(integ.data ?? []).map((i) => String(i.departamento_id)), ...(coord.data ?? []).map((d) => String(d.id))])]
+}
+
 /**
  * Documentos em que a pessoa está na lista de acesso (por nome ou por
  * departamento) ou que ela mesma criou ou elaborou.
@@ -190,12 +215,7 @@ export async function aprovadorDoVigente(client: SupabaseClient, emp: string, ve
 export async function documentosAutorizados(usuarioId: string): Promise<Set<string>> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const [integ, coord] = await Promise.all([
-    admin.from("empresa_departamentos_integrantes").select("departamento_id").eq("usuario_id", usuarioId),
-    admin.from("empresa_departamentos").select("id").eq("emp_proprietaria_id", emp).eq("coordenador_id", usuarioId),
-  ])
-  if (integ.error ?? coord.error) throw integ.error ?? coord.error
-  const deptos = [...new Set([...(integ.data ?? []).map((i) => String(i.departamento_id)), ...(coord.data ?? []).map((d) => String(d.id))])]
+  const deptos = await departamentosDaPessoa(usuarioId)
   const acessos = (coluna: "usuario_id" | "departamento_id", ids: string[]) =>
     ids.length === 0
       ? Promise.resolve([] as Linha[])
@@ -247,9 +267,8 @@ export async function versaoParaAbrir(
   const emp = await tenantAtual()
   const colunas = "id, documento_id, situacao, arquivo_url, elaborado_por, enviado_por"
   const base = admin.from("fa_documentos_versao").select(colunas).eq("emp_proprietaria_id", emp)
-  const { data: v, error } = await ("versaoId" in alvo
-    ? base.eq("id", alvo.versaoId)
-    : base.eq("documento_id", alvo.documentoId).eq("situacao", "vigente")
+  const { data: v, error } = await (
+    "versaoId" in alvo ? base.eq("id", alvo.versaoId) : base.eq("documento_id", alvo.documentoId).eq("situacao", "vigente")
   ).maybeSingle()
   if (error) throw error
   if (!v) return null
@@ -274,7 +293,8 @@ export async function versaoParaAbrir(
     pode = podeAbrirVersao(doc, { temArea, autorizado, envolvido: false })
   }
   // Quem aprova lê o que vai decidir e o que está em vigor.
-  if (!pode && d.controlado === true) pode = await ehAprovador(admin, emp, String(d.id), { id: String(v.id), situacao: String(v.situacao) }, usuarioId)
+  if (!pode && d.controlado === true)
+    pode = await ehAprovador(admin, emp, String(d.id), { id: String(v.id), situacao: String(v.situacao) }, usuarioId)
   if (!pode) return null
   return {
     id: String(v.id),
@@ -292,9 +312,9 @@ async function ehAprovador(
   versao: { id: string; situacao: string },
   usuarioId: string
 ): Promise<boolean> {
-  if (versao.situacao !== "vigente" && versao.situacao !== "em_aprovacao") return false
+  if (!["vigente", "em_aprovacao", "aguardando_assinatura"].includes(versao.situacao)) return false
   const abertas = await revisoesAbertas(client, emp, documentoId)
-  if (abertas.some((r) => r.situacao === "em_aprovacao" && r.aprovador.decisores.includes(usuarioId))) return true
+  if (abertas.some((r) => esperaPor(r, usuarioId))) return true
   return versao.situacao === "vigente" && (await aprovadorDoVigente(client, emp, versao.id)).decisores.includes(usuarioId)
 }
 
@@ -314,7 +334,7 @@ export async function acessoAoDocumento(usuarioId: string, documentoId: string):
   if ((await documentosAutorizados(usuarioId)).has(documentoId)) return { existe: true, abre: true }
   if (data.controlado !== true) return { existe: true, abre: false }
   const abertas = await revisoesAbertas(admin, emp, documentoId)
-  return { existe: true, abre: abertas.some((r) => r.situacao === "em_aprovacao" && r.aprovador.decisores.includes(usuarioId)) }
+  return { existe: true, abre: abertas.some((r) => esperaPor(r, usuarioId)) }
 }
 
 /** A versão é deste documento? (Os formulários mandam os dois identificadores.) */

@@ -185,6 +185,13 @@ erDiagram
     uuid usuario_id FK
     uuid em_nome_de FK
   }
+  fa_documentos_assinaturas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid usuario_id FK
+    uuid em_nome_de FK
+  }
   fa_documentos_autores {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -207,6 +214,10 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
     uuid criado_por FK
+  }
+  fa_documentos_contadores {
+    uuid id PK
+    uuid emp_proprietaria_id FK
   }
   fa_documentos_eventos {
     uuid id PK
@@ -326,6 +337,9 @@ erDiagram
   fa_documentos_aprovacoes }o--o| usuarios : "em_nome_de"
   fa_documentos_aprovacoes }o--o| usuarios : "usuario_id"
   fa_documentos_aprovacoes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_assinaturas }o--o| usuarios : "em_nome_de"
+  fa_documentos_assinaturas }o--o| usuarios : "usuario_id"
+  fa_documentos_assinaturas }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_autores }o--o| usuarios : "usuario_id"
   fa_documentos_autores }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_categorias_junction }o--|| fa_documentos : "documento_id"

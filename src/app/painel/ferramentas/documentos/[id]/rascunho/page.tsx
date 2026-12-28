@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
-import { ArrowLeft, FileText, Trash2 } from "lucide-react"
+import { ArrowLeft, FileText, RefreshCw, Trash2 } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -10,28 +10,50 @@ import { requirePermissao } from "@/lib/auth"
 import { obterDocumento } from "@/lib/db/documentos"
 import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
 import { aprovadorDaRevisao, departamentosParaDocumento, obterRevisao } from "@/lib/db/documentos-controlados"
-import { impedimentosDoEnvio, numeroRevisao, ROTULO_PAPEL, rotuloTipo } from "@/lib/documentos-constantes"
+import { recusaDeEditar } from "@/lib/db/documentos-controlados"
+import { regrasEmVigor, resumoDaMudanca, regrasDaRevisao } from "@/lib/db/documentos-regras"
+import { impedimentosDoEnvio, numeroRevisao, ROTULO_PAPEL, rotuloTipo, type TipoControlado } from "@/lib/documentos-constantes"
+import { partesPelasRegras, quemAprovaEmTexto, REGRAS_PADRAO } from "@/lib/documentos-regras"
+import { podeAcessar } from "@/lib/permissoes"
+import { ResumoMudanca } from "@/components/documentos/resumo-mudanca"
 
-import { descartarRascunhoAction } from "../../actions"
+import { atualizarPelasRegrasAction, descartarRascunhoAction } from "../../actions"
 import { EditorRascunho } from "../../controlado-forms"
 
 export const metadata: Metadata = { title: "Rascunho do documento — Confluir" }
 
 export default async function RascunhoPage({ params }: { params: Promise<{ id: string }> }) {
-  const sessao = await requirePermissao("ferramentas_documentos_edicao")
+  const sessao = await requirePermissao("ferramentas_documentos_edicao", ["ferramentas_documentos_gestao"])
+  const edita = podeAcessar(sessao.permissoes, "ferramentas_documentos_edicao")
+  const gestao = podeAcessar(sessao.permissoes, "ferramentas_documentos_gestao")
   const { id } = await params
   const aqui = `/painel/ferramentas/documentos/${id}`
   if (!(await acessoAoDocumento(String(sessao.usuario.id), id)).abre) notFound()
   const doc = await obterDocumento(id)
   const aberta = doc?.versoes.find((v) => v.situacao === "rascunho")
   if (!doc) notFound()
-  if (!aberta) redirect(aqui)
+  if (!aberta || (await recusaDeEditar(id, String(sessao.usuario.id), { edita, gestao }))) redirect(aqui)
 
-  const [r, quem] = await Promise.all([obterRevisao(aberta.id), aprovadorDaRevisao(id)])
+  const [r, quem, vigor] = await Promise.all([obterRevisao(aberta.id), aprovadorDaRevisao(id), regrasEmVigor()])
   if (!r) notFound()
+  const regras = vigor?.regras ?? REGRAS_PADRAO
+  const antigas = !r.norteador && vigor !== null && r.configId !== vigor.configId
+  const proprias = r.norteador ? await regrasDaRevisao(r.configId) : null
+  const resumo = proprias ? await resumoDaMudanca(proprias) : null
   const marcados = r.departamentos.map((d) => d.id)
   const departamentos = await departamentosParaDocumento(marcados)
-  const faltas = impedimentosDoEnvio({ codigo: r.codigo, departamentos: marcados, partes: r.partes })
+  const faltas = impedimentosDoEnvio({ codigo: r.codigo, departamentos: marcados, partes: r.partes }).map((f) =>
+    f === "Informe o código do documento." && regras.codigo.confirma === "gestao" && !gestao
+      ? "A gestão de Documentos precisa confirmar o número do documento."
+      : f
+  )
+  if (antigas) faltas.unshift("Atualize o rascunho pelas regras em vigor.")
+  else if (vigor && !r.norteador) {
+    const usadas = new Set(partesPelasRegras(regras, r.tipo as TipoControlado).map((p) => p.chave))
+    for (const p of r.partes)
+      if (!p.omitida && !usadas.has(p.chave))
+        faltas.push(`${p.titulo}: a entidade não usa mais esta parte. Passe o texto para outra e marque como não aplicável.`)
+  }
   const a = quem?.aprovador
   const devolucao = r.decisoes[0]?.decisao === "devolvida" ? r.decisoes[0] : null
   const nova = !doc.versoes.some((v) => v.situacao === "vigente")
@@ -61,13 +83,17 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
           <AcaoDocumento
             acao={descartarRascunhoAction}
             campos={{ documento_id: id, versao_id: r.id }}
-            rotulo={nova ? "Cancelar documento" : "Descartar rascunho"}
+            rotulo={nova && !r.norteador ? "Cancelar documento" : "Descartar rascunho"}
             icone={<Trash2 />}
             motivo={{ rotulo: "Motivo", obrigatorio: true }}
             pergunta={
-              nova
-                ? "Cancelar este documento? Ele nunca entrou em vigor e fica guardado em Arquivados."
-                : "Descartar este rascunho? A revisão vigente continua valendo."
+              r.norteador
+                ? nova
+                  ? "Descartar o procedimento? As regras preenchidas voltam quando você começar de novo."
+                  : "Descartar esta mudança das regras? As que estão em vigor continuam valendo."
+                : nova
+                  ? "Cancelar este documento? Ele nunca entrou em vigor e fica guardado em Arquivados."
+                  : "Descartar este rascunho? A revisão vigente continua valendo."
             }
           />
         </div>
@@ -80,6 +106,23 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
           </AlertDescription>
         </Alert>
       )}
+      {antigas && (
+        <Alert variant="warning">
+          <AlertDescription className="grid gap-2">
+            <span>
+              As regras dos documentos mudaram depois que este rascunho começou. Atualizar ajusta o código e as partes; o que você já escreveu fica.
+              Salve o que estiver aberto antes.
+            </span>
+            <AcaoDocumento
+              acao={atualizarPelasRegrasAction}
+              campos={{ documento_id: id, versao_id: r.id }}
+              rotulo="Atualizar o rascunho"
+              icone={<RefreshCw />}
+            />
+          </AlertDescription>
+        </Alert>
+      )}
+      {resumo && <ResumoMudanca resumo={resumo} />}
       <p className="text-muted-foreground text-sm">
         Se faltar um dado, escreva [PREENCHER: o que falta] no lugar. O envio para aprovação fica bloqueado enquanto houver um.
       </p>
@@ -88,7 +131,9 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
         documentoId={id}
         versaoId={r.id}
         titulo={r.titulo}
-        codigo={r.codigo}
+        numero={{ valor: r.sequencia, codigo: r.codigo, editavel: gestao || regras.codigo.confirma === "autor" }}
+        quemAprova={quemAprovaEmTexto(regras)}
+        regrasHref={r.norteador ? "/painel/ferramentas/documentos/regras?etapa=conferencia" : null}
         motivo={r.motivo}
         pedeMotivo={!nova}
         departamentos={departamentos}

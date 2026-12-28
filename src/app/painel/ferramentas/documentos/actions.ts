@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
+import { podeAcessar } from "@/lib/permissoes"
 import { type EstadoForm } from "@/lib/contas"
 import {
   arquivarDocumento,
@@ -24,10 +25,12 @@ import {
 import { acessoAoDocumento, versaoDoDocumento } from "@/lib/db/documentos-acesso"
 import {
   abrirRevisao,
+  atualizarPelasRegras,
   controleAtivo,
   criarControlado,
   descartarRascunho,
   enviarParaAprovacao,
+  recusaDeEditar,
   retirarDaAprovacao,
   salvarCabecalho,
   salvarParte,
@@ -59,15 +62,18 @@ function revalidar(id?: string) {
 }
 
 /** Quem edita, no documento que pode abrir (o restrito recusa até quem edita a área). */
-async function editorDo(formData: FormData): Promise<{ usuarioId: string; id: string; erro?: string }> {
-  const sessao = await requirePermissao(EDICAO)
+async function editorDo(formData: FormData): Promise<{ usuarioId: string; id: string; gestao: boolean; erro?: string }> {
+  const sessao = await requirePermissao(EDICAO, [GESTAO])
   const usuarioId = String(sessao.usuario.id)
+  const gestao = podeAcessar(sessao.permissoes, GESTAO)
   const id = texto(formData, "documento_id")
   const { abre } = await acessoAoDocumento(usuarioId, id)
-  if (!abre) return { usuarioId, id, erro: "Documento não encontrado ou de acesso restrito." }
+  if (!abre) return { usuarioId, id, gestao, erro: "Documento não encontrado ou de acesso restrito." }
+  const recusa = await recusaDeEditar(id, usuarioId, { edita: podeAcessar(sessao.permissoes, EDICAO), gestao })
+  if (recusa) return { usuarioId, id, gestao, erro: recusa }
   const versaoId = texto(formData, "versao_id")
-  if (versaoId && !(await versaoDoDocumento(versaoId, id))) return { usuarioId, id, erro: "Versão não encontrada." }
-  return { usuarioId, id }
+  if (versaoId && !(await versaoDoDocumento(versaoId, id))) return { usuarioId, id, gestao, erro: "Versão não encontrada." }
+  return { usuarioId, id, gestao }
 }
 
 async function gestorDo(formData: FormData): Promise<{ usuarioId: string; id: string; erro?: string }> {
@@ -218,9 +224,9 @@ export async function criarControladoAction(_prev: EstadoForm, formData: FormDat
     {
       titulo: texto(formData, "titulo"),
       tipo: texto(formData, "tipo"),
-      codigo: texto(formData, "codigo"),
       restrito: texto(formData, "restrito") === "on",
       departamentos: formData.getAll("departamento_id").map(String),
+      gestao: podeAcessar(sessao.permissoes, GESTAO),
     },
     String(sessao.usuario.id)
   )
@@ -230,24 +236,35 @@ export async function criarControladoAction(_prev: EstadoForm, formData: FormDat
 }
 
 export async function abrirRevisaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const { id, usuarioId, erro: recusa } = await editorDo(formData)
+  const { id, usuarioId, gestao, erro: recusa } = await editorDo(formData)
   if (recusa) return { erro: recusa }
-  const { erro } = await abrirRevisao(id, texto(formData, "motivo"), usuarioId)
+  const { erro } = await abrirRevisao(id, texto(formData, "motivo"), usuarioId, gestao)
   if (erro) return { erro }
   revalidar(id)
   redirect(`${BASE}/${id}/rascunho`)
 }
 
+export async function atualizarPelasRegrasAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const { id, usuarioId, gestao, erro: recusa } = await editorDo(formData)
+  if (recusa) return { erro: recusa }
+  const { erro } = await atualizarPelasRegras(id, usuarioId, gestao)
+  if (erro) return { erro }
+  revalidar(id)
+  return { ok: "Rascunho atualizado." }
+}
+
 export async function salvarCabecalhoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const { id, usuarioId, erro: recusa } = await editorDo(formData)
+  const { id, usuarioId, gestao, erro: recusa } = await editorDo(formData)
   if (recusa) return { erro: recusa }
   const { erro } = await salvarCabecalho(
+    id,
     texto(formData, "versao_id"),
     {
       titulo: texto(formData, "titulo"),
-      codigo: texto(formData, "codigo"),
+      numero: texto(formData, "numero"),
       motivo: texto(formData, "motivo"),
       departamentos: formData.getAll("departamento_id").map(String),
+      gestao,
     },
     usuarioId
   )
