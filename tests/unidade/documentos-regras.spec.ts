@@ -3,9 +3,12 @@ import { expect, test } from "playwright/test"
 import { impedimentosDoEnvio, resolverAprovador, resolverAssinante, type RegrasAprovacao } from "../../src/lib/documentos-constantes"
 import {
   aplicarEtapa,
+  codigoNaCadeia,
   compararRegras,
   comNumero,
+  conferirNaCadeia,
   documentoAtingido,
+  exigeCiencia,
   faltasDasRegras,
   FORMULARIOS_PADRAO,
   gerarProcedimento,
@@ -197,4 +200,47 @@ test("a gestão confirma o número só com a regra em vigor e fora do procedimen
   expect(gestaoConfirmaNumero(gestao, { ...rascunho, configId: "c1" })).toBe(false)
   expect(gestaoConfirmaNumero(gestao, { ...rascunho, configId: null })).toBe(false)
   expect(gestaoConfirmaNumero(gestao, { ...rascunho, norteador: true })).toBe(false)
+})
+
+test.describe("revisão em cadeia", () => {
+  const sigla = compararRegras(R(), R({ siglasDepartamento: { d1: "ADM", d2: "FI" } }), deptos)
+  const rev = (mudancas = sigla, departamentos = ["d2"]) => ({ mudancas, departamentos, numero: 3 })
+  test("só o documento atingido ganha revisão", () => {
+    expect(conferirNaCadeia({ tipo: "politica", vigente: rev(), aberta: null })).toEqual({ atingido: true, devolver: false })
+    expect(conferirNaCadeia({ tipo: "politica", vigente: rev(sigla, ["d1"]), aberta: null })).toEqual({ atingido: false, devolver: false })
+    expect(conferirNaCadeia({ tipo: "politica", vigente: rev([]), aberta: null })).toEqual({ atingido: false, devolver: false })
+  })
+  test("em aprovação só volta se a mudança atinge o que foi enviado", () => {
+    const vigente = rev()
+    expect(conferirNaCadeia({ tipo: "politica", vigente, aberta: { ...rev([]), situacao: "em_aprovacao" } })).toEqual({ atingido: true, devolver: false })
+    expect(conferirNaCadeia({ tipo: "politica", vigente, aberta: { ...rev(), situacao: "em_aprovacao" } })).toEqual({ atingido: true, devolver: true })
+    expect(conferirNaCadeia({ tipo: "politica", vigente: null, aberta: { ...rev(), situacao: "aguardando_assinatura" } }).devolver).toBe(true)
+    expect(conferirNaCadeia({ tipo: "politica", vigente: null, aberta: { ...rev(), situacao: "rascunho" } })).toEqual({ atingido: false, devolver: false })
+  })
+  test("o código muda, o número não; sem número ou sigla, uma pessoa define", () => {
+    const antes = codigoNaCadeia(R(), "politica", ["d2"], 3)
+    const depois = codigoNaCadeia(R({ siglasDepartamento: { d1: "ADM", d2: "FI" } }), "politica", ["d2"], 3)
+    expect(antes).toBeTruthy()
+    expect(depois).not.toBe(antes)
+    expect(depois!.endsWith(antes!.slice(-3))).toBe(true)
+    expect(codigoNaCadeia(R(), "politica", ["d2"], null)).toBeNull()
+    expect(codigoNaCadeia(R(), "politica", ["sem-sigla"], 3)).toBeNull()
+  })
+})
+
+test("a confirmação de leitura é opção da entidade e não atinge documentos", () => {
+  expect(lerRegras({}).ciencia).toEqual({ tipos: [], quem: "departamentos" })
+  const r = R({ ciencia: { tipos: ["politica"], quem: "todos" } })
+  expect(exigeCiencia(r, { tipo: "politica", marcado: false })).toBe(true)
+  expect(exigeCiencia(r, { tipo: "manual", marcado: false })).toBe(false)
+  expect(exigeCiencia(r, { tipo: "manual", marcado: true })).toBe(true)
+  const m = compararRegras(R(), r, deptos)
+  expect(m).toHaveLength(1)
+  expect(documentoAtingido(m, { tipo: "politica", departamentos: ["d1"] })).toBe(false)
+  const d = new FormData()
+  d.append("ciencia", "politica")
+  d.append("ciencia", "invalido")
+  d.set("ciencia_quem", "todos")
+  d.set("departamento_formularios", "d1")
+  expect(aplicarEtapa("assinatura", d, R(), deptos).regras?.ciencia).toEqual({ tipos: ["politica"], quem: "todos" })
 })

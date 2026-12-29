@@ -20,7 +20,7 @@ export function ResumoMudanca({ resumo }: { resumo: ResumoDaMudanca }) {
               ? "Ainda não há outros documentos controlados em vigor."
               : atingidos === 0
                 ? "Nenhum documento em vigor precisa de revisão por causa desta mudança."
-                : `${atingidos === 1 ? "1 documento em vigor precisará" : `${atingidos} documentos em vigor precisarão`} de revisão no prazo das regras. ${atingidos === 1 ? "Ele continua" : "Eles continuam"} valendo até lá.`}
+                : `${atingidos === 1 ? "1 documento em vigor precisará" : `${atingidos} documentos em vigor precisarão`} de revisão no prazo das regras. Quando a mudança entrar em vigor, o sistema prepara ${atingidos === 1 ? "o rascunho, que ainda será verificado e aprovado. Até lá, o documento atual continua" : "os rascunhos, que ainda serão verificados e aprovados. Até lá, os documentos atuais continuam"} valendo.`}
           </p>
         </>
       )}

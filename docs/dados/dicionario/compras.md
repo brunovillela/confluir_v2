@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-40 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+43 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -33,8 +33,11 @@
 | [fa_documentos_aprovacoes](#fa_documentos_aprovacoes) | identificação | Decisões sobre as revisões (aprovada ou devolvida); só recebe acréscimo. |
 | [fa_documentos_assinaturas](#fa_documentos_assinaturas) | identificação | Assinatura eletrônica do cargo máximo em nome da entidade, por revisão; só recebe acréscimo. |
 | [fa_documentos_autores](#fa_documentos_autores) | identificação | Quem mexeu em cada revisão controlada; nenhum deles a aprova. Só recebe acréscimo. |
+| [fa_documentos_cadeia_itens](#fa_documentos_cadeia_itens) | — | Andamento da revisão em cadeia em cada documento. |
+| [fa_documentos_cadeias](#fa_documentos_cadeias) | — | Revisão em cadeia: uma por mudança das regras dos documentos. |
 | [fa_documentos_categorias](#fa_documentos_categorias) | — | Categorias dos documentos institucionais, migradas do Bubble. |
 | [fa_documentos_categorias_junction](#fa_documentos_categorias_junction) | — | Ligação muitos-para-muitos entre documentos institucionais e categorias. |
+| [fa_documentos_ciencias](#fa_documentos_ciencias) | identificação | Ciência de leitura: quem confirmou ter lido cada revisão. Só recebe acréscimo. |
 | [fa_documentos_citacoes](#fa_documentos_citacoes) | identificação | Em que cada parte da revisão se apoia. Congela com a revisão. |
 | [fa_documentos_codigos](#fa_documentos_codigos) | — | Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados. |
 | [fa_documentos_config](#fa_documentos_config) | — | Regras da gestão documental da entidade, por versão. |
@@ -764,6 +767,7 @@ Documentos institucionais da entidade (estatuto, regimentos, normas), migrados d
 | `baixa_motivo` | text | sim |  |  |  | Motivo do arquivamento, cancelamento ou obsolescência. |
 | `norteador` | boolean | não | `false` |  |  | Procedimento com as regras da gestão documental, gerado da configuração. Um ativo por entidade. |
 | `formulario_padrao` | text | sim |  |  |  | Chave do formulário padrão criado pelo sistema (ficha_presenca). Um de cada por entidade. |
+| `exige_ciencia` | boolean | não | `false` |  |  | Pede a confirmação de leitura deste documento, além dos tipos marcados nas regras. |
 
 Únicas: `UNIQUE (bubble_id)`
 
@@ -837,6 +841,7 @@ Decisões sobre as revisões (aprovada ou devolvida); só recebe acréscimo.
 | `motivo` | text | sim |  |  |  |  |
 | `hash_conteudo` | text | não |  |  |  |  |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `lote` | uuid | sim |  |  |  | Aprovações dadas no mesmo clique (só mudança mecânica). A decisão continua uma por documento. |
 
 Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
 
@@ -889,6 +894,66 @@ Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documento
 
 Índices: `fa_documentos_autores_pkey`, `fa_documentos_autores_versao_idx`
 
+## fa_documentos_cadeia_itens
+
+Andamento da revisão em cadeia em cada documento.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `cadeia_id` | uuid | não |  |  |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `versao_id` | uuid | sim |  |  |  | Rascunho criado ou reaproveitado. |
+| `estado` | text | não | `'pendente'::text` |  |  |  |
+| `tentativas` | integer | não | `0` |  |  |  |
+| `proxima_em` | timestamp with time zone | sim |  |  |  |  |
+| `reserva` | uuid | sim |  |  |  | Identifica quem está processando; vence em reservado_ate. |
+| `reservado_ate` | timestamp with time zone | sim |  |  |  |  |
+| `rascunho_em` | timestamp with time zone | sim |  |  |  | Quando a parte mecânica ficou pronta; preenchido, ela não se repete. |
+| `partes_novas` | text[] | não | `'{}'::text[]` |  |  | Partes que entraram nas regras e cujo texto a IA sugere. |
+| `partes_mantidas` | text[] | não | `'{}'::text[]` |  |  | Partes que saíram das regras, mas têm texto de uma pessoa. |
+| `aviso` | text | sim |  |  |  | O que a pessoa precisa resolver no rascunho. |
+| `erro` | text | sim |  |  |  | Por que a última tentativa falhou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `cadeia_id, emp_proprietaria_id` → fa_documentos_cadeias; `documento_id, emp_proprietaria_id` → fa_documentos; `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (cadeia_id, documento_id)`
+
+Checks: `fa_documentos_cadeia_itens_estado_check` `CHECK ((estado = ANY (ARRAY['pendente'::text, 'pronto'::text, 'nao_atingido'::text, 'atencao'::text, 'encerrado'::text])))`
+
+Índices: `fa_documentos_cadeia_itens_documento_idx`, `fa_documentos_cadeia_itens_fila_idx`, `fa_documentos_cadeia_itens_pkey`, `fa_documentos_cadeia_itens_uk`, `fa_documentos_cadeia_itens_versao_idx`
+
+## fa_documentos_cadeias
+
+Revisão em cadeia: uma por mudança das regras dos documentos.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `config_id` | uuid | não |  |  |  |  |
+| `norteador_versao_id` | uuid | não |  |  |  |  |
+| `situacao` | text | não | `'aberta'::text` |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `encerrada_em` | timestamp with time zone | sim |  |  |  |  |
+
+Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Checks: `fa_documentos_cadeias_situacao_check` `CHECK ((situacao = ANY (ARRAY['aberta'::text, 'concluida'::text, 'encerrada'::text])))`
+
+Índices: `fa_documentos_cadeias_aberta_uidx`, `fa_documentos_cadeias_id_emp_uidx`, `fa_documentos_cadeias_pkey`
+
 ## fa_documentos_categorias
 
 Categorias dos documentos institucionais, migradas do Bubble.
@@ -923,6 +988,29 @@ Ligação muitos-para-muitos entre documentos institucionais e categorias.
 | 🔑 `categoria_id` | uuid | não |  | → fa_documentos_categorias (**cascade**) |  |  |
 
 Índices: `fa_documentos_categorias_junction_pkey`
+
+## fa_documentos_ciencias
+
+Ciência de leitura: quem confirmou ter lido cada revisão. Só recebe acréscimo.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_so_acrescimo`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem leu. |
+| `hash_conteudo` | text | não |  |  |  | Resumo do texto lido, para comprovar qual era. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id, usuario_id)`
+
+Índices: `fa_documentos_ciencias_pkey`, `fa_documentos_ciencias_uk`, `fa_documentos_ciencias_usuario_idx`
 
 ## fa_documentos_citacoes
 
@@ -1190,8 +1278,9 @@ Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigen
 | `encerrada_em` | timestamp with time zone | sim |  |  |  |  |
 | `hash_conteudo` | text | sim |  |  |  | Resumo SHA-256 do conteúdo enviado e aprovado. |
 | `numero` | integer | sim |  |  |  | Número sequencial usado no código, sem siglas nem zeros. Vazio quando o código veio de fora. |
+| `leitura_versao_id` | uuid | sim |  |  |  | Revisão cuja leitura vale para esta: a própria ou, se só o código mudou, a anterior com o mesmo texto. |
 
-Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `documento_id, emp_proprietaria_id` → fa_documentos; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
+Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `documento_id, emp_proprietaria_id` → fa_documentos; `leitura_versao_id, emp_proprietaria_id` → fa_documentos_versao; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
 
 Únicas: `UNIQUE (bubble_id)`
 

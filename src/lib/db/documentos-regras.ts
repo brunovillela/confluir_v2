@@ -2,6 +2,7 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
+import { diaSP } from "@/lib/agenda-calendario"
 import { usuariosDoPainel } from "@/lib/db/auditoria"
 import { hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { departamentosDasVersoes } from "@/lib/db/documentos-acesso"
@@ -271,7 +272,7 @@ async function controladosVigentes(): Promise<DocVigente[]> {
       restrito: d.restrito === true,
       configId: texto(v.config_id),
       departamentos: deptos.get(String(v.id)) ?? [],
-      vigenteDesde: texto(v.vigente_desde),
+      vigenteDesde: v.vigente_desde ? diaSP(String(v.vigente_desde)) : null,
     }
   })
 }
@@ -282,9 +283,20 @@ export type ResumoDaMudanca = { mudancas: MudancaDeRegra[]; atingidos: number; t
 export async function resumoDaMudanca(novas: RegrasDocumentos): Promise<ResumoDaMudanca | null> {
   const atual = await regrasEmVigor()
   if (!atual) return null
-  const [departamentos, docs] = await Promise.all([departamentosAtivos(), controladosVigentes()])
-  const mudancas = compararRegras(atual.regras, novas, departamentos)
-  return { mudancas, atingidos: docs.filter((d) => documentoAtingido(mudancas, d)).length, total: docs.length }
+  const admin = await createAdminClient()
+  const [departamentos, docs, configs] = await Promise.all([
+    departamentosAtivos(),
+    controladosVigentes(),
+    admin.from("fa_documentos_config").select("id, regras").eq("emp_proprietaria_id", await tenantAtual()).in("situacao", ["vigente", "substituida"]),
+  ])
+  if (configs.error) throw configs.error
+  // Cada documento é comparado pelas regras em que foi feito, como na revisão em cadeia.
+  const desde = new Map((configs.data ?? []).map((c) => [String(c.id), compararRegras(lerRegras(c.regras), novas, departamentos)]))
+  return {
+    mudancas: compararRegras(atual.regras, novas, departamentos),
+    atingidos: docs.filter((d) => documentoAtingido(desde.get(d.configId ?? "") ?? [], d)).length,
+    total: docs.length,
+  }
 }
 
 export type DocumentoARevisar = { id: string; titulo: string; codigo: string | null; restrito: boolean; motivo: "regras" | "periodica"; ate: string }
@@ -317,7 +329,7 @@ export async function documentosARevisar(documentoId?: string): Promise<Document
       .not("vigente_desde", "is", null),
   ])
   if (revisoes.error) throw revisoes.error
-  const desde = new Map((revisoes.data ?? []).map((v) => [String(v.config_id), String(v.vigente_desde)]))
+  const desde = new Map((revisoes.data ?? []).map((v) => [String(v.config_id), diaSP(String(v.vigente_desde))]))
   const limite = somarPrazo(hojeSP(), { dias: 60 })
   const mudancas = new Map<string, MudancaDeRegra[]>()
   const entre = (a: number, b: number) => {

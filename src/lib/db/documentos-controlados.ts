@@ -1,7 +1,7 @@
 import "server-only"
 
 import type { SessaoPainel } from "@/lib/auth"
-import { nomesDosUsuarios, texto } from "@/lib/db/comum"
+import { lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { aprovadorDoVigente, departamentosDaPessoa, departamentosDasVersoes, esperaPor, revisoesAbertas } from "@/lib/db/documentos-acesso"
 import { citacoesDaRevisao, citacoesPelasChaves, type Citacao } from "@/lib/db/documentos-base"
 import {
@@ -108,6 +108,22 @@ export type Revisao = {
   hash: string | null
   assinatura: { quem: string | null; emNomeDe: string | null; cargo: string; em: string } | null
   decisoes: { decisao: string; papel: PapelAprovador; quem: string | null; emNomeDe: string | null; motivo: string | null; em: string }[]
+}
+
+/** Sob qual revisão do procedimento a revisão foi feita. */
+export async function procedimentoDaRevisao(versaoId: string): Promise<{ codigo: string | null; revisao: number } | null> {
+  const admin = await createAdminClient()
+  const emp = await tenantAtual()
+  const { data: v, error } = await admin.from("fa_documentos_versao").select("norteador_versao_id").eq("id", versaoId).eq("emp_proprietaria_id", emp).maybeSingle()
+  if (error) throw error
+  if (!v?.norteador_versao_id) return null
+  const { data: n } = await admin
+    .from("fa_documentos_versao")
+    .select("codigo, revisao")
+    .eq("id", v.norteador_versao_id)
+    .eq("emp_proprietaria_id", emp)
+    .maybeSingle()
+  return n ? { codigo: texto(n.codigo), revisao: Number(n.revisao ?? 0) } : null
 }
 
 /** A revisão completa. Quem chama confere antes se a pessoa pode abri-la. */
@@ -255,6 +271,9 @@ export type ItemParaAprovar = {
   assinar: boolean
   enviadoPor: string | null
   enviadoEm: string | null
+  hash: string
+  /** Só muda o código e partes retiradas pelas regras: pode ser aprovada em lote. */
+  mecanica: { codigoAntes: string | null; retiradas: string[] } | null
 }
 
 /** O que espera a decisão da pessoa (Meu perfil › Documentos). */
@@ -262,20 +281,43 @@ export async function revisoesParaAprovar(usuarioId: string): Promise<ItemParaAp
   const admin = await createAdminClient()
   const minhas = (await revisoesAbertas(admin, await tenantAtual())).filter((r) => esperaPor(r, usuarioId))
   if (minhas.length === 0) return []
-  const revisoes = await Promise.all(minhas.map((r) => obterRevisao(r.versaoId)))
-  return revisoes
-    .filter((r): r is Revisao => r !== null)
-    .map((r) => ({
-      versaoId: r.id,
-      titulo: r.titulo,
-      codigo: r.codigo,
-      tipo: r.tipo,
-      numero: r.numero,
-      assinar: r.situacao === "aguardando_assinatura",
-      enviadoPor: r.enviadoPor,
-      enviadoEm: r.enviadoEm,
+  const ids = minhas.map((r) => r.versaoId)
+  const [versoes, docs, mecanicas] = await Promise.all([
+    lerEmLotesPorIds<Record<string, unknown>>(ids, (f, de, ate) =>
+      admin.from("fa_documentos_versao").select("id, documento_id, titulo, codigo, revisao, situacao, enviado_por, enviado_em, hash_conteudo").in("id", f).order("id").range(de, ate)
+    ),
+    lerEmLotesPorIds<Record<string, unknown>>([...new Set(minhas.map((r) => r.documentoId))], (f, de, ate) =>
+      admin.from("fa_documentos").select("id, tipo").in("id", f).order("id").range(de, ate)
+    ),
+    revisoesMecanicas(ids),
+  ])
+  const tipos = new Map(docs.map((d) => [String(d.id), texto(d.tipo)]))
+  const nomes = await nomesDosUsuarios(versoes.map((v) => String(v.enviado_por ?? "")))
+  return versoes
+    .map((v) => ({
+      versaoId: String(v.id),
+      titulo: texto(v.titulo) ?? "(sem título)",
+      codigo: texto(v.codigo),
+      tipo: tipos.get(String(v.documento_id)) ?? null,
+      numero: Number(v.revisao ?? 0),
+      assinar: v.situacao === "aguardando_assinatura",
+      enviadoPor: v.enviado_por ? (nomes.get(String(v.enviado_por)) ?? null) : null,
+      enviadoEm: texto(v.enviado_em),
+      hash: texto(v.hash_conteudo) ?? "",
+      mecanica: v.situacao === "em_aprovacao" ? (mecanicas.get(String(v.id)) ?? null) : null,
     }))
     .sort((a, b) => String(a.enviadoEm).localeCompare(String(b.enviadoEm)))
+}
+
+async function revisoesMecanicas(ids: string[]): Promise<Map<string, { codigoAntes: string | null; retiradas: string[] }>> {
+  const mapa = new Map<string, { codigoAntes: string | null; retiradas: string[] }>()
+  for (let i = 0; i < ids.length; i += 300) {
+    const { data, erro } = await rpc("fa_documentos_mecanicas", { p_versoes: ids.slice(i, i + 300) })
+    if (erro) throw new Error(erro)
+    for (const m of (data as Record<string, unknown>[] | null) ?? [])
+      if (m.mecanica === true) mapa.set(String(m.versao_id), { codigoAntes: texto(m.codigo_antes), retiradas: (m.retiradas as string[]) ?? [] })
+  }
+  return mapa
 }
 
 /** A pessoa aprovaria uma revisão deste documento hoje? (Só o aprovador o torna obsoleto.) */
@@ -606,6 +648,47 @@ export async function decidirRevisao(
   return { documentoId: String(v.documento_id), assinar: decisao === "aprovada" && (await situacaoDa(versaoId)) === "aguardando_assinatura" }
 }
 
+export const MAXIMO_DO_LOTE = 100
+
+/**
+ * Aprova de uma vez revisões que só têm mudança mecânica (o banco confere). A
+ * decisão fica registrada em cada documento; o que não puder ser aprovado não
+ * impede os outros.
+ */
+export async function aprovarEmLote(itens: { versaoId: string; hash: string }[], usuarioId: string): Promise<{ aprovadas: number; recusas: string[]; erro?: string }> {
+  const pedidas = new Map(itens.filter((i) => UUID.test(i.versaoId) && i.hash).map((i) => [i.versaoId, i.hash]))
+  if (pedidas.size === 0) return { aprovadas: 0, recusas: [], erro: "Marque pelo menos um documento." }
+  if (pedidas.size > MAXIMO_DO_LOTE) return { aprovadas: 0, recusas: [], erro: `Aprove até ${MAXIMO_DO_LOTE} documentos por vez.` }
+  const admin = await createAdminClient()
+  const minhas = (await revisoesAbertas(admin, await tenantAtual())).filter(
+    (r) => pedidas.has(r.versaoId) && r.situacao === "em_aprovacao" && !r.norteador && esperaPor(r, usuarioId)
+  )
+  const { data: nomes } = await admin.from("fa_documentos_versao").select("id, codigo, titulo").in("id", [...pedidas.keys()])
+  const nome = (id: string) => {
+    const v = nomes?.find((x) => x.id === id)
+    return texto(v?.codigo) ?? texto(v?.titulo) ?? "Documento"
+  }
+  const lote = crypto.randomUUID()
+  const recusas = [...pedidas.keys()].filter((id) => !minhas.some((r) => r.versaoId === id)).map((id) => `${nome(id)}: não espera mais a sua aprovação.`)
+  let aprovadas = 0
+  for (const r of minhas) {
+    if (r.aprovador.bloqueio !== undefined) continue
+    const { erro } = await rpc("fa_documento_decidir", {
+      p_versao: r.versaoId,
+      p_usuario: usuarioId,
+      p_em_nome_de: r.aprovador.titularId,
+      p_papel: r.aprovador.papel,
+      p_decisao: "aprovada",
+      p_motivo: null,
+      p_hash: pedidas.get(r.versaoId),
+      p_lote: lote,
+    })
+    if (erro) recusas.push(`${nome(r.versaoId)}: ${erro}`)
+    else aprovadas++
+  }
+  return { aprovadas, recusas }
+}
+
 async function situacaoDa(versaoId: string): Promise<string | null> {
   const admin = await createAdminClient()
   const { data } = await admin
@@ -617,7 +700,10 @@ async function situacaoDa(versaoId: string): Promise<string | null> {
   return texto(data?.situacao)
 }
 
-/** Com o procedimento em vigor, nascem os formulários padrão. Se falhar, a tela das regras oferece criar. */
+/**
+ * Com o procedimento em vigor, nascem os formulários padrão (se falhar, a tela
+ * das regras oferece criar) e começa a revisão em cadeia.
+ */
 async function depoisDoProcedimento() {
   try {
     if (!(await regrasEmVigor())) return // ainda espera a assinatura
@@ -626,6 +712,9 @@ async function depoisDoProcedimento() {
   } catch (e) {
     console.error("documentos: formulários padrão não criados:", e)
   }
+  // Os itens já estão gravados; se isto falhar, a tarefa agendada começa.
+  const { comecarCadeia } = await import("@/lib/db/documentos-cadeia")
+  await comecarCadeia().catch((e) => console.error("documentos: revisão em cadeia não começou:", e))
 }
 
 /** Assinatura do cargo máximo em nome da entidade. */

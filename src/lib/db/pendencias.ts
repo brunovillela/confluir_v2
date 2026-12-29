@@ -8,7 +8,8 @@ import { EM_ANDAMENTO_DESFILIACAO, EM_ANDAMENTO_FILIACAO } from "@/lib/filiacao"
 import type { SessaoPainel } from "@/lib/auth"
 import { alcadaDoUsuario } from "@/lib/db/compras"
 import { hojeSP } from "@/lib/db/comum"
-import { contarParaAprovar, documentosSemNumero } from "@/lib/db/documentos-acesso"
+import { contarCadeiaParada, contarParaAprovar, documentosAVerificar, documentosSemNumero } from "@/lib/db/documentos-acesso"
+import { leiturasPendentes } from "@/lib/db/documentos-ciencia"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
@@ -1193,6 +1194,48 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
     })
   }
 
+  // Documento em vigor que pede a confirmação de leitura.
+  if (amb.usuarioId) {
+    const uid = amb.usuarioId
+    fontes.push({
+      chave: "documentos_ler",
+      titulo: "Documentos para você ler",
+      descricao: "Leia e confirme a leitura",
+      href: "/painel/perfil/documentos",
+      tabela: "fa_documentos_versao",
+      montar: head,
+      contarCom: () =>
+        leiturasPendentes(uid, { client, emp }).then(
+          (d) => d.length,
+          (e) => {
+            console.error("pendências: documentos a ler", e)
+            return null
+          }
+        ),
+    })
+  }
+
+  // Rascunhos da revisão em cadeia: quem pode elaborar confere e envia.
+  if (amb.usuarioId && pode("ferramentas_documentos_edicao")) {
+    const uid = amb.usuarioId
+    fontes.push({
+      chave: "documentos_verificar",
+      titulo: "Documentos a verificar",
+      descricao: "As regras mudaram: confira o rascunho e envie para aprovação",
+      href: "/painel/ferramentas/documentos?aba=verificar",
+      tabela: "fa_documentos_versao",
+      montar: head,
+      contarCom: () =>
+        documentosAVerificar(client, emp, uid).then(
+          (d) => d.size,
+          (e) => {
+            console.error("pendências: documentos a verificar", e)
+            return null
+          }
+        ),
+    })
+  }
+
   // Rascunho que não pode ser enviado enquanto a gestão não confirma o número.
   if (pode("ferramentas_documentos_gestao")) {
     fontes.push({
@@ -1210,6 +1253,19 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
             return null
           }
         ),
+    })
+    fontes.push({
+      chave: "documentos_cadeia",
+      titulo: "Revisão em cadeia parada",
+      descricao: "O sistema não conseguiu preparar a revisão de alguns documentos",
+      href: "/painel/ferramentas/documentos/regras",
+      tabela: "fa_documentos_versao",
+      montar: head,
+      contarCom: () =>
+        contarCadeiaParada(client, emp).catch((e) => {
+          console.error("pendências: revisão em cadeia parada", e)
+          return null
+        }),
     })
   }
 

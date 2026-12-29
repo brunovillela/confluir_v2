@@ -2,7 +2,7 @@ import "server-only"
 import { randomUUID } from "node:crypto"
 
 import { hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
-import { documentosAutorizados, documentosSemNumero, revisoesAbertas } from "@/lib/db/documentos-acesso"
+import { documentosAutorizados, documentosAVerificar, documentosSemNumero, revisoesAbertas } from "@/lib/db/documentos-acesso"
 import { SITUACOES_ABERTAS, valeDesde, type SituacaoDocumento, type SituacaoVersao } from "@/lib/documentos-constantes"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -46,7 +46,7 @@ export async function urlArquivoDocumento(
 
 // ── Listagem ────────────────────────────────────────────────────────────────
 
-export type AbaDocumentos = "vigentes" | "elaboracao" | "numero" | "aprovacao" | "arquivados"
+export type AbaDocumentos = "vigentes" | "elaboracao" | "verificar" | "numero" | "aprovacao" | "arquivados"
 
 export type DocumentoLinha = {
   id: string
@@ -94,7 +94,7 @@ export async function listarDocumentos(filtro: {
   const temRestrito = documentos.some((d) => d.restrito === true)
   const temBusca = Boolean(filtro.busca?.trim())
 
-  const [junction, { data: cats }, versoes, codigos, autorizados, abertas, semNumero] = await Promise.all([
+  const [junction, { data: cats }, versoes, codigos, autorizados, abertas, semNumero, aVerificar] = await Promise.all([
     // Em fatias e paginado: o PostgREST corta em 1.000 linhas (a junção não
     // tem id — a ordem estável é o par documento/categoria).
     lerEmLotesPorIds<{ documento_id: string; categoria_id: string }>(documentos.map((d) => String(d.id)), (fatia, de, ate) =>
@@ -123,6 +123,7 @@ export async function listarDocumentos(filtro: {
     temRestrito ? documentosAutorizados(filtro.usuarioId) : Promise.resolve(new Set<string>()),
     temRestrito ? revisoesAbertas(admin, emp) : Promise.resolve([]),
     aba === "numero" ? documentosSemNumero(admin, emp) : Promise.resolve(new Set<string>()),
+    aba === "verificar" ? documentosAVerificar(admin, emp, filtro.usuarioId) : Promise.resolve(new Set<string>()),
   ])
 
   const paraDecidir = new Set(
@@ -168,6 +169,8 @@ export async function listarDocumentos(filtro: {
             ? aberta?.situacao === "rascunho"
             : aba === "numero"
               ? semNumero.has(id)
+            : aba === "verificar"
+              ? aVerificar.has(id)
             : aba === "aprovacao"
               ? aberta?.situacao === "em_aprovacao" || aberta?.situacao === "aguardando_assinatura"
               : !controlado || Boolean(vigente))
@@ -259,6 +262,8 @@ export type DetalheDocumento = {
   norteador: boolean
   restrito: boolean
   visivelPerfil: boolean
+  /** Marcado para pedir a confirmação de leitura (o tipo também pode pedir, pelas regras). */
+  exigeCiencia: boolean
   situacao: SituacaoDocumento
   baixa: { em: string | null; por: string | null; motivo: string | null } | null
   categorias: string[]
@@ -272,7 +277,7 @@ export async function obterDocumento(id: string): Promise<DetalheDocumento | nul
   const emp = await tenantAtual()
   const { data: doc } = await admin
     .from("fa_documentos")
-    .select("id, documento, codigo, tipo, controlado, norteador, restrito, visivel_perfil, situacao, baixa_em, baixa_por, baixa_motivo")
+    .select("id, documento, codigo, tipo, controlado, norteador, restrito, visivel_perfil, exige_ciencia, situacao, baixa_em, baixa_por, baixa_motivo")
     .eq("id", id)
     .eq("emp_proprietaria_id", emp)
     .maybeSingle()
@@ -302,6 +307,7 @@ export async function obterDocumento(id: string): Promise<DetalheDocumento | nul
     norteador: doc.norteador === true,
     restrito: doc.restrito === true,
     visivelPerfil: doc.visivel_perfil === true,
+    exigeCiencia: doc.exige_ciencia === true,
     situacao: String(doc.situacao) as SituacaoDocumento,
     baixa:
       doc.situacao === "ativo"
@@ -568,7 +574,7 @@ export async function mudarVersao(
 
 export async function definirExibicao(
   id: string,
-  campo: "restrito" | "visivel_perfil",
+  campo: "restrito" | "visivel_perfil" | "exige_ciencia",
   ligado: boolean,
   usuarioId: string
 ): Promise<{ erro?: string }> {
@@ -581,7 +587,12 @@ export async function definirExibicao(
     .select("id")
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }
   if ((data ?? []).length === 0) return { erro: "Documento não encontrado." }
-  const evento = campo === "restrito" ? (ligado ? "acesso_restrito" : "acesso_aberto") : ligado ? "perfil_exibido" : "perfil_oculto"
+  const [aoLigar, aoDesligar] = {
+    restrito: ["acesso_restrito", "acesso_aberto"],
+    visivel_perfil: ["perfil_exibido", "perfil_oculto"],
+    exige_ciencia: ["ciencia_exigida", "ciencia_dispensada"],
+  }[campo]
+  const evento = ligado ? aoLigar : aoDesligar
   await registrarEvento(id, evento, usuarioId)
   return {}
 }

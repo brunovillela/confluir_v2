@@ -582,7 +582,18 @@ export async function conferirPaginas(
 export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { documentoId: string }): Promise<TrechoFonte[]> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const usaveis = (await carregarFontes()).filter((f) => f.impedimento === null && alcancaFonte(f.tipo, alcance))
+  const abertos = alcance.soPublico
+    ? new Set(
+        (
+          await lerEmLotes<Linha>((de, ate) =>
+            admin.from("fa_documentos").select("id").eq("emp_proprietaria_id", emp).eq("visivel_perfil", true).eq("restrito", false).order("id").range(de, ate)
+          )
+        ).map((d) => String(d.id))
+      )
+    : null
+  const usaveis = (await carregarFontes()).filter(
+    (f) => f.impedimento === null && alcancaFonte(f.tipo, alcance) && (!abertos || (f.documentoId !== null && abertos.has(f.documentoId)))
+  )
   const versoes = usaveis.flatMap((f) => (f.versaoId ? [f.versaoId] : []))
   const acordos = usaveis.flatMap((f) => (f.acordoId ? [f.acordoId] : []))
   const [paginas, clausulas, controlados] = await Promise.all([
@@ -648,7 +659,7 @@ export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { do
   for (const p of controlados) {
     const v = um(p.versao)
     const d = um(v?.documento)
-    if (!v || !d) continue
+    if (!v || !d || (abertos && !abertos.has(String(d.id)))) continue
     const nome = [texto(v.codigo), texto(v.titulo)].filter(Boolean).join(" ")
     incluir(
       `parte:${p.versao_id}:${p.chave}`,

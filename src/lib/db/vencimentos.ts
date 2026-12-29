@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { avisar, type Destinatario } from "@/lib/db/avisos"
 import { hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
+import { documentosARevisar } from "@/lib/db/documentos-regras"
 import { somarDias } from "@/lib/db/ferias"
 import { FILTRO_NAO_PAGA_NO_ATO, SITUACOES_ABERTAS } from "@/lib/db/financeiro"
 import { escaparHtml, paragrafo, textoSuave } from "@/lib/email-layout"
@@ -14,6 +15,8 @@ import { situacaoDosDedicados } from "@/lib/db/veiculos-dedicados"
 import { PERMISSOES_USUARIO_FK, podeAcessar, type Permissoes } from "@/lib/permissoes"
 import { resolverPermissoes } from "@/lib/permissoes-resolver"
 import { createServiceClient } from "@/lib/supabase/admin"
+import { comTenant } from "@/lib/tenant-contexto"
+import { SITE_URL } from "@/lib/env"
 
 /**
  * RESUMO DIÁRIO DE VENCIMENTOS (onda 2, A6/D4): o que hoje só aparece "na
@@ -750,9 +753,22 @@ export async function vencimentosDoTenant(tenantId: string): Promise<GrupoVencim
     { chave: "assentos", titulo: "Assentos nas instâncias", permissao: { chave: "diretoria_mandatos", alternativas: ["configuracoes"] }, itens: await seguro(() => assentos(f)) },
     { chave: "convenios", titulo: "Convênios", permissao: { chave: "filiacao_convenios", alternativas: ["filiacao_gestao"] }, itens: await seguro(() => convenios(f)) },
     { chave: "documentos", titulo: "Documentos da entidade (vigência)", permissao: { chave: "ferramentas_documentos", alternativas: ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"] }, itens: await seguro(() => documentos(f)) },
+    { chave: "documentos_revisao", titulo: "Documentos controlados a revisar", permissao: { chave: "ferramentas_documentos_edicao", alternativas: ["ferramentas_documentos_gestao"] }, itens: await seguro(() => documentosParaRevisar(f)) },
     { chave: "cipa", titulo: "Reuniões da CIPA", permissao: { chave: "saude_cat", alternativas: ["saude_atendimento", "saude_gestao"] }, itens: await seguro(() => cipa(f)) },
   ]
   return grupos.filter((g) => g.itens.length > 0)
+}
+
+/** Documentos controlados com o prazo de revisão vencido ou a vencer em 60 dias. */
+async function documentosParaRevisar(f: Fonte): Promise<ItemVencimento[]> {
+  const lista = await comTenant({ tenantId: f.tenantId, origem: SITE_URL }, () => documentosARevisar())
+  const limite = somarDias(f.hoje, 60)
+  return lista
+    .filter((d) => d.ate <= limite)
+    .map((d) =>
+      item([d.codigo, d.restrito ? "Documento de acesso restrito" : d.titulo].filter(Boolean).join(" · "), d.ate, `/painel/ferramentas/documentos/${d.id}`, f.hoje)
+    )
+    .filter((i): i is ItemVencimento => i !== null)
 }
 
 export function gruposDaPessoa(grupos: GrupoVencimento[], permissoes: Permissoes): GrupoVencimento[] {

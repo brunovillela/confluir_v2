@@ -44,7 +44,16 @@ export function nivelDaFonte(tipo: TipoCitacao, tipoControlado?: string | null):
 }
 
 /** O que a permissão de quem escreve alcança: a IA não mostra o que a pessoa não veria na área de origem. */
-export type AlcanceDasFontes = { acordos: boolean; deliberacoes: boolean }
+export type AlcanceDasFontes = {
+  acordos: boolean
+  deliberacoes: boolean
+  /** Só o que todos que usam o painel podem ler (revisão em cadeia, sem pessoa pedindo). */
+  soPublico?: boolean
+}
+
+/** A revisão em cadeia roda sem ninguém pedindo: só lê o que qualquer leitor do documento também lê. */
+export const ALCANCE_DA_CADEIA: AlcanceDasFontes = { acordos: false, deliberacoes: false, soPublico: true }
+
 export function alcancaFonte(tipo: TipoFonte, a: AlcanceDasFontes): boolean {
   if (tipo === "acordo") return a.acordos
   if (tipo === "deliberacao") return a.deliberacoes

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Ban, Check, FileText, Signature, Undo2 } from "lucide-react"
+import { Ban, BookOpenCheck, Check, FileText, Signature, Undo2 } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
 import { ResumoMudanca } from "@/components/documentos/resumo-mudanca"
@@ -15,15 +15,19 @@ import { VoltarPerfil } from "@/components/voltar-perfil"
 import { compararTextos } from "@/lib/comparar-textos"
 import { requireSessaoPainel } from "@/lib/auth"
 import { versaoParaAbrir } from "@/lib/db/documentos-acesso"
-import { aprovadorDaRevisao, aprovaVigente, obterRevisao, revisaoVigente } from "@/lib/db/documentos-controlados"
+import { leiturasPendentes } from "@/lib/db/documentos-ciencia"
+import { aprovadorDaRevisao, aprovaVigente, obterRevisao, procedimentoDaRevisao, revisaoVigente } from "@/lib/db/documentos-controlados"
 import { regrasDaRevisao, resumoDaMudanca } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_PAPEL, rotuloTipo } from "@/lib/documentos-constantes"
 import { formatarData } from "@/lib/formato"
 import { corpoEmTexto } from "@/lib/oficio-formatacao"
 
-import { aprovarRevisaoAction, assinarRevisaoAction, devolverRevisaoAction, tornarObsoletoAction } from "../actions"
+import { aprovarRevisaoAction, assinarRevisaoAction, confirmarLeituraAction, devolverRevisaoAction, tornarObsoletoAction } from "../actions"
 
 export const metadata: Metadata = { title: "Documento — Confluir" }
+
+// A revisão em cadeia começa depois da resposta desta página.
+export const maxDuration = 300
 
 /** Leitura de uma revisão controlada; para quem aprova, também a decisão. */
 export default async function LerRevisaoPage({ params }: { params: Promise<{ versaoId: string }> }) {
@@ -39,11 +43,13 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
   const aAssinar = r.situacao === "aguardando_assinatura"
   const emAprovacao = r.situacao === "em_aprovacao" || aAssinar
   const regras = await regrasDaRevisao(r.configId)
-  const [quem, atual, obsoleta, resumo] = await Promise.all([
+  const [quem, atual, obsoleta, resumo, procedimento, lerAgora] = await Promise.all([
     emAprovacao ? aprovadorDaRevisao(r.documentoId) : null,
     r.situacao === "vigente" ? null : revisaoVigente(r.documentoId),
     r.situacao === "vigente" && !r.norteador ? aprovaVigente(r.id, usuarioId) : false,
     r.norteador && emAprovacao && regras ? resumoDaMudanca(regras) : null,
+    r.norteador ? null : procedimentoDaRevisao(r.id),
+    r.situacao === "vigente" ? leiturasPendentes(usuarioId).then((l) => l.some((x) => x.versaoId === r.id)) : false,
   ])
   const decide = (aAssinar ? quem?.assinantes?.ids.includes(usuarioId) : quem?.aprovador.decisores.includes(usuarioId)) ?? false
   const depoisAssina = !aAssinar && Boolean(regras?.assinatura.some((t) => t === r.tipo))
@@ -65,6 +71,7 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
               r.norteador ? "Toda a entidade" : r.departamentos.map((d) => d.nome).join(", "),
               r.elaboradoPor && `elaborado por ${r.elaboradoPor}`,
               r.vigenteDesde && `em vigor desde ${formatarData(r.vigenteDesde)}`,
+              procedimento && `feito sob o procedimento ${procedimento.codigo ?? ""}, revisão ${numeroRevisao(procedimento.revisao)}`,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -225,6 +232,24 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
                 rotulo="Devolver para ajuste"
                 icone={<Undo2 />}
                 motivo={{ rotulo: "O que precisa ser ajustado", obrigatorio: true }}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {lerAgora && (
+        <Card>
+          <CardContent className="grid gap-3">
+            <h2 className="font-semibold">Confirmação de leitura</h2>
+            <p className="text-muted-foreground text-sm">Ao confirmar, ficam registrados o seu nome, a data e a hora. A gestão vê quem já leu.</p>
+            <div>
+              <AcaoDocumento
+                acao={confirmarLeituraAction}
+                campos={campos}
+                rotulo="Li este documento"
+                icone={<BookOpenCheck />}
+                variante="default"
               />
             </div>
           </CardContent>

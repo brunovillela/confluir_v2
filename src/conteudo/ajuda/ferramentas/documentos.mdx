@@ -217,12 +217,44 @@ essas áreas.
 
 Em **Regras**, clique em **Mudar as regras** e informe o motivo. A mudança gera uma nova
 revisão do procedimento, e as regras atuais valem até a aprovação dela. Antes do envio, a
-tela mostra o que muda e quantos documentos são atingidos. Eles continuam em vigor e
-aparecem em **Documentos a revisar**, com o prazo. A revisão de cada um já começa pelas
-regras novas.
+tela mostra o que muda e quantos documentos são atingidos. Corrigir só o texto complementar
+não atinge nenhum.
 
 Trocar quem ocupa o cargo máximo, o aprovador alternativo ou incluir um substituto por
 período não muda as regras: faça em **Quem decide** e **Substitutos**, na mesma tela.
+
+### Revisão em cadeia
+
+Quando a mudança das regras entra em vigor, o sistema confere os documentos controlados e
+prepara um rascunho para cada um que foi atingido. Os documentos atuais continuam valendo
+até a aprovação da revisão nova.
+
+1. **O sistema ajusta** o código e as partes. Se a regra criou uma parte nova, a IA sugere
+   o texto; sem a IA, fica [PREENCHER: ...] para alguém escrever.
+2. **Quem elabora verifica.** A caixa de entrada avisa em **Documentos a verificar**, que
+   abre a aba **A verificar**. Confira o rascunho e envie para aprovação.
+3. **Quem aprova decide.** Quando o texto não mudou, só o código ou uma parte que a regra
+   retirou, dá para marcar vários em **Aprovar em lote**, em **Meu perfil → Documentos**.
+   A decisão fica registrada em cada documento.
+
+O andamento aparece em **Regras**, no quadro **Revisão em cadeia**. Se o sistema não
+conseguir preparar algum documento, ele aparece ali com o motivo e o botão **Tentar de
+novo**. O quadro **Documentos a revisar** mostra o prazo de cada um, que também entra no
+aviso de vencimentos. O código antigo continua encontrando o documento na busca.
+
+### Confirmação de leitura
+
+A entidade pode pedir que os funcionários confirmem que leram um documento:
+
+- **Por tipo:** em **Regras**, na etapa **Assinatura, leitura e formulários**. Ali também se
+  escolhe quem confirma: quem trabalha nos departamentos do documento ou todos que podem
+  consultá-lo.
+- **Um a um:** na página do documento, em **Quem vê**, com **Pedir confirmação**.
+
+O documento precisa aparecer em Meu perfil. Quem precisa ler recebe **Documentos para você
+ler** na caixa de entrada, abre o documento e clica em **Li este documento**. Cada revisão
+que muda o texto pede uma nova confirmação; a que só troca o código, não. Na página do
+documento, **Confirmação de leitura** mostra quem já leu e quem falta.
 
 ## Erros comuns
 

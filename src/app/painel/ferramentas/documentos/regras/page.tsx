@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Check, FilePen, FilePlus2, FileText, Trash2, X } from "lucide-react"
+import { ArrowLeft, Check, FilePen, FilePlus2, FileText, RefreshCw, Trash2, X } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
 import { ResumoMudanca } from "@/components/documentos/resumo-mudanca"
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { requirePermissao } from "@/lib/auth"
 import { hojeSP } from "@/lib/db/comum"
+import { andamentoDaCadeia, type AndamentoDaCadeia } from "@/lib/db/documentos-cadeia"
 import { controleAtivo } from "@/lib/db/documentos-controlados"
 import {
   departamentosAtivos,
@@ -30,10 +31,13 @@ import { numeroRevisao } from "@/lib/documentos-constantes"
 import { formatarData } from "@/lib/formato"
 import { cn } from "@/lib/utils"
 
-import { abrirRegrasAction, criarFormulariosAction, descartarRegrasAction, retirarSubstitutoAction } from "./actions"
+import { abrirRegrasAction, criarFormulariosAction, descartarRegrasAction, repetirItemAction, retirarSubstitutoAction } from "./actions"
 import { EtapaForm, GerarForm, PessoasForm, SubstitutoForm } from "./regras-forms"
 
 export const metadata: Metadata = { title: "Regras dos documentos — Confluir" }
+
+// A revisão em cadeia começa depois da resposta desta página.
+export const maxDuration = 300
 
 const BASE = "/painel/ferramentas/documentos"
 const REGRAS = `${BASE}/regras`
@@ -251,13 +255,73 @@ async function Conferencia({
   )
 }
 
+/** Onde está a revisão dos documentos depois da última mudança das regras. */
+function Cadeia({ a }: { a: AndamentoDaCadeia }) {
+  const linhas: [string, number, string?][] = [
+    ["O sistema ainda confere", a.aConferir],
+    ["Para verificar e enviar", a.aVerificar, `${BASE}?aba=verificar`],
+    ["Em aprovação", a.emAprovacao, `${BASE}?aba=aprovacao`],
+    ["Revisão concluída", a.concluidos],
+    ["Não atingidos pela mudança", a.naoAtingidos],
+  ]
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Revisão em cadeia</CardTitle>
+        <CardDescription>
+          Mudança das regras em vigor desde {formatarData(a.iniciadaEm)}. {a.total === 1 ? "1 documento" : `${a.total} documentos`} na conferência.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4 text-sm">
+        <ul className="divide-y">
+          {linhas
+            .filter(([, n]) => n > 0)
+            .map(([rotulo, n, href]) => (
+              <li key={rotulo} className="flex justify-between gap-2 py-1.5">
+                {href ? (
+                  <Link href={href} className="text-primary hover:underline">
+                    {rotulo}
+                  </Link>
+                ) : (
+                  <span>{rotulo}</span>
+                )}
+                <span className="tabular-nums">{n}</span>
+              </li>
+            ))}
+        </ul>
+        {a.atencao.length > 0 && (
+          <Alert variant="warning">
+            <AlertDescription className="grid gap-2">
+              <span>O sistema não conseguiu preparar a revisão destes documentos:</span>
+              <ul className="grid gap-2">
+                {a.atencao.map((i) => (
+                  <li key={i.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      <Link href={`${BASE}/${i.documentoId}`} className="font-medium underline">
+                        {i.nome}
+                      </Link>
+                      <span className="block text-xs">{i.erro}</span>
+                    </span>
+                    <AcaoDocumento acao={repetirItemAction} campos={{ id: i.id }} rotulo="Tentar de novo" icone={<RefreshCw />} />
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 async function EmVigor({ c, departamentos }: { c: Configuracao; departamentos: Departamento[] }) {
   const regras = c.vigente!.regras
-  const [pessoas, substitutos, revisar, faltando] = await Promise.all([
+  const [pessoas, substitutos, revisar, faltando, cadeia] = await Promise.all([
     pessoasQueDecidem(),
     listarSubstitutos(),
     documentosARevisar(),
     formulariosFaltando(),
+    andamentoDaCadeia(),
   ])
   const semSigla = departamentos.filter((d) => !regras.siglasDepartamento[d.id])
   return (
@@ -307,6 +371,8 @@ async function EmVigor({ c, departamentos }: { c: Configuracao; departamentos: D
           )}
         </CardContent>
       </Card>
+
+      {cadeia && <Cadeia a={cadeia} />}
 
       {revisar.length > 0 && (
         <Card>

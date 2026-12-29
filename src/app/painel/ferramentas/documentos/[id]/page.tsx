@@ -24,7 +24,14 @@ import {
 } from "@/lib/db/documentos"
 import { hojeSP } from "@/lib/db/comum"
 import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
-import { aprovadorDaRevisao, departamentosParaDocumento, numeroAConfirmar, recusaDeEditar } from "@/lib/db/documentos-controlados"
+import { quadroDeLeitura, type QuadroDeLeitura } from "@/lib/db/documentos-ciencia"
+import {
+  aprovadorDaRevisao,
+  departamentosParaDocumento,
+  numeroAConfirmar,
+  procedimentoDaRevisao,
+  recusaDeEditar,
+} from "@/lib/db/documentos-controlados"
 import { documentosARevisar } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_EVENTO, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, valeDesde } from "@/lib/documentos-constantes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
@@ -150,11 +157,13 @@ export default async function DocumentoPage({
   const programada = doc.versoes.find((v) => v.situacao === "programada")
   const anteriores = doc.versoes.filter((v) => v !== vigente && v !== aberta && v !== programada)
   const usuarioId = String(sessao.usuario.id)
-  const [tarefas, historico, quem, revisar] = await Promise.all([
+  const [tarefas, historico, quem, revisar, leitura, procedimento] = await Promise.all([
     tarefasDoProcedimento(id),
     historicoDoDocumento(id),
     aberta ? aprovadorDaRevisao(id) : null,
     doc.controlado && !doc.norteador && ativo && vigente ? documentosARevisar(id).then((r) => r[0] ?? null) : null,
+    doc.controlado && ativo && vigente && (edita || gestao) ? quadroDeLeitura(id) : null,
+    doc.controlado && !doc.norteador && vigente ? procedimentoDaRevisao(vigente.id) : null,
   ])
   const minhaVez =
     aberta?.situacao === "em_aprovacao"
@@ -306,7 +315,12 @@ export default async function DocumentoPage({
                 <p className="font-medium">{nomeDaVersao(vigente, doc.controlado)}</p>
                 <p className="text-muted-foreground text-sm">
                   {doc.controlado ? (
-                    vigente.vigenteDesde && `Em vigor desde ${formatarData(vigente.vigenteDesde)}`
+                    [
+                      vigente.vigenteDesde && `Em vigor desde ${formatarData(vigente.vigenteDesde)}`,
+                      procedimento && `feita sob o procedimento ${procedimento.codigo ?? ""}, revisão ${numeroRevisao(procedimento.revisao)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
                   ) : (
                     <>
                       {desde && `Desde ${formatarData(desde)} · `}
@@ -470,7 +484,9 @@ export default async function DocumentoPage({
         </GrupoColapsavel>
       )}
 
-      {gestao && <QuemVe doc={doc} />}
+      {leitura && <Leitura q={leitura} />}
+
+      {gestao && <QuemVe doc={doc} pedidaPeloTipo={leitura !== null && !doc.exigeCiencia} />}
 
       {historico.length > 0 && (
         <GrupoColapsavel titulo="Histórico" descricao="O que foi feito neste documento, por quem e quando">
@@ -491,8 +507,51 @@ export default async function DocumentoPage({
   )
 }
 
+/** Quem confirmou a leitura da revisão em vigor e quem falta. */
+function Leitura({ q }: { q: QuadroDeLeitura }) {
+  return (
+    <GrupoColapsavel
+      titulo="Confirmação de leitura"
+      descricao={`${q.leram.length} ${q.leram.length === 1 ? "leu" : "leram"} · ${q.faltam.length} ${q.faltam.length === 1 ? "falta" : "faltam"}`}
+      aberto={q.oculto}
+    >
+      <div className="grid gap-3 text-sm">
+        {q.oculto && (
+          <Alert variant="warning">
+            <AlertDescription>
+              Este documento não aparece em Meu perfil → Documentos, e por isso a leitura ainda não é pedida. A gestão pode mostrá-lo em Quem vê.
+            </AlertDescription>
+          </Alert>
+        )}
+        {q.faltam.length > 0 && (
+          <div>
+            <p className="font-medium">Falta ler</p>
+            <p className="text-muted-foreground">{q.faltam.join(", ")}</p>
+          </div>
+        )}
+        {q.leram.length > 0 && (
+          <div>
+            <p className="font-medium">Já leu</p>
+            <ul className="divide-y">
+              {q.leram.map((l, i) => (
+                <li key={i} className="flex justify-between gap-2 py-1">
+                  <span>{l.nome}</span>
+                  <span className="text-muted-foreground text-xs">{formatarDataHora(l.em)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {q.leram.length + q.faltam.length === 0 && !q.oculto && (
+          <p className="text-muted-foreground">Ninguém trabalha nos departamentos deste documento.</p>
+        )}
+      </div>
+    </GrupoColapsavel>
+  )
+}
+
 /** Quem vê o documento fora e dentro da área (só para a gestão). */
-async function QuemVe({ doc }: { doc: DetalheDocumento }) {
+async function QuemVe({ doc, pedidaPeloTipo = false }: { doc: DetalheDocumento; pedidaPeloTipo?: boolean }) {
   const [acessos, pessoas, departamentos] = await Promise.all([
     acessosDoDocumento(doc.id),
     doc.restrito ? usuariosDoPainel() : [],
@@ -531,6 +590,28 @@ async function QuemVe({ doc }: { doc: DetalheDocumento }) {
                   : { titulo: "Mostrar em Meu perfil?", descricao: "Todos que usam o painel poderão abrir a versão vigente.", confirmar: "Mostrar" }
               }
             />
+          </div>
+        )}
+        {doc.controlado && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-medium">Confirmação de leitura</p>
+              <p className="text-muted-foreground">
+                {pedidaPeloTipo
+                  ? "As regras já pedem a confirmação para este tipo de documento."
+                  : doc.exigeCiencia
+                    ? "Os funcionários confirmam que leram, a cada revisão que muda o texto."
+                    : "Ninguém precisa confirmar que leu."}
+              </p>
+            </div>
+            {!pedidaPeloTipo && (
+              <AcaoDocumento
+                key={String(doc.exigeCiencia)}
+                acao={definirExibicaoAction}
+                campos={{ ...campos, campo: "exige_ciencia", ligado: doc.exigeCiencia ? "0" : "1" }}
+                rotulo={doc.exigeCiencia ? "Deixar de pedir" : "Pedir confirmação"}
+              />
+            )}
           </div>
         )}
         {!doc.norteador && (

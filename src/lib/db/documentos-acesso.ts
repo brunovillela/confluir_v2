@@ -224,6 +224,52 @@ export async function documentosSemNumero(client: SupabaseClient, emp: string): 
   )
 }
 
+/**
+ * Rascunhos que a mudança das regras criou ou devolveu e que esperam a
+ * verificação de quem pode elaborar: a pessoa confere e envia. A Caixa de
+ * entrada conta daqui e a aba "A verificar" lista daqui.
+ */
+export async function documentosAVerificar(client: SupabaseClient, emp: string, usuarioId: string): Promise<Set<string>> {
+  const itens = await lerEmLotes<Linha>((de, ate) =>
+    client
+      .from("fa_documentos_cadeia_itens")
+      .select("id, documento_id, versao_id, versao:fa_documentos_versao!fa_documentos_cadeia_itens_versao_fkey!inner(situacao), documento:fa_documentos!fa_documentos_cadeia_itens_documento_fkey!inner(restrito, situacao)")
+      .eq("emp_proprietaria_id", emp)
+      .eq("estado", "pronto")
+      .eq("versao.situacao", "rascunho")
+      .eq("documento.situacao", "ativo")
+      .order("id")
+      .range(de, ate)
+  )
+  if (itens.length === 0) return new Set()
+  const um = (v: unknown) => (Array.isArray(v) ? v[0] : v) as Linha | null
+  const { data: config, error } = await client.from("fa_documentos_config").select("regras").eq("emp_proprietaria_id", emp).eq("situacao", "vigente").maybeSingle()
+  if (error) throw error
+  const porDepartamento = lerRegras(config?.regras).elabora === "departamento"
+  const [autorizados, meus, deptos] = await Promise.all([
+    itens.some((i) => um(i.documento)?.restrito === true) ? documentosAutorizados(usuarioId, { client, emp }) : new Set<string>(),
+    porDepartamento ? departamentosDaPessoa(usuarioId, { client, emp }) : Promise.resolve<string[]>([]),
+    porDepartamento ? departamentosDasVersoes(client, itens.map((i) => String(i.versao_id))) : new Map<string, string[]>(),
+  ])
+  return new Set(
+    itens
+      .filter((i) => um(i.documento)?.restrito !== true || autorizados.has(String(i.documento_id)))
+      .filter((i) => !porDepartamento || (deptos.get(String(i.versao_id)) ?? []).some((d) => meus.includes(d)))
+      .map((i) => String(i.documento_id))
+  )
+}
+
+/** Documentos em que a revisão em cadeia parou e espera a gestão. */
+export async function contarCadeiaParada(client: SupabaseClient, emp: string): Promise<number> {
+  const { count, error } = await client
+    .from("fa_documentos_cadeia_itens")
+    .select("id", { count: "exact", head: true })
+    .eq("emp_proprietaria_id", emp)
+    .eq("estado", "atencao")
+  if (error) throw error
+  return count ?? 0
+}
+
 /** Quem aprovaria uma revisão nova do documento hoje (para torná-lo obsoleto). */
 export async function aprovadorDoVigente(client: SupabaseClient, emp: string, versaoId: string): Promise<Aprovador> {
   const [regras, deptos] = await Promise.all([regrasDeAprovacao(client, emp), departamentosDasVersoes(client, [versaoId])])
@@ -232,15 +278,18 @@ export async function aprovadorDoVigente(client: SupabaseClient, emp: string, ve
 
 // ── Quem abre ────────────────────────────────────────────────────────────────
 
+type Contexto = { client: SupabaseClient; emp: string }
+const daRequisicao = async (): Promise<Contexto> => ({ client: await createAdminClient(), emp: await tenantAtual() })
+
 /** Departamentos em que a pessoa trabalha ou que coordena. */
-export async function departamentosDaPessoa(usuarioId: string): Promise<string[]> {
-  const admin = await createAdminClient()
+export async function departamentosDaPessoa(usuarioId: string, ctx?: Contexto): Promise<string[]> {
+  const { client: admin, emp } = ctx ?? (await daRequisicao())
   const [integ, coord] = await Promise.all([
     admin.from("empresa_departamentos_integrantes").select("departamento_id").eq("usuario_id", usuarioId),
     admin
       .from("empresa_departamentos")
       .select("id")
-      .eq("emp_proprietaria_id", await tenantAtual())
+      .eq("emp_proprietaria_id", emp)
       .eq("coordenador_id", usuarioId),
   ])
   if (integ.error ?? coord.error) throw integ.error ?? coord.error
@@ -251,10 +300,9 @@ export async function departamentosDaPessoa(usuarioId: string): Promise<string[]
  * Documentos em que a pessoa está na lista de acesso (por nome ou por
  * departamento) ou que ela mesma criou ou elaborou.
  */
-export async function documentosAutorizados(usuarioId: string): Promise<Set<string>> {
-  const admin = await createAdminClient()
-  const emp = await tenantAtual()
-  const deptos = await departamentosDaPessoa(usuarioId)
+export async function documentosAutorizados(usuarioId: string, ctx?: Contexto): Promise<Set<string>> {
+  const { client: admin, emp } = ctx ?? (await daRequisicao())
+  const deptos = await departamentosDaPessoa(usuarioId, { client: admin, emp })
   const acessos = (coluna: "usuario_id" | "departamento_id", ids: string[]) =>
     ids.length === 0
       ? Promise.resolve([] as Linha[])

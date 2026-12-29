@@ -5,15 +5,18 @@ import { FileText } from "lucide-react"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { VoltarPerfil } from "@/components/voltar-perfil"
 import { requireSessaoPainel } from "@/lib/auth"
 import { documentosParaMeuPerfil } from "@/lib/db/documentos"
-import { revisoesParaAprovar } from "@/lib/db/documentos-controlados"
+import { leiturasPendentes } from "@/lib/db/documentos-ciencia"
+import { MAXIMO_DO_LOTE, revisoesParaAprovar } from "@/lib/db/documentos-controlados"
 import { numeroRevisao, rotuloTipo } from "@/lib/documentos-constantes"
 import { formatarData } from "@/lib/formato"
 import { casaBusca } from "@/lib/texto"
+
+import { LoteForm } from "./lote-form"
 
 export const metadata: Metadata = { title: "Documentos — Confluir" }
 
@@ -23,6 +26,8 @@ const AVISO: Record<string, string> = {
   assinar: "Documento aprovado. Ele entra em vigor depois da assinatura.",
   assinada: "Documento assinado e em vigor.",
   devolvida: "Documento devolvido para ajuste.",
+  lida: "Leitura confirmada.",
+  lote: "Documentos aprovados.",
   obsoleto: "Documento tornado obsoleto.",
 }
 
@@ -35,7 +40,15 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
   const usuarioId = String(sessao.usuario.id)
   const brutos = await searchParams
   const busca = (brutos.busca ?? "").trim()
-  const [todos, aprovar] = await Promise.all([documentosParaMeuPerfil(usuarioId), revisoesParaAprovar(usuarioId)])
+  const [todos, paraDecidir, ler] = await Promise.all([
+    documentosParaMeuPerfil(usuarioId),
+    revisoesParaAprovar(usuarioId),
+    leiturasPendentes(usuarioId),
+  ])
+  // O que só troca o código pode ir em lote; com um só, a decisão comum basta.
+  const mecanicas = paraDecidir.flatMap(({ mecanica, ...r }) => (mecanica && r.hash ? [{ ...r, ...mecanica }] : []))
+  const lote = mecanicas.length > 1 ? mecanicas : []
+  const aprovar = paraDecidir.filter((r) => !lote.some((l) => l.versaoId === r.versaoId))
   const documentos = busca ? todos.filter((d) => casaBusca([d.codigo, d.documento].filter(Boolean).join(" "), busca)) : todos
 
   return (
@@ -76,6 +89,56 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
                   </div>
                   <Button size="sm" asChild>
                     <Link href={`${BASE}/${r.versaoId}`}>{r.assinar ? "Ler e assinar" : "Ler e decidir"}</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {lote.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Aprovar em lote</CardTitle>
+            <CardDescription>
+              Revisões da mudança das regras em que o texto não mudou, só o código ou partes que as regras retiraram. Cada uma já foi verificada.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LoteForm
+              maximo={MAXIMO_DO_LOTE}
+              itens={lote.map((r) => ({
+                versaoId: r.versaoId,
+                hash: r.hash,
+                titulo: r.titulo,
+                codigo: r.codigo,
+                codigoAntes: r.codigoAntes,
+                retiradas: r.retiradas,
+              }))}
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      {ler.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Para você ler</CardTitle>
+            <CardDescription>Leia e confirme a leitura no fim da página do documento</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y">
+              {ler.map((d) => (
+                <li key={d.versaoId} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="font-medium">{d.titulo}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {[rotuloTipo(d.tipo), d.codigo, `Revisão ${numeroRevisao(d.revisao)}`].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <Button size="sm" asChild>
+                    <Link href={`${BASE}/${d.versaoId}`}>Ler e confirmar</Link>
                   </Button>
                 </li>
               ))}

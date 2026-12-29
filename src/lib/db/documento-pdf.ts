@@ -58,7 +58,7 @@ export async function pdfDaRevisao(versaoId: string): Promise<{ pdf: Buffer; nom
     rodape: regras?.rodape || null,
     marca: marcas[r.situacao] ?? null,
     partes: r.partes.filter((p) => !(r.norteador && p.omitida)),
-    elaborado: r.elaboradoPor,
+    elaborado: r.elaboradoPor ?? r.enviadoPor,
     aprovado: aprovacao
       ? [
           aprovacao.quem && aprovacao.papel === "maximo" && cargo ? `${aprovacao.quem} (${cargo})` : aprovacao.quem,

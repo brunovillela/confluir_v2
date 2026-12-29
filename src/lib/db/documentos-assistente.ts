@@ -79,7 +79,8 @@ export async function sugerirParte(d: {
   /** O que está no editor agora, salvo ou não. */
   rascunho: string
   alcance: AlcanceDasFontes
-  usuarioId: string
+  /** null na revisão em cadeia, que roda sem pessoa. */
+  usuarioId: string | null
 }): Promise<{ sugestao?: SugestaoDaParte; erro?: string }> {
   const r = await obterRevisao(d.versaoId)
   if (!r || r.situacao !== "rascunho") return { erro: "Esta revisão não está em rascunho." }
@@ -130,7 +131,7 @@ Escreva a parte "${parte.titulo}".`
   const copiou = (t: string) => sigilosos.some((s) => transcreve(t, s))
   const pedir = async (reforco = ""): Promise<{ s?: Sugestao; erro?: string }> => {
     const { dados, erro } = await gerarJsonIA({
-      processo: "ferramentas.documentos_redacao",
+      processo: d.usuarioId ? "ferramentas.documentos_redacao" : "ferramentas.documentos_cadeia",
       usuarioId: d.usuarioId,
       system: SYSTEM,
       prompt: prompt + reforco,

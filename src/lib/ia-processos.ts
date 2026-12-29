@@ -103,6 +103,7 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   // Ferramentas
   { chave: "ferramentas.oficios", titulo: "Redação de ofícios", modulo: "ferramentas", minutos: 30, semIA: "Redigir o ofício" },
   { chave: "ferramentas.documentos_redacao", titulo: "Sugestão de texto para documentos controlados", modulo: "ferramentas", minutos: 30, semIA: "Consultar as fontes e redigir a parte do documento" },
+  { chave: "ferramentas.documentos_cadeia", titulo: "Texto de parte nova na revisão em cadeia dos documentos", modulo: "ferramentas", minutos: 30, semIA: "Consultar as fontes e redigir a parte do documento" },
   { chave: "ferramentas.documentos_leitura", titulo: "Leitura de página digitalizada para a Base de informações", modulo: "ferramentas", minutos: 10, semIA: "Digitar o texto da página" },
   // Cessão de espaços
   { chave: "espacos.termo", titulo: "Termo de cessão de espaço", modulo: "espacos", minutos: 20, semIA: "Redigir o termo de cessão" },

@@ -17,7 +17,7 @@ import {
  */
 
 /** Sobe quando o modelo de texto muda; fica gravado na configuração. */
-export const MODELO_PROCEDIMENTO = 1
+export const MODELO_PROCEDIMENTO = 2
 
 export const TIPOS_COM_SIGLA: TipoControlado[] = [...TIPOS_REDIGIDOS, "especificacao_treinamento"]
 
@@ -40,6 +40,8 @@ export type RegrasDocumentos = {
   aprova: { umDepartamento: "coordenador" | "maximo"; cargoMaximo: string; autor: boolean }
   prazos: { aposMudancaDias: number; periodicaMeses: number }
   assinatura: TipoControlado[]
+  /** Tipos que pedem a confirmação de leitura (além dos documentos marcados um a um) e quem confirma. */
+  ciencia: { tipos: TipoControlado[]; quem: "departamentos" | "todos" }
   /** Departamento que responde pelos formulários padrão. */
   departamentoFormularios: string | null
 }
@@ -60,10 +62,10 @@ export const REGRAS_PADRAO: RegrasDocumentos = {
   aprova: { umDepartamento: "coordenador", cargoMaximo: "", autor: false },
   prazos: { aposMudancaDias: 90, periodicaMeses: 24 },
   assinatura: [],
+  ciencia: { tipos: [], quem: "departamentos" },
   departamentoFormularios: null,
 }
 
-/** O que veio do banco, com o padrão no que faltar. */
 /**
  * A gestão confirma o número deste rascunho? Só pelas regras em vigor: o
  * rascunho de regras antigas é antes atualizado por quem escreve.
@@ -75,6 +77,7 @@ export function gestaoConfirmaNumero(
   return vigor?.regras.codigo.confirma === "gestao" && !rascunho.norteador && rascunho.configId === vigor.configId
 }
 
+/** O que veio do banco, com o padrão no que faltar. */
 export function lerRegras(json: unknown): RegrasDocumentos {
   const r = (json && typeof json === "object" ? json : {}) as Partial<RegrasDocumentos>
   return {
@@ -83,6 +86,7 @@ export function lerRegras(json: unknown): RegrasDocumentos {
     codigo: { ...REGRAS_PADRAO.codigo, ...r.codigo },
     aprova: { ...REGRAS_PADRAO.aprova, ...r.aprova },
     prazos: { ...REGRAS_PADRAO.prazos, ...r.prazos },
+    ciencia: { ...REGRAS_PADRAO.ciencia, ...r.ciencia },
   }
 }
 
@@ -100,7 +104,7 @@ export const ETAPAS = [
   { chave: "elabora", titulo: "Quem elabora" },
   { chave: "aprova", titulo: "Quem aprova" },
   { chave: "prazos", titulo: "Prazos" },
-  { chave: "assinatura", titulo: "Assinatura e formulários" },
+  { chave: "assinatura", titulo: "Assinatura, leitura e formulários" },
   { chave: "conferencia", titulo: "Conferência" },
 ] as const
 export type Etapa = (typeof ETAPAS)[number]["chave"]
@@ -211,6 +215,8 @@ export function aplicarEtapa(
     case "assinatura": {
       const marcados = new Set(d.getAll("assinatura").map(String))
       r.assinatura = TIPOS_COM_SIGLA.filter((x) => marcados.has(x))
+      const leem = new Set(d.getAll("ciencia").map(String))
+      r.ciencia = { tipos: TIPOS_COM_SIGLA.filter((x) => leem.has(x)), quem: t("ciencia_quem") === "todos" ? "todos" : "departamentos" }
       r.departamentoFormularios = departamentos.some((x) => x.id === t("departamento_formularios")) ? t("departamento_formularios") : null
       return { regras: r }
     }
@@ -402,6 +408,9 @@ export function gerarProcedimento(r: RegrasDocumentos, ctx: { entidade: string; 
       lista([
         `Mudança destas regras: os documentos atingidos são revisados em até ${plural(r.prazos.aposMudancaDias, "dia", "dias")}.`,
         `Revisão periódica: cada documento é revisado a cada ${plural(r.prazos.periodicaMeses, "mês", "meses")}, contados da entrada em vigor.`,
+        `Leitura: ${
+          r.ciencia.tipos.length ? `${enumerar(r.ciencia.tipos.map(rotuloTipo))} e os documentos marcados pela gestão` : "os documentos marcados pela gestão"
+        } pedem a confirmação de ${r.ciencia.quem === "todos" ? "todos os funcionários que podem consultá-los" : "quem trabalha nos departamentos abrangidos"}, a cada revisão que muda o texto.`,
         "Documento controlado não é apagado: fica cancelado, se nunca vigorou, ou obsoleto, se saiu de uso.",
         "O sistema guarda quem elaborou, quem aprovou, as datas e os motivos.",
         ...(r.rodape ? [`Rodapé dos documentos: ${r.rodape}`] : []),
@@ -487,6 +496,7 @@ export function compararRegras(a: RegrasDocumentos, b: RegrasDocumentos, departa
     ],
     [a.prazos.aposMudancaDias !== b.prazos.aposMudancaDias || a.prazos.periodicaMeses !== b.prazos.periodicaMeses, "Prazos"],
     [[...a.assinatura].sort().join() !== [...b.assinatura].sort().join(), "Tipos que exigem assinatura"],
+    [a.ciencia.quem !== b.ciencia.quem || [...a.ciencia.tipos].sort().join() !== [...b.ciencia.tipos].sort().join(), "Confirmação de leitura"],
     [a.departamentoFormularios !== b.departamentoFormularios, "Departamento dos formulários padrão"],
   ]
   for (const [mudou, texto] of outras) if (mudou) m.push({ texto, alcance: NENHUM })
@@ -506,6 +516,36 @@ export function documentoAtingido(mudancas: MudancaDeRegra[], doc: { tipo: strin
             ? doc.departamentos.length > 1
             : false
   )
+}
+
+// ── Revisão em cadeia ────────────────────────────────────────────────────────
+
+export type NaCadeia = {
+  tipo: TipoControlado
+  vigente: { mudancas: MudancaDeRegra[]; departamentos: string[]; numero: number | null } | null
+  aberta: { mudancas: MudancaDeRegra[]; departamentos: string[]; numero: number | null; situacao: string } | null
+}
+
+/**
+ * O que a mudança das regras faz com um documento. As mudanças de cada revisão
+ * são contadas das regras dela até as que valem agora: uma mudança que a
+ * revisão em aprovação já seguia não a devolve.
+ */
+export function conferirNaCadeia(d: NaCadeia): { atingido: boolean; devolver: boolean } {
+  const atinge = (r: NaCadeia["aberta"] | NaCadeia["vigente"]) => r !== null && documentoAtingido(r.mudancas, { tipo: d.tipo, departamentos: r.departamentos })
+  const devolver = d.aberta !== null && d.aberta.situacao !== "rascunho" && atinge(d.aberta)
+  return { atingido: d.vigente ? atinge(d.vigente) || devolver : devolver, devolver }
+}
+
+/** Código pelas regras novas com o MESMO número: a cadeia nunca numera (null = uma pessoa define). */
+export function codigoNaCadeia(r: RegrasDocumentos, tipo: TipoControlado, departamentos: string[], numero: number | null): string | null {
+  const p = prefixoCodigo(r, tipo, departamentos)
+  return p.erro !== undefined || numero === null ? null : comNumero(r, p.prefixo, numero)
+}
+
+/** O documento pede a confirmação de leitura? */
+export function exigeCiencia(r: RegrasDocumentos, d: { tipo: string | null; marcado: boolean }): boolean {
+  return d.marcado || r.ciencia.tipos.some((t) => t === d.tipo)
 }
 
 /** Data (AAAA-MM-DD) somada de dias ou meses; fim de mês não transborda. */

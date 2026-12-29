@@ -198,12 +198,31 @@ erDiagram
     uuid versao_id FK
     uuid usuario_id FK
   }
+  fa_documentos_cadeia_itens {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid cadeia_id FK
+    uuid documento_id FK
+    uuid versao_id FK
+  }
+  fa_documentos_cadeias {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid config_id FK
+    uuid norteador_versao_id FK
+  }
   fa_documentos_categorias {
     uuid id PK
   }
   fa_documentos_categorias_junction {
     uuid documento_id PK,FK
     uuid categoria_id PK,FK
+  }
+  fa_documentos_ciencias {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid usuario_id FK
   }
   fa_documentos_citacoes {
     uuid id PK
@@ -270,6 +289,7 @@ erDiagram
     uuid norteador_versao_id FK
     uuid elaborado_por FK
     uuid enviado_por FK
+    uuid leitura_versao_id FK
   }
   fa_documentos_versao_departamentos {
     uuid id PK
@@ -366,8 +386,15 @@ erDiagram
   fa_documentos_assinaturas }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_autores }o--o| usuarios : "usuario_id"
   fa_documentos_autores }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_cadeia_itens }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_cadeia_itens }o--|| fa_documentos_cadeias : "cadeia_id,emp_proprietaria_id"
+  fa_documentos_cadeia_itens }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_cadeias }o--|| fa_documentos_config : "config_id,emp_proprietaria_id"
+  fa_documentos_cadeias }o--|| fa_documentos_versao : "norteador_versao_id,emp_proprietaria_id"
   fa_documentos_categorias_junction }o--|| fa_documentos : "documento_id"
   fa_documentos_categorias_junction }o--|| fa_documentos_categorias : "categoria_id"
+  fa_documentos_ciencias }o--o| usuarios : "usuario_id"
+  fa_documentos_ciencias }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_citacoes }o--o| usuarios : "incluido_por"
   fa_documentos_citacoes }o--|| acordo_coletivo : "acordo_id,emp_proprietaria_id"
   fa_documentos_citacoes }o--|| fa_documentos_partes : "versao_id,parte_chave"
@@ -393,6 +420,7 @@ erDiagram
   fa_documentos_versao }o--o| usuarios : "enviado_por"
   fa_documentos_versao }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_versao }o--|| fa_documentos_config : "config_id,emp_proprietaria_id"
+  fa_documentos_versao }o--|| fa_documentos_versao : "leitura_versao_id,emp_proprietaria_id"
   fa_documentos_versao }o--|| fa_documentos_versao : "norteador_versao_id,emp_proprietaria_id"
   fa_documentos_versao_departamentos }o--|| empresa_departamentos : "departamento_id,emp_proprietaria_id"
   fa_documentos_versao_departamentos }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"

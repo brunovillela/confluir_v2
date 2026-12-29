@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 
 import { requirePermissao } from "@/lib/auth"
 import type { EstadoForm } from "@/lib/contas"
+import { repetirItem } from "@/lib/db/documentos-cadeia"
 import { controleAtivo } from "@/lib/db/documentos-controlados"
 import {
   abrirConfiguracao,
@@ -124,6 +125,15 @@ export async function retirarSubstitutoAction(_prev: EstadoForm, formData: FormD
   if (erro) return { erro }
   revalidar()
   return { ok: "Substituição retirada." }
+}
+
+export async function repetirItemAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const { erro: recusa } = await gestor()
+  if (recusa) return { erro: recusa }
+  const { erro } = await repetirItem(texto(formData, "id"))
+  if (erro) return { erro }
+  revalidar()
+  return { ok: "O sistema vai tentar de novo." }
 }
 
 export async function criarFormulariosAction(): Promise<EstadoForm> {

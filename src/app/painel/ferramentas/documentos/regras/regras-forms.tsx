@@ -273,6 +273,27 @@ export function EtapaForm(props: {
               ))}
             </div>
           </Grupo>
+          <Grupo titulo="Tipos que pedem a confirmação de leitura">
+            <p className="text-muted-foreground text-sm">
+              Opcional. Nos tipos marcados, os funcionários confirmam que leram o documento em Meu perfil → Documentos. A gestão também pode pedir a
+              confirmação só em alguns documentos.
+            </p>
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {TIPOS_COM_SIGLA.map((t) => (
+                <label key={t} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="ciencia" value={t} defaultChecked={r.ciencia.tipos.includes(t)} className="accent-primary size-4" />
+                  {rotuloTipo(t)}
+                </label>
+              ))}
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="ciencia_quem">Quem confirma a leitura</Label>
+              <SelectNativo id="ciencia_quem" name="ciencia_quem" defaultValue={r.ciencia.quem}>
+                <option value="departamentos">Quem trabalha nos departamentos do documento</option>
+                <option value="todos">Todos que podem consultar o documento</option>
+              </SelectNativo>
+            </div>
+          </Grupo>
           <div className="grid gap-1.5">
             <Label htmlFor="departamento_formularios">Departamento responsável pelos formulários padrão *</Label>
             <SelectNativo id="departamento_formularios" name="departamento_formularios" required defaultValue={r.departamentoFormularios ?? ""}>

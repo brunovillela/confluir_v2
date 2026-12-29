@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { requirePermissao } from "@/lib/auth"
 import { obterDocumento } from "@/lib/db/documentos"
 import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
+import { rascunhoDaCadeia } from "@/lib/db/documentos-cadeia"
 import { aprovadorDaRevisao, departamentosParaDocumento, obterRevisao } from "@/lib/db/documentos-controlados"
 import { recusaDeEditar } from "@/lib/db/documentos-controlados"
 import { regrasEmVigor, resumoDaMudanca, regrasDaRevisao } from "@/lib/db/documentos-regras"
@@ -34,7 +35,12 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
   if (!doc) notFound()
   if (!aberta || (await recusaDeEditar(id, String(sessao.usuario.id), { edita, gestao }))) redirect(aqui)
 
-  const [r, quem, vigor] = await Promise.all([obterRevisao(aberta.id), aprovadorDaRevisao(id), regrasEmVigor()])
+  const [r, quem, vigor, cadeia] = await Promise.all([
+    obterRevisao(aberta.id),
+    aprovadorDaRevisao(id),
+    regrasEmVigor(),
+    rascunhoDaCadeia(aberta.id),
+  ])
   if (!r) notFound()
   const regras = vigor?.regras ?? REGRAS_PADRAO
   const antigas = !r.norteador && vigor !== null && r.configId !== vigor.configId
@@ -54,6 +60,7 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
       if (!p.omitida && !usadas.has(p.chave))
         faltas.push(`${p.titulo}: a entidade não usa mais esta parte. Passe o texto para outra e marque como não aplicável.`)
   }
+  const novas = r.partes.filter((p) => cadeia?.novas.includes(p.chave)).map((p) => p.titulo)
   const a = quem?.aprovador
   const devolucao = r.decisoes[0]?.decisao === "devolvida" ? r.decisoes[0] : null
   const nova = !doc.versoes.some((v) => v.situacao === "vigente")
@@ -103,6 +110,24 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
         <Alert variant="warning">
           <AlertDescription>
             {devolucao.quem ?? "Quem aprova"} devolveu para ajuste: {devolucao.motivo}
+          </AlertDescription>
+        </Alert>
+      )}
+      {cadeia && !antigas && (
+        <Alert variant={cadeia.aviso || cadeia.mantidas.length > 0 ? "warning" : "default"}>
+          <AlertDescription className="grid gap-1">
+            <span>
+              O sistema ajustou este rascunho porque as regras dos documentos mudaram. Confira e envie para aprovação: o envio registra que você
+              verificou.
+            </span>
+            {novas.length > 0 && <span>Partes novas, com texto sugerido ou a preencher: {novas.join(", ")}.</span>}
+            {cadeia.mantidas.length > 0 && (
+              <span>
+                As regras não usam mais {cadeia.mantidas.length === 1 ? "esta parte" : "estas partes"}, mas alguém já tinha escrito:{" "}
+                {cadeia.mantidas.join(", ")}. O texto foi mantido para você decidir.
+              </span>
+            )}
+            {cadeia.aviso && <span>{cadeia.aviso}</span>}
           </AlertDescription>
         </Alert>
       )}

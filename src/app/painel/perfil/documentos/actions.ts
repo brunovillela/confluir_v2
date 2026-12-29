@@ -5,7 +5,9 @@ import { redirect } from "next/navigation"
 
 import { requireSessaoPainel } from "@/lib/auth"
 import type { EstadoForm } from "@/lib/contas"
-import { assinarRevisao, decidirRevisao, tornarObsoleto } from "@/lib/db/documentos-controlados"
+import { versaoParaAbrir } from "@/lib/db/documentos-acesso"
+import { confirmarLeitura } from "@/lib/db/documentos-ciencia"
+import { aprovarEmLote, assinarRevisao, decidirRevisao, tornarObsoleto } from "@/lib/db/documentos-controlados"
 
 /** Quem aprova pode não ter a área Documentos: a decisão mora no Meu perfil. */
 
@@ -35,6 +37,33 @@ export async function assinarRevisaoAction(_prev: EstadoForm, formData: FormData
   if (erro) return { erro }
   revalidar()
   redirect("/painel/perfil/documentos?decisao=assinada")
+}
+
+export async function confirmarLeituraAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const sessao = await requireSessaoPainel()
+  const versaoId = texto(formData, "versao_id")
+  const v = await versaoParaAbrir(sessao, { versaoId })
+  if (!v?.controlado) return { erro: "Documento não encontrado." }
+  const { erro } = await confirmarLeitura(versaoId, texto(formData, "hash"), String(sessao.usuario.id))
+  if (erro) return { erro }
+  revalidar()
+  redirect("/painel/perfil/documentos?decisao=lida")
+}
+
+export type EstadoLote = { erro?: string }
+
+export async function aprovarEmLoteAction(_prev: EstadoLote, formData: FormData): Promise<EstadoLote> {
+  const sessao = await requireSessaoPainel()
+  const itens = formData.getAll("revisao").map((x) => {
+    const [versaoId, hash] = String(x).split(":")
+    return { versaoId, hash: hash ?? "" }
+  })
+  const r = await aprovarEmLote(itens, String(sessao.usuario.id))
+  if (r.erro) return { erro: r.erro }
+  revalidar()
+  if (r.recusas.length === 0) redirect("/painel/perfil/documentos?decisao=lote")
+  const aprovadas = r.aprovadas === 0 ? "Nenhum documento aprovado." : r.aprovadas === 1 ? "1 documento aprovado." : `${r.aprovadas} documentos aprovados.`
+  return { erro: `${aprovadas} Não foi possível aprovar: ${r.recusas.join(" ")}` }
 }
 
 export async function aprovarRevisaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {

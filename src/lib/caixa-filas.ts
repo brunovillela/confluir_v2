@@ -218,9 +218,16 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
   {
     id: "documentos",
     nome: "Documentos",
-    descricao: "Documentos controlados esperando a gestão confirmar o número.",
-    filas: ["documentos_numero"],
+    descricao: "Número a confirmar e revisão em cadeia que parou.",
+    filas: ["documentos_numero", "documentos_cadeia"],
     acesso: ["ferramentas_documentos_gestao"],
+  },
+  {
+    id: "documentos_revisao",
+    nome: "Documentos — verificação",
+    descricao: "Rascunhos criados pela mudança das regras, para conferir e enviar.",
+    filas: ["documentos_verificar"],
+    acesso: ["ferramentas_documentos_edicao"],
   },
   {
     id: "sistema_anomalias",
@@ -285,6 +292,8 @@ export const NOMES_FILAS: Readonly<Record<string, string>> = {
   votacao_entrega_ruim: "Entrega do e-mail de voto",
   preventivas: "Revisões preventivas",
   documentos_numero: "Documentos aguardando número",
+  documentos_cadeia: "Revisão em cadeia parada",
+  documentos_verificar: "Documentos a verificar",
   anomalias_sugeridas: "Anomalias sugeridas",
   relatos_sistema: "Relatos sobre o sistema",
 }
@@ -310,6 +319,7 @@ export const FONTES_PESSOAIS: ReadonlySet<string> = new Set([
   "coord_ponto_justificativas",
   "coord_ponto_compensacoes",
   "documentos_aprovar",
+  "documentos_ler",
 ])
 
 /**

@@ -197,7 +197,8 @@ export async function mudarVersaoAction(_prev: EstadoForm, formData: FormData): 
 export async function definirExibicaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
   const { id, usuarioId, erro: recusa } = await gestorDo(formData)
   if (recusa) return { erro: recusa }
-  const campo = texto(formData, "campo") === "restrito" ? "restrito" : "visivel_perfil"
+  const pedido = texto(formData, "campo")
+  const campo = pedido === "restrito" || pedido === "exige_ciencia" ? pedido : "visivel_perfil"
   const { erro } = await definirExibicao(id, campo, texto(formData, "ligado") === "1", usuarioId)
   if (erro) return { erro }
   revalidar(id)

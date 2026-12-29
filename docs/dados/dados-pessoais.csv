@@ -598,6 +598,8 @@ modulo,tabela,coluna,categoria,titulares,descricao
 "compras","fa_documentos_assinaturas","em_nome_de","identificacao","diretores","Titular substituído, quando quem assinou foi o substituto."
 "compras","fa_documentos_autores","","identificacao","funcionarios,diretores","Quem mexeu em cada revisão controlada; nenhum deles a aprova. Só recebe acréscimo."
 "compras","fa_documentos_autores","usuario_id","identificacao","funcionarios,diretores","Autor."
+"compras","fa_documentos_ciencias","","identificacao","usuarios","Ciência de leitura: quem confirmou ter lido cada revisão. Só recebe acréscimo."
+"compras","fa_documentos_ciencias","usuario_id","identificacao","usuarios","Quem leu."
 "compras","fa_documentos_citacoes","","identificacao","usuarios","Em que cada parte da revisão se apoia. Congela com a revisão."
 "compras","fa_documentos_citacoes","incluido_por","identificacao","usuarios","Quem salvou a parte com a referência; na lei ou norma, quem a conferiu."
 "compras","fa_documentos_eventos","","identificacao","funcionarios,diretores","Histórico de cada documento; só recebe acréscimo."

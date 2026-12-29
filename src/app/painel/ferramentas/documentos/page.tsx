@@ -45,6 +45,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
     ...(controlados
       ? [
           { chave: "elaboracao" as const, rotulo: "Em elaboração" },
+          ...(edita && config?.vigente ? [{ chave: "verificar" as const, rotulo: "A verificar" }] : []),
           // Fila da gestão (Caixa de entrada), quando a regra deixa o número com ela.
           ...(gestao && config?.vigente?.regras.codigo.confirma === "gestao" ? [{ chave: "numero" as const, rotulo: "Aguardando número" }] : []),
           { chave: "aprovacao" as const, rotulo: "Aguardando aprovação" },
@@ -135,6 +136,12 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
       )}
 
       <AbasLink rotulo="Situação dos documentos" abas={abas.map((a) => ({ href: hrefAba(a.chave), rotulo: a.rotulo, ativo: a.chave === aba }))} />
+
+      {aba === "verificar" && (
+        <p className="text-muted-foreground text-sm">
+          As regras mudaram, e o sistema preparou estes rascunhos. Abra cada um, confira e envie para aprovação.
+        </p>
+      )}
 
       <form className="flex flex-wrap items-center gap-2" action={BASE}>
         {aba !== "vigentes" && <input type="hidden" name="aba" value={aba} />}
