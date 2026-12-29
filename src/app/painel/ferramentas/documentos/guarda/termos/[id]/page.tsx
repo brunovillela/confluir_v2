@@ -51,8 +51,8 @@ export default async function TermoPage({ params }: { params: Promise<{ id: stri
         <Alert variant="warning">
           <AlertDescription className="grid justify-items-start gap-2">
             <p>
-              {faltam === 1 ? "1 arquivo ainda não foi apagado" : `${faltam} arquivos ainda não foram apagados`}. Eles já não abrem, e o sistema tenta de novo todo
-              dia.
+              {faltam === 1 ? "1 arquivo ainda não foi apagado, mas já não abre" : `${faltam} arquivos ainda não foram apagados, mas já não abrem`}. O sistema tenta de novo
+              todo dia.
             </p>
             <AcaoDocumento acao={apagarDeNovoAction} campos={{ termo_id: termo.id }} rotulo="Tentar agora" icone={<RotateCw />} />
           </AlertDescription>
