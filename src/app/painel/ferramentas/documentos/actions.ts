@@ -26,6 +26,7 @@ import { acessoAoDocumento, versaoDoDocumento } from "@/lib/db/documentos-acesso
 import { alcanceDe } from "@/lib/db/documentos-base"
 import type { AlcanceDasFontes } from "@/lib/documentos-base"
 import { acompanharTreinamento, treinamentoDaEspecificacao } from "@/lib/db/documentos-especificacao"
+import { lerGuarda } from "@/lib/documentos-guarda"
 import { conferirFonte } from "@/lib/db/documentos-fontes"
 import { sugerirParte, type SugestaoDaParte } from "@/lib/db/documentos-assistente"
 import {
@@ -60,6 +61,7 @@ function ouNull(v: string): string | null {
 function revalidar(id?: string) {
   revalidatePath(BASE)
   revalidatePath(`${BASE}/categorias`)
+  revalidatePath(`${BASE}/guarda`)
   revalidatePath("/painel/perfil/documentos")
   if (id) {
     revalidatePath(`${BASE}/${id}`)
@@ -393,7 +395,9 @@ export async function descartarRascunhoAction(_prev: EstadoForm, formData: FormD
 
 export async function criarCategoriaAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
   await requirePermissao(GESTAO)
-  const { erro } = await criarCategoriaDocumento(texto(formData, "nome"))
+  const g = lerGuarda(texto(formData, "guarda"), texto(formData, "guarda_numero"), texto(formData, "guarda_unidade"))
+  if ("erro" in g) return g
+  const { erro } = await criarCategoriaDocumento(texto(formData, "nome"), g.guarda)
   if (erro) return { erro }
   revalidar()
   return { ok: "Categoria criada." }
@@ -403,7 +407,9 @@ export async function atualizarCategoriaAction(_prev: EstadoForm, formData: Form
   await requirePermissao(GESTAO)
   const id = texto(formData, "categoria_id")
   if (!id) return { erro: "Categoria inválida." }
-  const { erro } = await atualizarCategoriaDocumento(id, texto(formData, "nome"))
+  const g = lerGuarda(texto(formData, "guarda"), texto(formData, "guarda_numero"), texto(formData, "guarda_unidade"))
+  if ("erro" in g) return g
+  const { erro } = await atualizarCategoriaDocumento(id, texto(formData, "nome"), g.guarda)
   if (erro) return { erro }
   revalidar()
   return { ok: "Categoria atualizada." }

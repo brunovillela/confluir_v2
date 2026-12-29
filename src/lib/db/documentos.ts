@@ -5,6 +5,7 @@ import { hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@
 import { documentosAutorizados, documentosAVerificar, documentosSemNumero, revisoesAbertas } from "@/lib/db/documentos-acesso"
 import { documentosComFonteAlterada } from "@/lib/db/documentos-fontes"
 import { SITUACOES_ABERTAS, valeDesde, type SituacaoDocumento, type SituacaoVersao } from "@/lib/documentos-constantes"
+import type { Guarda } from "@/lib/documentos-guarda"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -20,7 +21,8 @@ import { casaBusca } from "@/lib/texto"
  * CONTROLADO (texto por partes, aprovação e revisões), em
  * documentos-controlados.ts. Uma versão está vigente por vez; quem decide a
  * situação é o banco (gatilho na inclusão e funções fa_documento_*), nunca a
- * data de envio. Nada se apaga: a versão sai de uso, o documento é arquivado.
+ * data de envio. A versão sai de uso e o documento é arquivado; só o arquivo com o
+ * prazo de guarda vencido pode ser apagado, com termo (documentos-guarda.ts).
  *
  * Quem abre cada documento (inclusive os restritos): documentos-acesso.ts.
  *
@@ -248,6 +250,8 @@ export type VersaoDocumento = {
   codigo: string | null
   motivo: string | null
   temArquivo: boolean
+  /** Termo que autorizou apagar o arquivo desta versão. */
+  descarteId: string | null
   vigenciaInicio: string | null
   vigenciaTermino: string | null
   semVigencia: boolean
@@ -293,7 +297,7 @@ export async function obterDocumento(id: string): Promise<DetalheDocumento | nul
     admin
       .from("fa_documentos_versao")
       .select(
-        "id, nome, situacao, revisao, codigo, motivo, arquivo_url, vigencia_inicio, vigencia_termino, sem_vigencia, vigente_desde, encerrada_em, created_at"
+        "id, nome, situacao, revisao, codigo, motivo, arquivo_url, descarte_id, vigencia_inicio, vigencia_termino, sem_vigencia, vigente_desde, encerrada_em, created_at"
       )
       .eq("documento_id", id)
       .order("created_at", { ascending: false }),
@@ -326,7 +330,8 @@ export async function obterDocumento(id: string): Promise<DetalheDocumento | nul
       revisao: typeof v.revisao === "number" ? v.revisao : null,
       codigo: texto(v.codigo),
       motivo: texto(v.motivo),
-      temArquivo: Boolean(texto(v.arquivo_url)),
+      temArquivo: Boolean(texto(v.arquivo_url)) && !v.descarte_id,
+      descarteId: texto(v.descarte_id),
       vigenciaInicio: texto(v.vigencia_inicio),
       vigenciaTermino: texto(v.vigencia_termino),
       semVigencia: v.sem_vigencia === true,
@@ -731,8 +736,11 @@ export async function documentosParaMeuPerfil(usuarioId: string): Promise<Docume
 export type CategoriaDocumento = {
   id: string
   nome: string | null
+  guarda: Guarda
   usos: number
 }
+
+const colunasDaGuarda = (g: Guarda) => ({ guarda: g?.tipo ?? null, guarda_meses: g?.tipo === "prazo" ? g.meses : null })
 
 /** Categorias do tenant com a contagem de documentos que as usam. */
 export async function listarCategoriasDocumentosComUso(): Promise<
@@ -742,7 +750,7 @@ export async function listarCategoriasDocumentosComUso(): Promise<
   const empId = await tenantAtual()
   const catRes = await admin
     .from("fa_documentos_categorias")
-    .select("id, nome")
+    .select("id, nome, guarda, guarda_meses")
     .eq("emp_proprietaria_id", empId)
     .order("nome", { ascending: true })
   // Uso de cada categoria contado no banco (ler a junção inteira parava no
@@ -760,18 +768,21 @@ export async function listarCategoriasDocumentosComUso(): Promise<
   return (catRes.data ?? []).map((c) => ({
     id: c.id as string,
     nome: texto(c.nome),
+    guarda: c.guarda === "permanente" ? { tipo: "permanente" } : c.guarda === "prazo" ? { tipo: "prazo", meses: Number(c.guarda_meses) } : null,
     usos: usos.get(c.id as string) ?? 0,
   }))
 }
 
 export async function criarCategoriaDocumento(
-  nome: string
+  nome: string,
+  guarda: Guarda = null
 ): Promise<{ erro?: string }> {
   const limpo = nome.trim()
   if (!limpo) return { erro: "Informe o nome da categoria." }
   const admin = await createAdminClient()
   const { error } = await admin.from("fa_documentos_categorias").insert({
     nome: limpo,
+    ...colunasDaGuarda(guarda),
     emp_proprietaria_id: await tenantAtual(),
   })
   if (error) return { erro: `Não foi possível criar: ${mensagemErro(error)}` }
@@ -780,14 +791,15 @@ export async function criarCategoriaDocumento(
 
 export async function atualizarCategoriaDocumento(
   id: string,
-  nome: string
+  nome: string,
+  guarda: Guarda
 ): Promise<{ erro?: string }> {
   const limpo = nome.trim()
   if (!limpo) return { erro: "Informe o nome da categoria." }
   const admin = await createAdminClient()
   const { error } = await admin
     .from("fa_documentos_categorias")
-    .update({ nome: limpo, modified_at: new Date().toISOString() })
+    .update({ nome: limpo, ...colunasDaGuarda(guarda), modified_at: new Date().toISOString() })
     .eq("id", id)
     .eq("emp_proprietaria_id", await tenantAtual())
   if (error) return { erro: `Não foi possível salvar: ${mensagemErro(error)}` }

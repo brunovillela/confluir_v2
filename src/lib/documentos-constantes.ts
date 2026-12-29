@@ -157,6 +157,8 @@ export const ROTULO_EVENTO: Record<string, string> = {
   ciencia_exigida: "Confirmação de leitura ligada",
   ciencia_dispensada: "Confirmação de leitura desligada",
   descartado: "Rascunho descartado",
+  incluido_em_lote: "Arquivo incluído pelo envio de vários documentos",
+  arquivo_eliminado: "Arquivo descartado depois do prazo de guarda",
   cancelado: "Documento cancelado",
   obsoleto: "Tornado obsoleto",
   arquivado: "Arquivado",

@@ -354,6 +354,8 @@ export type VersaoAcessivel = {
   documentoId: string
   controlado: boolean
   arquivo: string | null
+  /** O arquivo saiu pelo descarte autorizado. */
+  descartada: boolean
   situacao: string
 }
 
@@ -368,7 +370,7 @@ export async function versaoParaAbrir(
 ): Promise<VersaoAcessivel | null> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
-  const colunas = "id, documento_id, situacao, arquivo_url, elaborado_por, enviado_por"
+  const colunas = "id, documento_id, situacao, arquivo_url, descarte_id, elaborado_por, enviado_por"
   const base = admin.from("fa_documentos_versao").select(colunas).eq("emp_proprietaria_id", emp)
   const { data: v, error } = await (
     "versaoId" in alvo ? base.eq("id", alvo.versaoId) : base.eq("documento_id", alvo.documentoId).eq("situacao", "vigente")
@@ -403,7 +405,8 @@ export async function versaoParaAbrir(
     id: String(v.id),
     documentoId: String(d.id),
     controlado: d.controlado === true,
-    arquivo: texto(v.arquivo_url),
+    arquivo: v.descarte_id ? null : texto(v.arquivo_url),
+    descartada: Boolean(v.descarte_id),
     situacao: String(v.situacao),
   }
 }

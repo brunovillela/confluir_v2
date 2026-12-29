@@ -5,6 +5,8 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 import { avisar, type Destinatario } from "@/lib/db/avisos"
 import { hojeSP, lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
+import { apagarArquivosAutorizados } from "@/lib/db/documentos-guarda"
+import { limparLotesAntigos } from "@/lib/db/documentos-lote"
 import { documentosARevisar } from "@/lib/db/documentos-regras"
 import { somarDias } from "@/lib/db/ferias"
 import { FILTRO_NAO_PAGA_NO_ATO, SITUACOES_ABERTAS } from "@/lib/db/financeiro"
@@ -849,6 +851,10 @@ export async function enviarResumoVencimentos(tenantId: string): Promise<{ grupo
   // Versões de documento programadas para começar até hoje passam a valer antes do resumo.
   const { error: erroProgramadas } = await svc.rpc("fa_documentos_ativar_programadas", { p_emp: tenantId })
   if (erroProgramadas) console.error("vencimentos: versões programadas", erroProgramadas)
+  // Arquivos de descarte autorizado que falharam ao sair e envios em lote abandonados.
+  await Promise.all([apagarArquivosAutorizados(svc, tenantId), limparLotesAntigos(svc, tenantId)]).catch((e) =>
+    console.error("vencimentos: arquivos de documentos", e)
+  )
   const grupos = await vencimentosDoTenant(tenantId)
   if (grupos.length === 0) return { grupos: 0, pessoas: 0, resumos: 0 }
   const contexto = await contextoDoTenant(tenantId, svc)

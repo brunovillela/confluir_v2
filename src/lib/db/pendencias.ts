@@ -10,6 +10,7 @@ import { alcadaDoUsuario } from "@/lib/db/compras"
 import { hojeSP } from "@/lib/db/comum"
 import { contarCadeiaParada, contarParaAprovar, documentosAVerificar, documentosSemNumero } from "@/lib/db/documentos-acesso"
 import { leiturasPendentes } from "@/lib/db/documentos-ciencia"
+import { contarGuardaVencida } from "@/lib/db/documentos-guarda"
 import { documentosComFonteAlterada } from "@/lib/db/documentos-fontes"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
@@ -1289,6 +1290,22 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
           return null
         }),
     })
+    if (amb.usuarioId) {
+      const uid = amb.usuarioId
+      fontes.push({
+        chave: "documentos_guarda",
+        titulo: "Arquivos com prazo de guarda vencido",
+        descricao: "Decida se podem ser apagados",
+        href: "/painel/ferramentas/documentos/guarda",
+        tabela: "fa_documentos_versao",
+        montar: head,
+        contarCom: () =>
+          contarGuardaVencida(client, emp, uid).catch((e) => {
+            console.error("pendências: prazo de guarda vencido", e)
+            return null
+          }),
+      })
+    }
   }
 
   const limite = dataLimiteParada()

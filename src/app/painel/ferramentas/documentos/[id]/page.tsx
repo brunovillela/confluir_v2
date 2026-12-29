@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Archive, ArchiveRestore, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Settings2, Undo2, X } from "lucide-react"
+import { Archive, ArchiveRestore, CalendarClock, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Settings2, Undo2, X } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
 import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
@@ -33,6 +33,7 @@ import {
   recusaDeEditar,
 } from "@/lib/db/documentos-controlados"
 import { treinamentoDaEspecificacao } from "@/lib/db/documentos-especificacao"
+import { descarteSuspenso } from "@/lib/db/documentos-guarda"
 import { fontesAlteradas, type FonteAlterada } from "@/lib/db/documentos-fontes"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -52,6 +53,7 @@ import {
   retirarDaAprovacaoAction,
 } from "../actions"
 import { NumeroForm } from "../controlado-forms"
+import { liberarDescarteAction, suspenderDescarteAction } from "../guarda/actions"
 import { DocumentoForm, IncluirAcessoForm, NovaVersaoForm } from "../documento-forms"
 
 export const metadata: Metadata = { title: "Documento — Confluir" }
@@ -163,7 +165,7 @@ export default async function DocumentoPage({
   const programada = doc.versoes.find((v) => v.situacao === "programada")
   const anteriores = doc.versoes.filter((v) => v !== vigente && v !== aberta && v !== programada)
   const usuarioId = String(sessao.usuario.id)
-  const [tarefas, historico, quem, revisar, leitura, procedimento, mudancas, treinamento] = await Promise.all([
+  const [tarefas, historico, quem, revisar, leitura, procedimento, mudancas, treinamento, suspenso] = await Promise.all([
     tarefasDoProcedimento(id),
     historicoDoDocumento(id),
     aberta ? aprovadorDaRevisao(id) : null,
@@ -172,6 +174,7 @@ export default async function DocumentoPage({
     doc.controlado && !doc.norteador && vigente ? procedimentoDaRevisao(vigente.id) : null,
     doc.controlado && ativo && escreve ? createAdminClient().then(async (c) => fontesAlteradas(c, await tenantAtual(), id)) : [],
     doc.tipo === "especificacao_treinamento" ? treinamentoDaEspecificacao(id) : null,
+    gestao && !doc.controlado ? descarteSuspenso(id) : null,
   ])
   const minhaVez =
     aberta?.situacao === "em_aprovacao"
@@ -479,7 +482,15 @@ export default async function DocumentoPage({
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
                   {(doc.controlado || v.temArquivo) && <AbrirPdf versaoId={v.id} />}
-                  {edita && ativo && !doc.controlado && (
+                  {v.descarteId &&
+                    (gestao ? (
+                      <Link href={`${BASE}/guarda/termos/${v.descarteId}`} className="text-primary text-sm hover:underline">
+                        Arquivo descartado
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">Arquivo descartado</span>
+                    ))}
+                  {edita && ativo && !doc.controlado && !v.descarteId && (
                     <AcaoDocumento
                       acao={mudarVersaoAction}
                       campos={{ ...ids(v), acao: "valer" }}
@@ -522,6 +533,38 @@ export default async function DocumentoPage({
       {leitura && <Leitura q={leitura} />}
 
       {gestao && <QuemVe doc={doc} pedidaPeloTipo={leitura !== null && !doc.exigeCiencia} />}
+
+      {gestao && !doc.controlado && (
+        <GrupoColapsavel titulo="Guarda e descarte" descricao={suspenso ? "Descarte suspenso" : "Prazo pela categoria do documento"}>
+          <div className="grid justify-items-start gap-3 text-sm">
+            <p>
+              {suspenso
+                ? `Suspenso desde ${formatarData(suspenso.em)}: ${suspenso.motivo}`
+                : "Se o documento é prova num processo ou precisa ser mantido por outro motivo, suspenda o descarte. Os arquivos dele não poderão ser apagados."}
+            </p>
+            <div className="flex w-full flex-wrap gap-2">
+              {suspenso ? (
+                <AcaoDocumento
+                  key="liberar"
+                  acao={liberarDescarteAction}
+                  campos={{ documento_id: doc.id }}
+                  rotulo="Encerrar a suspensão"
+                  pergunta="Encerrar a suspensão? O prazo de guarda volta a valer para os arquivos deste documento."
+                />
+              ) : (
+                <AcaoDocumento
+                  key="suspender"
+                  acao={suspenderDescarteAction}
+                  campos={{ documento_id: doc.id }}
+                  rotulo="Suspender o descarte"
+                  icone={<CalendarClock />}
+                  motivo={{ rotulo: "Motivo", obrigatorio: true }}
+                />
+              )}
+            </div>
+          </div>
+        </GrupoColapsavel>
+      )}
 
       {historico.length > 0 && (
         <GrupoColapsavel titulo="Histórico" descricao="O que foi feito neste documento, por quem e quando">

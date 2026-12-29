@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FilePlus2, FileText, Library, Lock, Plus, Settings2, Tags } from "lucide-react"
+import { CalendarClock, FilePlus2, Files, FileText, Library, Lock, Plus, Settings2, Tags } from "lucide-react"
 
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
@@ -89,6 +89,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
               </Link>
             </Button>
           )}
+          {gestao && (
+            <Button variant="outline" asChild>
+              <Link href={`${BASE}/guarda`}>
+                <CalendarClock />
+                Guarda e descarte
+              </Link>
+            </Button>
+          )}
           {gestao && controlados && (
             <Button variant="outline" asChild>
               <Link href={`${BASE}/base`}>
@@ -110,6 +118,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
               <Link href={`${BASE}/novo?controlado=1`}>
                 <FilePlus2 />
                 Novo documento controlado
+              </Link>
+            </Button>
+          )}
+          {edita && (
+            <Button variant="outline" asChild>
+              <Link href={`${BASE}/lote`}>
+                <Files />
+                Enviar vários
               </Link>
             </Button>
           )}

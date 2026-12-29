@@ -4,7 +4,7 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 29/12/2026 — Treinamentos: turmas com ficha de presença e reciclagem; Atribuições: documentos da atividade
+## 29/12/2026 — Documentos: envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença
 
 ### Meu perfil
 
@@ -17,6 +17,11 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Treinamentos: o cadastro ganhou público-alvo, objetivos, conteúdo programático, metodologia e avaliação.
 - Treinamentos: cursos antigos que não apareciam no catálogo voltaram, com quem os fez. Se algum certificado deles estiver vencido, o aviso de vencimento passa a aparecer.
 - Atribuições e SST: cada atividade pode ter os documentos que dizem como fazê-la. Eles aparecem também na página do funcionário que a executa, sempre na versão vigente.
+
+### Ferramentas
+
+- Documentos → Enviar vários: guarde até 50 PDFs de uma vez. A IA lê cada um e sugere título, categoria e vigência; você confere antes de guardar. A renovação de um documento que já existe pode entrar como versão nova dele.
+- Documentos → Guarda e descarte: cada categoria pode ter um prazo de guarda para as versões antigas e os documentos arquivados. Vencido o prazo, quem cuida da área decide se o arquivo é apagado, e fica um termo com a lista, o motivo e quem autorizou. Sem prazo definido, nada vence.
 
 ## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário; Documentos: versão vigente, arquivamento e consulta em Meu perfil
 

@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-44 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+48 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -42,10 +42,14 @@
 | [fa_documentos_codigos](#fa_documentos_codigos) | — | Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados. |
 | [fa_documentos_config](#fa_documentos_config) | — | Regras da gestão documental da entidade, por versão. |
 | [fa_documentos_contadores](#fa_documentos_contadores) | — | Último número usado em cada sequência de códigos. |
+| [fa_documentos_descarte_itens](#fa_documentos_descarte_itens) | — | O que cada termo eliminou, com o prazo aplicado. |
+| [fa_documentos_descartes](#fa_documentos_descartes) | identificação | Termos de descarte: quem autorizou eliminar arquivos com o prazo de guarda vencido. Não se altera nem se apaga. |
 | [fa_documentos_eventos](#fa_documentos_eventos) | identificação | Histórico de cada documento; só recebe acréscimo. |
 | [fa_documentos_fonte_paginas](#fa_documentos_fonte_paginas) | identificação | Texto lido do PDF de uma versão, por página, para a Base de informações. Só é usado depois de conferido. |
 | [fa_documentos_fontes](#fa_documentos_fontes) | identificação | Base de informações: documentos, acordos e deliberações que a gestão escolheu para o assistente de redação consultar. Só a ligação, sem cópi… |
 | [fa_documentos_fontes_conferidas](#fa_documentos_fontes_conferidas) | identificação | Mudança de fonte que uma pessoa conferiu e que não altera o documento. |
+| [fa_documentos_lote_itens](#fa_documentos_lote_itens) | — | PDFs do envio em lote, com a sugestão a conferir. |
+| [fa_documentos_lotes](#fa_documentos_lotes) | identificação | Envio de vários PDFs de uma vez, até a pessoa conferir. Sai sozinho depois de 30 dias. |
 | [fa_documentos_partes](#fa_documentos_partes) | — | Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…). |
 | [fa_documentos_substitutos](#fa_documentos_substitutos) | identificação | Substituto de quem aprova documentos, por período. |
 | [fa_documentos_versao](#fa_documentos_versao) | — | Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigente por documento. |
@@ -974,8 +978,12 @@ Categorias dos documentos institucionais, migradas do Bubble.
 | `emp_proprietaria_id` | uuid | sim |  |  |  |  |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `modified_at` | timestamp with time zone | sim |  |  |  |  |
+| `guarda` | text | sim |  |  |  | Prazo de guarda do arquivo fora de uso: prazo, permanente ou vazio (não definido, nunca vence). |
+| `guarda_meses` | integer | sim |  |  |  | Meses de guarda, contados do fim do uso. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `fa_documentos_categorias_guarda_check` `CHECK ((((guarda IS NULL) AND (guarda_meses IS NULL)) OR ((guarda = 'permanente'::text) AND (guarda_meses IS NULL)) OR ((guarda = 'prazo'::text) AND (guarda_meses IS NOT NULL) AND ((guarda_meses >= 1) AND (guarda_meses <= 1200)))))`
 
 Índices: `fa_documentos_categorias_bubble_id_key`, `fa_documentos_categorias_pkey`
 
@@ -1115,6 +1123,57 @@ Checks: `fa_documentos_config_situacao_check` `CHECK ((situacao = ANY (ARRAY['ra
 
 Índices: `fa_documentos_contadores_pkey`, `fa_documentos_contadores_serie_uk`
 
+## fa_documentos_descarte_itens
+
+O que cada termo eliminou, com o prazo aplicado.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `termo_proteger` → `fa_documentos_descarte_proteger`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `descarte_id` | uuid | não |  |  |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `titulo` | text | não |  |  |  |  |
+| `versao` | text | sim |  |  |  |  |
+| `categorias` | text | não |  |  |  |  |
+| `prazo_meses` | integer | não |  |  |  |  |
+| `fim_em` | date | não |  |  |  | Fim do uso, de onde o prazo conta. |
+| `venceu_em` | date | não |  |  |  |  |
+| `arquivo_url` | text | não |  |  |  |  |
+| `apagado_em` | timestamp with time zone | sim |  |  |  | Quando o arquivo saiu do armazenamento; vazio = falta apagar. |
+
+Chaves estrangeiras compostas: `descarte_id, emp_proprietaria_id` → fa_documentos_descartes; `documento_id, emp_proprietaria_id` → fa_documentos; `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id)`
+
+Índices: `fa_documentos_descarte_itens_descarte_idx`, `fa_documentos_descarte_itens_pendentes_idx`, `fa_documentos_descarte_itens_pkey`, `fa_documentos_descarte_itens_versao_key`
+
+## fa_documentos_descartes
+
+Termos de descarte: quem autorizou eliminar arquivos com o prazo de guarda vencido. Não se altera nem se apaga.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `termo_proteger` → `fa_documentos_descarte_proteger`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `numero` | integer | não |  |  |  |  |
+| `motivo` | text | não |  |  |  |  |
+| `autorizado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem autorizou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (emp_proprietaria_id, numero)`
+
+Índices: `fa_documentos_descartes_id_emp_uidx`, `fa_documentos_descartes_numero_key`, `fa_documentos_descartes_pkey`
+
 ## fa_documentos_eventos
 
 Histórico de cada documento; só recebe acréscimo.
@@ -1217,6 +1276,53 @@ Chaves estrangeiras compostas: `documento_id, emp_proprietaria_id` → fa_docume
 
 Índices: `fa_documentos_fontes_conferidas_pkey`, `fa_documentos_fontes_conferidas_uk`
 
+## fa_documentos_lote_itens
+
+PDFs do envio em lote, com a sugestão a conferir.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `lote_id` | uuid | não |  |  |  |  |
+| `ordem` | integer | não |  |  |  |  |
+| `nome_arquivo` | text | não |  |  |  | Nome do arquivo enviado (texto livre). |
+| `caminho` | text | não |  |  |  | Onde o PDF espera no armazenamento. |
+| `situacao` | text | não | `'esperando'::text` |  |  | esperando, lendo, pronto, incluindo, incluido ou retirado. |
+| `reservado_em` | timestamp with time zone | sim |  |  |  | Quando a leitura ou a inclusão começou, para retomar a que parou. |
+| `sugestao` | jsonb | sim |  |  |  | Título, categorias, vigência e tipo que o arquivo parece ter. Apagada quando o arquivo é incluído. |
+| `aviso` | text | sim |  |  |  |  |
+| `documento_id` | uuid | sim |  | → fa_documentos (set null) |  | Documento criado (ou que recebeu a versão). |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `lote_id, emp_proprietaria_id` → fa_documentos_lotes
+
+Checks: `fa_documentos_lote_itens_situacao_check` `CHECK ((situacao = ANY (ARRAY['esperando'::text, 'lendo'::text, 'pronto'::text, 'incluindo'::text, 'incluido'::text, 'retirado'::text])))`
+
+Índices: `fa_documentos_lote_itens_caminho_uidx`, `fa_documentos_lote_itens_lote_idx`, `fa_documentos_lote_itens_pkey`
+
+## fa_documentos_lotes
+
+Envio de vários PDFs de uma vez, até a pessoa conferir. Sai sozinho depois de 30 dias.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `criado_por` | uuid | não |  | → usuarios (**cascade**) | identificação | Quem enviou; só essa pessoa vê o envio. |
+| `com_ia` | boolean | não | `true` |  |  | A pessoa pediu a sugestão da IA para título, categoria e vigência. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Índices: `fa_documentos_lotes_autor_idx`, `fa_documentos_lotes_id_emp_uidx`, `fa_documentos_lotes_pkey`
+
 ## fa_documentos_partes
 
 Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…).
@@ -1278,7 +1384,7 @@ Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigen
 
 - **LGPD:** nenhum dado pessoal
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `config_acompanha` → `fa_documentos_config_acompanha`, `set_emp_from_jwt` → `set_emp_from_jwt`, `versao_apos_apagar` → `fa_documentos_versao_apos_apagar`, `versao_preparar` → `fa_documentos_versao_preparar`, `versao_proteger` → `fa_documentos_versao_proteger`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `config_acompanha` → `fa_documentos_config_acompanha`, `set_emp_from_jwt` → `set_emp_from_jwt`, `versao_apos_apagar` → `fa_documentos_versao_apos_apagar`, `versao_descartada` → `fa_documentos_versao_descartada`, `versao_preparar` → `fa_documentos_versao_preparar`, `versao_proteger` → `fa_documentos_versao_proteger`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
@@ -1309,8 +1415,9 @@ Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigen
 | `hash_conteudo` | text | sim |  |  |  | Resumo SHA-256 do conteúdo enviado e aprovado. |
 | `numero` | integer | sim |  |  |  | Número sequencial usado no código, sem siglas nem zeros. Vazio quando o código veio de fora. |
 | `leitura_versao_id` | uuid | sim |  |  |  | Revisão cuja leitura vale para esta: a própria ou, se só o código mudou, a anterior com o mesmo texto. |
+| `descarte_id` | uuid | sim |  |  |  | Termo que eliminou o arquivo desta versão. O registro da versão fica. |
 
-Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `documento_id, emp_proprietaria_id` → fa_documentos; `leitura_versao_id, emp_proprietaria_id` → fa_documentos_versao; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
+Chaves estrangeiras compostas: `config_id, emp_proprietaria_id` → fa_documentos_config; `descarte_id, emp_proprietaria_id` → fa_documentos_descartes; `documento_id, emp_proprietaria_id` → fa_documentos; `leitura_versao_id, emp_proprietaria_id` → fa_documentos_versao; `norteador_versao_id, emp_proprietaria_id` → fa_documentos_versao
 
 Únicas: `UNIQUE (bubble_id)`
 

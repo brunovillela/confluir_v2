@@ -65,7 +65,7 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-29",
-    titulo: "Treinamentos: turmas com ficha de presença e reciclagem; Atribuições: documentos da atividade",
+    titulo: "Documentos: envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença",
     itens: [
       { modulo: "Meu perfil", texto: "Treinamentos: o quadro Próximas turmas mostra data, horário e local dos treinamentos em que você está inscrito." },
       { modulo: "Pessoal", texto: "Treinamentos: agora há turmas. Marque as datas, o local e quem conduz, inclua vários funcionários de uma vez, imprima a ficha de presença e, no fim, registre quem participou. O treinamento só conta para quem estava presente, e quem entra numa turma futura é avisado." },
@@ -73,6 +73,8 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Pessoal", texto: "Treinamentos: o cadastro ganhou público-alvo, objetivos, conteúdo programático, metodologia e avaliação." },
       { modulo: "Pessoal", texto: "Treinamentos: cursos antigos que não apareciam no catálogo voltaram, com quem os fez. Se algum certificado deles estiver vencido, o aviso de vencimento passa a aparecer." },
       { modulo: "Pessoal", texto: "Atribuições e SST: cada atividade pode ter os documentos que dizem como fazê-la. Eles aparecem também na página do funcionário que a executa, sempre na versão vigente." },
+      { modulo: "Ferramentas", texto: "Documentos → Enviar vários: guarde até 50 PDFs de uma vez. A IA lê cada um e sugere título, categoria e vigência; você confere antes de guardar. A renovação de um documento que já existe pode entrar como versão nova dele." },
+      { modulo: "Ferramentas", texto: "Documentos → Guarda e descarte: cada categoria pode ter um prazo de guarda para as versões antigas e os documentos arquivados. Vencido o prazo, quem cuida da área decide se o arquivo é apagado, e fica um termo com a lista, o motivo e quem autorizou. Sem prazo definido, nada vence." },
     ],
   },
   {

@@ -169,7 +169,7 @@ export default async function LgpdPage() {
                     {dados.bloqueios.map((b) => (
                       <TableRow key={b.id}>
                         <TableCell className="text-xs">
-                          {[b.cpf ? formatarCnpjCpf(b.cpf) : null, b.email, b.tabela && b.registroId ? `${b.tabela} ${b.registroId.slice(0, 8)}` : null].filter(Boolean).join(" · ")}
+                          {[b.cpf ? formatarCnpjCpf(b.cpf) : null, b.email, b.tabela && b.registroId ? `${b.tabela === "fa_documentos" ? "Documento de Ferramentas" : b.tabela} ${b.registroId.slice(0, 8)}` : null].filter(Boolean).join(" · ")}
                         </TableCell>
                         <TableCell className="max-w-80 text-xs whitespace-normal">{b.motivo}</TableCell>
                         <TableCell className="text-xs">{b.processo ?? "—"}</TableCell>

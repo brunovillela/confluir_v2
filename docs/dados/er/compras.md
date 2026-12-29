@@ -250,6 +250,18 @@ erDiagram
     uuid id PK
     uuid emp_proprietaria_id FK
   }
+  fa_documentos_descarte_itens {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid descarte_id FK
+    uuid documento_id FK
+    uuid versao_id FK
+  }
+  fa_documentos_descartes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid autorizado_por FK
+  }
   fa_documentos_eventos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -276,6 +288,17 @@ erDiagram
     uuid documento_id FK
     uuid usuario_id FK
   }
+  fa_documentos_lote_itens {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid lote_id FK
+    uuid documento_id FK
+  }
+  fa_documentos_lotes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid criado_por FK
+  }
   fa_documentos_partes {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -298,6 +321,7 @@ erDiagram
     uuid elaborado_por FK
     uuid enviado_por FK
     uuid leitura_versao_id FK
+    uuid descarte_id FK
   }
   fa_documentos_versao_departamentos {
     uuid id PK
@@ -412,6 +436,10 @@ erDiagram
   fa_documentos_citacoes }o--|| reuniao_deliberacao : "deliberacao_id,emp_proprietaria_id"
   fa_documentos_codigos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_config }o--o| usuarios : "criado_por"
+  fa_documentos_descarte_itens }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_descarte_itens }o--|| fa_documentos_descartes : "descarte_id,emp_proprietaria_id"
+  fa_documentos_descarte_itens }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_descartes }o--o| usuarios : "autorizado_por"
   fa_documentos_eventos }o--o| usuarios : "usuario_id"
   fa_documentos_eventos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_fonte_paginas }o--o| usuarios : "conferida_por"
@@ -422,6 +450,9 @@ erDiagram
   fa_documentos_fontes }o--|| reuniao_deliberacao : "deliberacao_id,emp_proprietaria_id"
   fa_documentos_fontes_conferidas }o--o| usuarios : "usuario_id"
   fa_documentos_fontes_conferidas }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_lote_itens }o--o| fa_documentos : "documento_id"
+  fa_documentos_lote_itens }o--|| fa_documentos_lotes : "lote_id,emp_proprietaria_id"
+  fa_documentos_lotes }o--|| usuarios : "criado_por"
   fa_documentos_partes }o--o| usuarios : "atualizado_por"
   fa_documentos_partes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_substitutos }o--o| usuarios : "criado_por"
@@ -431,6 +462,7 @@ erDiagram
   fa_documentos_versao }o--o| usuarios : "enviado_por"
   fa_documentos_versao }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_versao }o--|| fa_documentos_config : "config_id,emp_proprietaria_id"
+  fa_documentos_versao }o--|| fa_documentos_descartes : "descarte_id,emp_proprietaria_id"
   fa_documentos_versao }o--|| fa_documentos_versao : "leitura_versao_id,emp_proprietaria_id"
   fa_documentos_versao }o--|| fa_documentos_versao : "norteador_versao_id,emp_proprietaria_id"
   fa_documentos_versao_departamentos }o--|| empresa_departamentos : "departamento_id,emp_proprietaria_id"

@@ -7,7 +7,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { SelectNativo } from "@/components/ui/select-nativo"
 import type { CategoriaDocumento } from "@/lib/db/documentos"
+import { guardaEmTexto, type Guarda } from "@/lib/documentos-guarda"
 
 import {
   atualizarCategoriaAction,
@@ -17,6 +19,45 @@ import {
 import { confirmarEnvio } from "@/components/ui/confirmacao"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { EstadoVazio } from "@/components/estado-vazio"
+
+/** Por quanto tempo o arquivo fora de uso fica guardado. */
+function CamposGuarda({ id, guarda }: { id: string; guarda: Guarda }) {
+  const [tipo, setTipo] = useState<string>(guarda?.tipo ?? "")
+  const meses = guarda?.tipo === "prazo" ? guarda.meses : null
+  const emAnos = meses === null || meses % 12 === 0
+  return (
+    <>
+      <div className="grid gap-1.5">
+        <Label htmlFor={`guarda-${id}`}>Guarda dos arquivos fora de uso</Label>
+        <SelectNativo id={`guarda-${id}`} name="guarda" value={tipo} onChange={(e) => setTipo(e.target.value)} className="w-52">
+          <option value="">Prazo não definido</option>
+          <option value="prazo">Por um prazo</option>
+          <option value="permanente">Permanente</option>
+        </SelectNativo>
+      </div>
+      {tipo === "prazo" && (
+        <div className="grid gap-1.5">
+          <Label htmlFor={`guarda-numero-${id}`}>Prazo</Label>
+          <div className="flex gap-2">
+            <Input
+              id={`guarda-numero-${id}`}
+              name="guarda_numero"
+              type="number"
+              min={1}
+              required
+              defaultValue={meses === null ? "" : emAnos ? meses / 12 : meses}
+              className="w-20"
+            />
+            <SelectNativo name="guarda_unidade" aria-label="Unidade do prazo" defaultValue={emAnos ? "anos" : "meses"} className="w-24">
+              <option value="anos">anos</option>
+              <option value="meses">meses</option>
+            </SelectNativo>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
 
 export function NovaCategoria() {
   const [estado, formAction, pendente] = useActionState(criarCategoriaAction, {})
@@ -28,6 +69,7 @@ export function NovaCategoria() {
         <Label htmlFor="nome">Nova categoria</Label>
         <Input id="nome" name="nome" required placeholder="Ex.: Alvarás" className="w-64" />
       </div>
+      <CamposGuarda id="nova" guarda={null} />
       <Button type="submit" size="sm" disabled={pendente}>
         {pendente ? <Loader2 className="animate-spin" /> : <Plus />}
         Adicionar
@@ -76,7 +118,7 @@ function LinhaCategoria({ categoria }: { categoria: CategoriaDocumento }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{categoria.nome ?? "(sem nome)"}</span>
             <span className="text-muted-foreground text-xs">
-              {categoria.usos} documento{categoria.usos === 1 ? "" : "s"}
+              {categoria.usos} documento{categoria.usos === 1 ? "" : "s"} · {guardaEmTexto(categoria.guarda)}
             </span>
           </div>
           <div className="flex items-center gap-1">
@@ -120,6 +162,7 @@ function EditarCategoria({
           className="w-64"
         />
       </div>
+      <CamposGuarda id={categoria.id} guarda={categoria.guarda} />
       <Button type="submit" size="sm" disabled={pendente}>
         {pendente && <Loader2 className="animate-spin" />}
         Salvar

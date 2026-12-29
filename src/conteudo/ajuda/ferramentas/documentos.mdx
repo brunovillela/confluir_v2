@@ -1,9 +1,10 @@
 Os **documentos** são o repositório de arquivos da entidade (alvarás, estatuto,
 certidões, procedimentos), organizados por **categoria** e com **versões**. Cada
 documento tem uma versão **vigente**, a que está valendo, e guarda as anteriores.
-Nada é apagado: o que sai de uso fica arquivado.
+O que sai de uso fica arquivado. Só é apagado o arquivo com o **prazo de guarda** vencido,
+e com a autorização de quem cuida da área.
 
-<RequerPermissao>Documentos — consultar</RequerPermissao>, <RequerPermissao>Documentos — criar e editar</RequerPermissao> ou <RequerPermissao>Documentos — categorias, acesso e arquivamento</RequerPermissao>
+<RequerPermissao>Documentos — consultar</RequerPermissao>, <RequerPermissao>Documentos — criar e editar</RequerPermissao> ou <RequerPermissao>Documentos — categorias, acesso, arquivamento e descarte</RequerPermissao>
 
 **Onde fica:** **Ferramentas → Documentos**. O que cada permissão libera:
 
@@ -11,7 +12,7 @@ Nada é apagado: o que sai de uso fica arquivado.
 |---|---|
 | **Documentos — consultar** | Vê a lista, abre a versão vigente, as anteriores e os arquivados |
 | **Documentos — criar e editar** | Cria documentos, inclui versões e escolhe a que está valendo |
-| **Documentos — categorias, acesso e arquivamento** | Cuida das categorias, de quem vê cada documento e do arquivamento |
+| **Documentos — categorias, acesso, arquivamento e descarte** | Cuida das categorias, dos prazos de guarda, de quem vê cada documento, do arquivamento e do descarte |
 
 Quem já usava a área recebeu as três. Quem não tem nenhuma ainda pode abrir os
 documentos liberados em **Meu perfil → Documentos** e o procedimento das suas tarefas.
@@ -48,6 +49,35 @@ documentos liberados em **Meu perfil → Documentos** e o procedimento das suas 
   </Passo>
 </PassoAPasso>
 
+## Enviar vários de uma vez
+
+O botão **Enviar vários** guarda até 50 PDFs, de até 20 MB cada:
+
+<PassoAPasso>
+  <Passo titulo="Escolha os arquivos">
+    Selecione todos de uma vez e clique em **Enviar arquivos**. Com **Ler com a IA**
+    marcado, ela lê cada PDF e sugere título, categoria e vigência. Desmarque se houver
+    arquivo sigiloso: o conteúdo é enviado à IA para a leitura.
+  </Passo>
+  <Passo titulo="Confira cada um">
+    Abra o PDF, corrija o que for preciso e marque **Conferi este arquivo**. Em **Guardar
+    como**, escolha se ele é um **Documento novo** ou a nova versão de um que já existe.
+    Quando o título é igual ao de outro documento, a tela avisa.
+  </Passo>
+  <Passo titulo="Guarde">
+    **Guardar conferidos** leva os marcados para Documentos. **Não guardar** apaga o
+    arquivo do envio.
+  </Passo>
+</PassoAPasso>
+
+A IA só sugere: nada entra em Documentos sem a sua conferência. Ela escolhe entre as
+categorias que já existem e deixa a data em branco quando não a encontra no arquivo. Só
+você vê os seus envios. Para terminar depois, volte a **Enviar vários** e clique em
+**Continuar**. O que sobrar é apagado em 30 dias.
+
+Os arquivos entram sem controle de revisão. Se um deles parece uma política ou um
+procedimento, a tela avisa, e você pode criá-lo depois como documento controlado.
+
 ## Novas versões
 
 Na página do documento, abra **Adicionar nova versão**, escolha o PDF, informe o nome
@@ -73,6 +103,36 @@ uma nova versão.
 **Arquivar** tira o documento da lista, dos avisos de vencimento, de Meu perfil e da
 escolha de procedimentos. Ele fica na aba **Arquivados**, com quem arquivou, quando e
 o motivo, se informado. **Voltar a usar** desfaz.
+
+## Guarda e descarte
+
+O prazo de guarda diz por quanto tempo um arquivo **fora de uso** fica guardado. Ele é
+definido em **Categorias**: **Por um prazo**, **Permanente** ou **Prazo não definido**.
+Sem prazo definido, o arquivo nunca vence.
+
+- **O que entra:** versões anteriores e documentos arquivados. O que está em uso e os
+  documentos controlados ficam sempre de fora.
+- **De quando conta:** do dia em que a versão saiu de uso ou o documento foi arquivado, ou
+  do término da vigência, se for depois. Nas versões antigas, que não têm essa data, conta
+  da inclusão da versão seguinte.
+  Um arquivo antigo incluído hoje, com a vigência já encerrada há mais tempo que o prazo,
+  aparece como vencido no mesmo dia.
+- **Mais de uma categoria:** vale o prazo maior, e a guarda permanente prevalece.
+
+Vencido o prazo, o arquivo aparece em **Guarda e descarte** e na **Caixa de entrada** de
+quem cuida da área. Para descartar, abra e confira cada arquivo, marque os que podem sair,
+escreva o motivo, marque que está ciente e clique em **Descartar**.
+
+<Aviso tipo="atencao" titulo="Apagar é definitivo">
+  O arquivo não pode ser recuperado. O registro da versão continua no documento, e o
+  **termo de descarte** guarda o que foi apagado, o prazo aplicado, o motivo, a data e
+  quem autorizou. O termo não pode ser alterado.
+</Aviso>
+
+**Para impedir o descarte**, por exemplo quando o documento é prova num processo, abra o
+documento e use **Guarda e descarte → Suspender o descarte**, com o motivo. **Encerrar a
+suspensão** desfaz. Também não podem sair os arquivos que estão na Base de informações, os
+citados por um documento controlado e os restritos que você não pode abrir.
 
 ## Quem vê
 
@@ -115,7 +175,7 @@ destaca o que venceu ou vence em até 60 dias.
 
 O botão **Categorias** abre o cadastro: escreva em **Nova categoria** (por exemplo,
 "Alvarás") e clique em **Adicionar**. Na lista das existentes, **Editar** abre o campo **Nome** para
-renomear, e a lixeira exclui, com confirmação. Uma categoria em uso não pode ser
+renomear e o prazo de guarda dos arquivos fora de uso, e a lixeira exclui, com confirmação. Uma categoria em uso não pode ser
 excluída: a tela diz "Categoria em uso por N documento(s) — remova o vínculo antes de
 excluir." Abra cada documento, desmarque a categoria em **Editar** e tente de novo.
 
@@ -296,6 +356,12 @@ não encontrou. Nem a pergunta nem a resposta ficam guardadas.
   PDF antes.
 - **"O arquivo deve ter no máximo 20 MB."** Reduza o PDF (digitalização em
   resolução menor) e envie de novo.
+- **"Este arquivo mudou de situação" ou "já está sendo incluído".** O envio está aberto em
+  outra janela. Atualize a página.
+- **"A lista mudou: algum arquivo já não pode ser descartado."** Alguém voltou a usar o
+  documento, mudou o prazo ou suspendeu o descarte. Atualize a página e confira de novo.
+- **"O arquivo desta versão foi descartado depois do prazo de guarda."** Só o registro
+  ficou. Quem cuida da área vê o termo na página do documento.
 - **"O término da vigência é anterior ao início."** Confira as duas datas.
 - **"Categoria em uso por N documento(s)…"** Tire a categoria dos documentos que a
   usam e tente de novo.

@@ -17,6 +17,7 @@ export async function respostaDaVersao(v: VersaoAcessivel): Promise<Response> {
       },
     })
   }
+  if (v.descartada) return new Response("O arquivo desta versão foi descartado depois do prazo de guarda.", { status: 410 })
   const url = await urlArquivoDocumento(v.arquivo, 60)
   if (!url) return new Response("Este documento não tem arquivo.", { status: 404 })
   return new Response(null, { status: 302, headers: { location: url, "cache-control": "no-store" } })

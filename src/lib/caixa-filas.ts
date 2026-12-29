@@ -218,8 +218,8 @@ export const AREAS_CAIXA: readonly AreaCaixa[] = [
   {
     id: "documentos",
     nome: "Documentos",
-    descricao: "Número a confirmar e revisão em cadeia que parou.",
-    filas: ["documentos_numero", "documentos_cadeia"],
+    descricao: "Número a confirmar, revisão em cadeia que parou e arquivos com o prazo de guarda vencido.",
+    filas: ["documentos_numero", "documentos_cadeia", "documentos_guarda"],
     acesso: ["ferramentas_documentos_gestao"],
   },
   {
@@ -293,6 +293,7 @@ export const NOMES_FILAS: Readonly<Record<string, string>> = {
   preventivas: "Revisões preventivas",
   documentos_numero: "Documentos aguardando número",
   documentos_cadeia: "Revisão em cadeia parada",
+  documentos_guarda: "Arquivos com prazo de guarda vencido",
   documentos_verificar: "Documentos a verificar",
   documentos_fonte: "Documentos com fonte alterada",
   anomalias_sugeridas: "Anomalias sugeridas",

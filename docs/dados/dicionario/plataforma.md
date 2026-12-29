@@ -1130,7 +1130,7 @@ ACL plana por usuário: uma coluna booleana por área/ação do sistema, mais al
 | `gestao_sistema` | boolean | sim | `false` |  | nenhum | Gestão do sistema: inteligência artificial (chave, teto, módulos), integrações (API, webhooks, catracas) e a revisão de acessos. |
 | `custeio_institucional_todos` | boolean | sim | `false` |  | nenhum | Custeio institucional: ver os lançamentos de todos. Sem ela, quem lança vê só os custeios que cadastrou. |
 | `ferramentas_documentos_edicao` | boolean | sim | `false` |  | nenhum | Ferramentas › Documentos: criar documentos, incluir versões e redigir revisões. |
-| `ferramentas_documentos_gestao` | boolean | sim | `false` |  | nenhum | Ferramentas › Documentos: categorias, acesso restrito, exibição no Meu perfil e arquivamento. |
+| `ferramentas_documentos_gestao` | boolean | sim | `false` |  | nenhum | Ferramentas › Documentos: categorias, prazos de guarda, acesso restrito, exibição no Meu perfil, arquivamento e descarte de arquivos com o prazo vencido. |
 
 Únicas: `UNIQUE (bubble_id)`
 

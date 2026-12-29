@@ -36,7 +36,7 @@ export default async function CategoriasDocumentosPage() {
           Categorias de documentos
         </h1>
         <p className="text-muted-foreground mt-1 text-xs">
-          Organize os documentos institucionais por categoria
+          Organize os documentos por categoria e diga por quanto tempo os arquivos fora de uso ficam guardados
         </p>
       </div>
 
@@ -54,7 +54,8 @@ export default async function CategoriasDocumentosPage() {
           <CardTitle className="text-base">Categorias cadastradas</CardTitle>
           <CardDescription>
             {categorias.length} categoria(s). Não é possível excluir uma
-            categoria em uso.
+            categoria em uso. O prazo de guarda conta do fim do uso. Se o
+            documento tem mais de uma categoria, vale o prazo maior.
           </CardDescription>
         </CardHeader>
         <CardContent>

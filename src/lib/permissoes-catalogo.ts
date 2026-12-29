@@ -114,7 +114,7 @@ export const CATALOGO_PERMISSOES: AreaPermissao[] = [
       { chave: "ferramentas_anomalias", rotulo: "Anomalias" },
       { chave: "ferramentas_documentos", rotulo: "Documentos — consultar" },
       { chave: "ferramentas_documentos_edicao", rotulo: "Documentos — criar e editar" },
-      { chave: "ferramentas_documentos_gestao", rotulo: "Documentos — categorias, acesso e arquivamento" },
+      { chave: "ferramentas_documentos_gestao", rotulo: "Documentos — categorias, acesso, arquivamento e descarte" },
       { chave: "ferramentas_agendas", rotulo: "Agenda" },
       { chave: "ferramentas_agendas_edicao", rotulo: "Agenda — criar e editar compromissos" },
       { chave: "ferramentas_oficios", rotulo: "Ofícios" },
