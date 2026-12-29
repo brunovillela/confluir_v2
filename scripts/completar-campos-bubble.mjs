@@ -14,6 +14,8 @@
 //   prontuario   filiacao_prontuario — pessoa (154), descrição, data, tipo,
 //                homologação, hospedagem, atendimento
 //   trabalhista  vinculos_trabalhistas — pessoa (602), CIPA (323), e-mail
+//   homologacoes juridico_homologacoes — empregador (326) e nome do não-filiado
+//                (460; estava só na coluna de texto trabalhador_nao_filiado)
 //   empresa      empresa — trabalhadores representados (53)
 //   usuarios     usuarios — vínculo com a instituição, CNH, nascimento…
 //   recebe       filiacao_recebe — fonte pagadora (14.164), remessa (8.887),
@@ -262,6 +264,15 @@ const PARTES = {
       "Cargo": ["cargo", "t"],
       "Lotação": ["lotacao", "t"],
       "Regime de trabalho": ["regime_trabalho", "t"],
+    },
+  },
+  homologacoes: {
+    tipo: "jurídico-homologações",
+    tabela: "juridico_homologacoes",
+    campos: {
+      "FONTE PG": ["fonte_pg_id", R.empresa],
+      "FILIADO": ["filiado_id", R.filiado],
+      "Trabalhador não filiado": ["trabalhador_nome", "t"],
     },
   },
   empresa: {

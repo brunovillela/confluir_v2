@@ -34,11 +34,11 @@ import { anotarNoProntuarioEmLote } from "@/lib/db/prontuario"
  * O sindicato homologa a rescisão do trabalhador (filiado ou não). Os 599
  * registros migrados do Bubble trazem data, motivo, empregador
  * (`fonte_pg_id` → empresa) e, quando filiado, `filiado_id` → filiacoes.
- * ~466 são de não-filiados e vieram SEM nome/CPF — a MIGRAÇÃO não trouxe esses
- * campos (o nome existe no Bubble, é um campo de texto da homologação). Resgate
- * pendente pré-virada: job `homologacoes` em scripts/backfill-migracao.mjs
- * (casa por bubble_id). Os registros novos identificam o não-filiado por
- * `trabalhador_nome`/`_cpf` (colunas de supabase/juridico.sql).
+ * Não-filiado é identificado por `trabalhador_nome`/`_cpf`. Nos migrados, o nome
+ * veio na coluna de texto `trabalhador_nao_filiado` e foi copiado para
+ * `trabalhador_nome` em 29/12/2026, junto com o empregador que faltava
+ * (scripts/completar-campos-bubble.mjs --so homologacoes). O CPF não existe no
+ * Bubble.
  *
  * O parecer é um PDF no bucket privado `juridico`: `parecer_url` guarda o
  * CAMINHO e a URL assinada sai na hora da exibição. Compat: legado pode
@@ -51,7 +51,7 @@ const AVISO_SQL =
 
 const COLUNAS =
   "id, data, data_demissao, motivo, fonte_pg_id, filiado_id, " +
-  "trabalhador_nao_filiado, trabalhador_nome, trabalhador_cpf, parecer_url, " +
+  "trabalhador_nome, trabalhador_cpf, parecer_url, " +
   "observacoes, registrado_por_id, created_at, updated_at"
 
 // ── Tipos ────────────────────────────────────────────────────────────────
@@ -63,7 +63,6 @@ type LinhaBanco = {
   motivo: string | null
   fonte_pg_id: string | null
   filiado_id: string | null
-  trabalhador_nao_filiado: boolean | null
   trabalhador_nome: string | null
   trabalhador_cpf: string | null
   parecer_url: string | null
@@ -389,7 +388,14 @@ export type DadosHomologacao = {
   observacoes: string | null
 }
 
-/** Filiado e não-filiado são exclusivos: com filiado_id, zera os campos livres. */
+/**
+ * Filiado e não-filiado são exclusivos: com filiado_id, zera os campos livres.
+ *
+ * NÃO grava `trabalhador_nao_filiado`: apesar do nome, a coluna é TEXTO e
+ * guarda o nome que veio do Bubble. Até 29/12/2026 aqui ia true/false, e
+ * editar uma homologação migrada apagava o nome da pessoa. Quem é ou não
+ * filiado se sabe por `filiado_id`.
+ */
 function normalizar(dados: DadosHomologacao) {
   const temFiliado = Boolean(dados.filiado_id)
   return {
@@ -398,7 +404,6 @@ function normalizar(dados: DadosHomologacao) {
     motivo: dados.motivo,
     fonte_pg_id: dados.fonte_pg_id,
     filiado_id: dados.filiado_id,
-    trabalhador_nao_filiado: temFiliado ? false : true,
     trabalhador_nome: temFiliado ? null : dados.trabalhador_nome,
     trabalhador_cpf: temFiliado ? null : dados.trabalhador_cpf,
     observacoes: dados.observacoes,

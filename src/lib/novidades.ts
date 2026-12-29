@@ -78,6 +78,7 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Ferramentas", texto: "Documentos → Base de informações (novo): quem cuida da área escolhe os textos que a IA pode usar ao sugerir a redação de um documento controlado. A IA só sugere: quem escreve e aprova são as pessoas." },
       { modulo: "Ferramentas", texto: "Documentos → Enviar vários: guarde até 50 PDFs de uma vez. A IA lê cada um e sugere título, categoria e vigência; você confere antes de guardar. A renovação de um documento que já existe pode entrar como versão nova dele." },
       { modulo: "Ferramentas", texto: "Documentos → Guarda e descarte: cada categoria pode ter um prazo de guarda para as versões antigas e os documentos arquivados. Vencido o prazo, quem cuida da área decide se o arquivo é apagado, e fica um termo com a lista, o motivo e quem autorizou. Sem prazo definido, nada vence." },
+      { modulo: "Jurídico", texto: "Homologações: os registros vindos do sistema anterior voltaram a mostrar o nome do trabalhador não-filiado e o empregador, que estavam em branco. A busca e a exportação também passam a encontrá-los." },
     ],
   },
   {

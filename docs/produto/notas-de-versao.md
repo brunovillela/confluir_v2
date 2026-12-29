@@ -22,6 +22,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Treinamentos: cursos antigos que não apareciam no catálogo voltaram, com quem os fez. Se algum certificado deles estiver vencido, o aviso de vencimento passa a aparecer.
 - Atribuições e SST: cada atividade pode ter os documentos que dizem como fazê-la. Eles aparecem também na página do funcionário que a executa, sempre na versão vigente.
 
+### Jurídico
+
+- Homologações: os registros vindos do sistema anterior voltaram a mostrar o nome do trabalhador não-filiado e o empregador, que estavam em branco. A busca e a exportação também passam a encontrá-los.
+
 ### Ferramentas
 
 - Documentos controlados (novo): políticas, manuais, procedimentos, instruções e formulários passam a ter código, revisão e aprovação. Quem cuida da área começa em Documentos → Regras: são 10 etapas curtas, e o sistema escreve o procedimento com as regras da entidade. Depois que ele é aprovado, aparece o botão Novo documento controlado. Alvarás, estatuto e certidões continuam como estavam, sem código nem aprovação.
