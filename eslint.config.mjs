@@ -44,6 +44,7 @@ const PODEM_USAR_SERVICE_ROLE = [
   "src/lib/api-publica.ts",
   // Rotas do agente do controle de acesso: quem chama não tem sessão (token ca_…).
   "src/lib/acesso-agente.ts",
+  "src/lib/acesso-pessoas.ts",
   "src/lib/db/webhooks.ts",
   "src/app/api/**",
   "src/app/admin/**",

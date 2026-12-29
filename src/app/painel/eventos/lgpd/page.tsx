@@ -129,7 +129,10 @@ export default async function LgpdEventosPage() {
               {config.controle_acesso_nome ?? "sistema de controle de acesso"}.
             </strong>{" "}
             O Confluir já apagou o que era dele. A remoção lá é feita à mão, por
-            alguém — enquanto não for, a entidade não cumpriu o pedido.
+            alguém — enquanto não for, a entidade não cumpriu o pedido. Quem o
+            Confluir cadastrou pelo cartão Catracas do evento é apagado pelo
+            agente da recepção, se ele estiver online: confira antes de marcar
+            como feito.
           </AlertDescription>
         </Alert>
       )}

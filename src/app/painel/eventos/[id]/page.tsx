@@ -50,6 +50,7 @@ import {
 } from "@/lib/db/eventos"
 import { nomesDosUsuarios } from "@/lib/db/comum"
 import { contarFiliados } from "@/lib/db/eventos-filiados"
+import { recepcoesDoEvento } from "@/lib/acesso-pessoas"
 import { configDoPortal } from "@/lib/db/portal-partes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
@@ -57,6 +58,7 @@ import { fraseDaParada, paradaNoPortal } from "@/lib/portal-partes-constantes"
 import { projetoDoEvento } from "@/lib/db/projetos"
 
 import { BaixarRelacao } from "./baixar-relacao"
+import { CatracasDoEvento } from "./catracas"
 import { FecharInscricoesForm, ReabrirInscricoesForm } from "./fechar-inscricoes"
 import { HistoricoFechamentos } from "./historico-fechamentos"
 import {
@@ -87,7 +89,7 @@ export default async function EventoPage({
   const evento = await obterEvento(id)
   if (!evento) notFound()
 
-  const [indicadores, inscricoes, filiacao, nomes, projeto, fechamentos, lembrados] = await Promise.all([
+  const [indicadores, inscricoes, filiacao, nomes, projeto, fechamentos, lembrados, catracas] = await Promise.all([
     indicadoresDoEvento(evento),
     listarInscricoes({ eventoId: id, situacao: "todas" }),
     contarFiliados(id),
@@ -95,6 +97,7 @@ export default async function EventoPage({
     projetoDoEvento(id),
     listarFechamentosInscricoes(id),
     lembradosNaVespera(evento),
+    recepcoesDoEvento(id),
   ])
   // Véspera (29/11/2026): o dia anterior ao início, no calendário de São Paulo.
   const vespera = evento.inicio
@@ -391,6 +394,10 @@ export default async function EventoPage({
             {gestor && !evento.lembrete_vespera && lembrados === 0 && " Para ligar, use Editar."}
           </span>
         </p>
+      )}
+
+      {catracas.recepcoes.length > 0 && (
+        <CatracasDoEvento eventoId={evento.id} gestor={gestor} publicado={evento.situacao === "publicado"} recepcoes={catracas.recepcoes} />
       )}
 
       {indicadores.presencasPorDia.length > 0 && (

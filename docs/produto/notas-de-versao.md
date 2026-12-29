@@ -29,6 +29,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Processos: cada um tem agora uma linha do tempo com publicações, andamentos, audiências e prazos, e um lugar para os documentos. Audiências e prazos entram no resumo diário de vencimentos. A data do prazo é a que a equipe informar: o sistema não calcula prazo processual.
 - Processos: o cadastro ganhou empregador envolvido, o que se discute, valor da causa e valor obtido, também na busca e na exportação.
 
+### Eventos
+
+- Catracas (novo): na página do evento, marque em quais recepções os confirmados devem passar. Eles são cadastrados nas catracas Control iD perto do evento e apagados depois; quem cancela sai sozinho. Precisa do agente instalado na recepção.
+
 ### Ferramentas
 
 - Documentos controlados (novo): políticas, manuais, procedimentos, instruções e formulários passam a ter código, revisão e aprovação. Quem cuida da área começa em Documentos → Regras: são 10 etapas curtas, e o sistema escreve o procedimento com as regras da entidade. Depois que ele é aprovado, aparece o botão Novo documento controlado. Alvarás, estatuto e certidões continuam como estavam, sem código nem aprovação.
@@ -36,6 +40,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 - Documentos → Base de informações (novo): quem cuida da área escolhe os textos que a IA pode usar ao sugerir a redação de um documento controlado. A IA só sugere: quem escreve e aprova são as pessoas.
 - Documentos → Enviar vários: guarde até 50 PDFs de uma vez. A IA lê cada um e sugere título, categoria e vigência; você confere antes de guardar. A renovação de um documento que já existe pode entrar como versão nova dele.
 - Documentos → Guarda e descarte: cada categoria pode ter um prazo de guarda para as versões antigas e os documentos arquivados. Vencido o prazo, quem cuida da área decide se o arquivo é apagado, e fica um termo com a lista, o motivo e quem autorizou. Sem prazo definido, nada vence.
+
+### Gestão
+
+- Controle de acesso: novo sistema Control iD — direto nas catracas e leitores, com regras por recepção (grupo, foto, QR Code e antecedência). Quem já instalou o agente precisa baixá-lo e instalá-lo de novo.
 
 ## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário; Documentos: versão vigente, arquivamento e consulta em Meu perfil
 

@@ -2,12 +2,14 @@
 
 # Plataforma, acesso e auditoria
 
-51 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
+53 tabelas. Diagrama: [er/plataforma.md](../er/plataforma.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
 | [acesso_agente_comandos](#acesso_agente_comandos) | — | Fila de comandos para o agente da sede: o painel pede, o agente busca no contato seguinte e devolve o resultado. Nesta etapa só "verificar". |
 | [acesso_agentes](#acesso_agentes) | **credencial (nunca exportar)** | Agente do controle de acesso instalado no computador da recepção de uma sede (lib/acesso-agente.ts): pareamento por código, token, último co… |
+| [acesso_eventos](#acesso_eventos) | — | Em quais recepções (agentes) o evento cadastra os confirmados nas catracas. Sem linha, não envia. |
+| [acesso_pessoas](#acesso_pessoas) | identificação | Situação de cada inscrito nas catracas de cada recepção: o que falta fazer (cadastrar ou remover) e o resultado. Só ids; nome e foto são lid… |
 | [acessos_revisao_ciclos](#acessos_revisao_ciclos) | identificação | Campanha de revisão periódica de acessos (Gestão › Usuários › Revisão de acessos, 20/11/2026): quando abriu, prazo e quando encerrou. |
 | [acessos_revisao_config](#acessos_revisao_config) | — | Revisão periódica de acessos automática (Gestão, 29/11/2026): se o ciclo abre sozinho a cada trimestre e o prazo de resposta. |
 | [acessos_revisao_itens](#acessos_revisao_itens) | identificação | Cada pessoa com acesso ao painel numa revisão periódica: quem revisa (coordenador do departamento ou a Gestão), o retrato do acesso, a decis… |
@@ -97,7 +99,7 @@ Agente do controle de acesso instalado no computador da recepção de uma sede (
 | `emp_proprietaria_id` | uuid | não |  |  |  |  |
 | `sede_id` | uuid | sim |  | → empresa_sede (set null) |  | Sede (empresa_sede) atendida pelo agente. |
 | `nome` | text | não |  |  |  | Nome do agente na tela, ex.: "Recepção — Macaé". |
-| `conector` | text | não | `'simulado'::text` |  |  | Sistema de catracas com que o agente conversa: simulado (testes, sem catraca) ou controlid_local (servidor Control iD da sede). |
+| `conector` | text | não | `'simulado'::text` |  |  | Sistema de catracas com que o agente conversa: simulado (testes), controlid_equipamento (direto nas catracas e leitores Control iD) ou controlid_local (servidor iDSecure da sede; por ora só confere a conexão). |
 | `codigo_hash` | text | sim |  |  | **credencial (nunca exportar)** | Hash do código de pareamento de 6 dígitos; vale até codigo_expira_em e é apagado ao parear. |
 | `codigo_expira_em` | timestamp with time zone | sim |  |  |  | Validade do código de pareamento (15 minutos). |
 | `token_hash` | text | sim |  |  | **credencial (nunca exportar)** | Hash do token do agente; o segredo em claro fica só no computador da sede. |
@@ -111,12 +113,66 @@ Agente do controle de acesso instalado no computador da recepção de uma sede (
 | `criado_por` | uuid | sim |  |  |  | Usuário que cadastrou o agente. |
 | `revogado_em` | timestamp with time zone | sim |  |  |  | Quando o agente foi desligado; o token deixa de valer. |
 | `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `config` | jsonb | não | `'{}'::jsonb` |  | nenhum | Regras desta recepção: grupo no equipamento, enviar foto, enviar QR, antecedência do envio e folga antes e depois do evento. Sem senha. |
 
 Únicas: `UNIQUE (token_hash)`
 
-Checks: `acesso_agentes_conector_check` `CHECK ((conector = ANY (ARRAY['simulado'::text, 'controlid_local'::text])))`
+Checks: `acesso_agentes_conector_check` `CHECK ((conector = ANY (ARRAY['simulado'::text, 'controlid_local'::text, 'controlid_equipamento'::text])))`
 
 Índices: `acesso_agentes_codigo_idx`, `acesso_agentes_emp_idx`, `acesso_agentes_pkey`, `acesso_agentes_token_hash_key`
+
+## acesso_eventos
+
+Em quais recepções (agentes) o evento cadastra os confirmados nas catracas. Sem linha, não envia.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `evento_id` | uuid | não |  | → eventos (**cascade**) | nenhum | Evento ligado. |
+| `agente_id` | uuid | não |  | → acesso_agentes (**cascade**) | nenhum | Recepção (acesso_agentes) que recebe os confirmados. |
+| `criado_por` | uuid | sim |  |  | nenhum | Usuário que ligou o evento à recepção. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (evento_id, agente_id)`
+
+Índices: `acesso_eventos_agente_idx`, `acesso_eventos_emp_idx`, `acesso_eventos_evento_id_agente_id_key`, `acesso_eventos_pkey`
+
+## acesso_pessoas
+
+Situação de cada inscrito nas catracas de cada recepção: o que falta fazer (cadastrar ou remover) e o resultado. Só ids; nome e foto são lidos da inscrição.
+
+- **LGPD:** identificação · titulares: filiados e convidados
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa (**cascade**) |  |  |
+| `agente_id` | uuid | não |  | → acesso_agentes (**cascade**) |  |  |
+| `evento_id` | uuid | sim |  | → eventos (set null) |  |  |
+| `inscricao_id` | uuid | sim |  | → eventos_inscricoes (set null) | identificação | Inscrição no evento. |
+| `registro` | bigint | não |  |  | identificação | Número com que a pessoa é gravada no equipamento (matrícula "CF" + número), para achá-la e removê-la depois. |
+| `acao` | text | não | `'cadastrar'::text` |  | nenhum | O que deve valer na catraca: cadastrar ou remover. |
+| `situacao` | text | não | `'pendente'::text` |  | nenhum | pendente, feito (o agente confirmou) ou erro (tenta de novo sozinho). |
+| `assinatura` | text | sim |  |  | nenhum | Hash do que foi pedido (nome, período, foto, QR); mudou, envia de novo. |
+| `mensagem` | text | sim |  |  | nenhum | Retorno do agente: motivo do erro ou aviso (ex.: rosto não reconhecido na foto). |
+| `tentativas` | integer | não | `0` |  |  |  |
+| `proxima_tentativa_em` | timestamp with time zone | não | `now()` |  |  |  |
+| `feito_em` | timestamp with time zone | sim |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Únicas: `UNIQUE (agente_id, inscricao_id)`
+
+Checks: `acesso_pessoas_acao_check` `CHECK ((acao = ANY (ARRAY['cadastrar'::text, 'remover'::text])))`; `acesso_pessoas_situacao_check` `CHECK ((situacao = ANY (ARRAY['pendente'::text, 'feito'::text, 'erro'::text])))`
+
+Índices: `acesso_pessoas_agente_id_inscricao_id_key`, `acesso_pessoas_emp_idx`, `acesso_pessoas_evento_idx`, `acesso_pessoas_fila_idx`, `acesso_pessoas_inscricao_idx`, `acesso_pessoas_pkey`
 
 ## acessos_revisao_ciclos
 

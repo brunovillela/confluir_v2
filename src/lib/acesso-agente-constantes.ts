@@ -22,15 +22,19 @@ export const VERIFICACOES: Verificacao[] = [
   { id: "servidor", rotulo: "Servidor alcançado", confere: "O agente encontra o servidor do controle de acesso na rede", seFalhar: "Confira o endereço do servidor com o técnico do controle de acesso.", doAgente: true },
   { id: "login", rotulo: "Login no sistema", confere: "O usuário de integração entra", seFalhar: "Usuário ou senha do usuário de integração incorretos.", doAgente: true },
   { id: "permissao", rotulo: "Permissão", confere: "O usuário pode criar e remover visitantes", seFalhar: "Peça ao técnico para dar ao usuário de integração a permissão de cadastrar visitantes.", doAgente: true },
-  { id: "teste", rotulo: "Teste completo", confere: "Cadastra um visitante fictício com foto e o apaga", seFalhar: "O sistema de catracas recusou o cadastro de teste.", doAgente: true },
+  { id: "teste", rotulo: "Teste completo", confere: "Cadastra um visitante fictício e o apaga", seFalhar: "O sistema de catracas recusou o cadastro de teste.", doAgente: true },
 ]
 
 export const CONECTORES = [
   { chave: "simulado", rotulo: "Simulado (teste, sem catraca)" },
-  { chave: "controlid_local", rotulo: "Control iD com servidor local" },
+  { chave: "controlid_equipamento", rotulo: "Control iD — direto nas catracas e leitores" },
+  { chave: "controlid_local", rotulo: "Control iD — servidor iDSecure (só confere a conexão)" },
 ] as const
 
 export type Conector = (typeof CONECTORES)[number]["chave"]
+
+/** Conectores que já cadastram e removem pessoas (os inscritos dos eventos). */
+export const CONECTORES_QUE_CADASTRAM: readonly Conector[] = ["simulado", "controlid_equipamento"]
 
 /** Sem contato há mais que isso → offline. */
 export const ONLINE_ATE_MS = 60_000

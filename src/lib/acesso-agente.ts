@@ -2,7 +2,8 @@ import "server-only"
 
 import { createHash, randomBytes, randomInt } from "node:crypto"
 
-import { CODIGO_VALE_MS, FORMATO_TOKEN_AGENTE, ONLINE_ATE_MS, VERIFICACOES, type Conector, type IdVerificacao } from "@/lib/acesso-agente-constantes"
+import { CODIGO_VALE_MS, CONECTORES, FORMATO_TOKEN_AGENTE, ONLINE_ATE_MS, VERIFICACOES, type Conector, type IdVerificacao } from "@/lib/acesso-agente-constantes"
+import { lerConfigAcesso, type ConfigAcesso } from "@/lib/acesso-pessoas-regras"
 import { esquemaAusente, texto } from "@/lib/db/comum"
 import { createAdminClient, createServiceClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -41,6 +42,9 @@ export type AgenteAcesso = {
   codigoExpiraEm: string | null
   verificacaoPendente: boolean
   revogadoEm: string | null
+  config: ConfigAcesso
+  /** Pessoas que estão (ou podem estar) cadastradas nas catracas desta recepção. */
+  pessoasNaCatraca: number
 }
 
 export type ItemVerificacao = { id: IdVerificacao; rotulo: string; confere: string; situacao: "ok" | "falha" | "aguardando"; mensagem: string | null }
@@ -100,7 +104,7 @@ export function montarVerificacoes(a: AgenteAcesso, agora = Date.now()): ItemVer
 
 // ── Painel ───────────────────────────────────────────────────────────────────
 
-const COLUNAS = "id, nome, sede_id, conector, pareado_em, ultimo_contato_em, versao, maquina, diagnostico, diagnostico_em, codigo_expira_em, revogado_em, sede:empresa_sede(nome)"
+const COLUNAS = "id, nome, sede_id, conector, pareado_em, ultimo_contato_em, versao, maquina, diagnostico, diagnostico_em, codigo_expira_em, revogado_em, config, sede:empresa_sede(nome)"
 
 export async function listarAgentes(): Promise<{ disponivel: boolean; agentes: AgenteAcesso[] }> {
   const admin = await createAdminClient()
@@ -116,6 +120,13 @@ export async function listarAgentes(): Promise<{ disponivel: boolean; agentes: A
     const { data: cmds } = await admin.from("acesso_agente_comandos").select("agente_id").in("agente_id", ids).in("situacao", ["pendente", "entregue"])
     for (const c of cmds ?? []) pendentes.add(String(c.agente_id))
   }
+  const naCatraca = new Map<string, number>()
+  await Promise.all(
+    ids.map(async (id) => {
+      const { count } = await admin.from("acesso_pessoas").select("id", { count: "exact", head: true }).eq("agente_id", id).or("acao.eq.cadastrar,situacao.neq.feito")
+      naCatraca.set(id, count ?? 0)
+    })
+  )
   return {
     disponivel: true,
     agentes: (data ?? []).map((a) => {
@@ -136,6 +147,8 @@ export async function listarAgentes(): Promise<{ disponivel: boolean; agentes: A
         codigoExpiraEm: texto(a.codigo_expira_em),
         verificacaoPendente: pendentes.has(String(a.id)),
         revogadoEm: texto(a.revogado_em),
+        config: lerConfigAcesso(a.config),
+        pessoasNaCatraca: naCatraca.get(String(a.id)) ?? 0,
       }
     }),
   }
@@ -157,7 +170,7 @@ export async function cadastrarAgente(d: { nome: string; sedeId: string; conecto
   const nome = d.nome.trim()
   if (nome.length < 2) return { erro: "Dê um nome ao computador (ex.: Recepção — Macaé).", campo: "nome" }
   if (!d.sedeId) return { erro: "Escolha a sede.", campo: "sede_id" }
-  if (d.conector !== "simulado" && d.conector !== "controlid_local") return { erro: "Escolha o sistema de catracas.", campo: "conector" }
+  if (!CONECTORES.some((c) => c.chave === d.conector)) return { erro: "Escolha o sistema de catracas.", campo: "conector" }
   const emp = await tenantAtual()
   const { codigo, hash, expira } = await gerarCodigo(emp)
   const admin = await createAdminClient()
@@ -189,6 +202,14 @@ export async function solicitarVerificacao(id: string, usuarioId: string): Promi
   return error ? { erro: mensagemErro(error) } : {}
 }
 
+/** As regras da recepção (grupo, foto, QR, antecedência). O agente as recebe no contato seguinte. */
+export async function salvarConfigAgente(id: string, config: ConfigAcesso): Promise<{ erro?: string }> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin.from("acesso_agentes").update({ config: lerConfigAcesso(config) }).eq("id", id).eq("emp_proprietaria_id", await tenantAtual()).is("revogado_em", null).select("id")
+  if (error) return { erro: mensagemErro(error) }
+  return data?.length ? {} : { erro: "Agente não encontrado." }
+}
+
 export async function desligarAgente(id: string): Promise<{ erro?: string }> {
   const admin = await createAdminClient()
   const { error } = await admin
@@ -217,7 +238,7 @@ export function podeTentarParear(origem: string, agora = Date.now()): boolean {
   return t.n <= TENTATIVAS_PAREAR
 }
 
-export type AgenteAutenticado = { id: string; emp: string; nome: string; conector: Conector; sedeNome: string | null }
+export type AgenteAutenticado = { id: string; emp: string; nome: string; conector: Conector; sedeNome: string | null; config: ConfigAcesso }
 
 export async function parearAgente(codigo: string, info: { versao?: string; maquina?: string }): Promise<({ ok: true; token: string } & AgenteAutenticado) | { ok: false; status: number; mensagem: string }> {
   if (!/^\d{6}$/.test(codigo)) return { ok: false, status: 400, mensagem: "O código tem 6 dígitos." }
@@ -225,7 +246,7 @@ export async function parearAgente(codigo: string, info: { versao?: string; maqu
   const svc = createServiceClient()
   const { data, error } = await svc
     .from("acesso_agentes")
-    .select("id, nome, conector, codigo_expira_em, sede:empresa_sede(nome)")
+    .select("id, nome, conector, config, codigo_expira_em, sede:empresa_sede(nome)")
     .eq("emp_proprietaria_id", emp)
     .eq("codigo_hash", hashCodigo(emp, codigo))
     .is("revogado_em", null)
@@ -243,7 +264,7 @@ export async function parearAgente(codigo: string, info: { versao?: string; maqu
     .eq("id", data.id)
   if (e2) return { ok: false, status: 500, mensagem: "Falha ao parear." }
   const sede = data.sede as { nome?: unknown } | { nome?: unknown }[] | null
-  return { ok: true, token, id: String(data.id), emp, nome: String(data.nome), conector: data.conector as Conector, sedeNome: Array.isArray(sede) ? texto(sede[0]?.nome) : texto(sede?.nome) }
+  return { ok: true, token, id: String(data.id), emp, nome: String(data.nome), conector: data.conector as Conector, config: lerConfigAcesso(data.config), sedeNome: Array.isArray(sede) ? texto(sede[0]?.nome) : texto(sede?.nome) }
 }
 
 /** Confere `Authorization: Bearer ca_…` e devolve o agente (só desta entidade). */
@@ -253,14 +274,14 @@ export async function autenticarAgente(req: Request): Promise<AgenteAutenticado 
   const emp = await tenantAtual()
   const { data } = await createServiceClient()
     .from("acesso_agentes")
-    .select("id, nome, conector, sede:empresa_sede(nome)")
+    .select("id, nome, conector, config, sede:empresa_sede(nome)")
     .eq("token_hash", sha256(token))
     .eq("emp_proprietaria_id", emp)
     .is("revogado_em", null)
     .maybeSingle()
   if (!data) return null
   const sede = data.sede as { nome?: unknown } | { nome?: unknown }[] | null
-  return { id: String(data.id), emp, nome: String(data.nome), conector: data.conector as Conector, sedeNome: Array.isArray(sede) ? texto(sede[0]?.nome) : texto(sede?.nome) }
+  return { id: String(data.id), emp, nome: String(data.nome), conector: data.conector as Conector, config: lerConfigAcesso(data.config), sedeNome: Array.isArray(sede) ? texto(sede[0]?.nome) : texto(sede?.nome) }
 }
 
 export type ComandoAgente = { id: string; tipo: "verificar" }

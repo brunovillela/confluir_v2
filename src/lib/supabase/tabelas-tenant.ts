@@ -89,6 +89,8 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "api_chaves",
   "acesso_agentes",
   "acesso_agente_comandos",
+  "acesso_eventos",
+  "acesso_pessoas",
   "webhooks",
   "webhooks_entregas",
   "ordens_pagamento_eventos",

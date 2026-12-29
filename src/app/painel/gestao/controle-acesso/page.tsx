@@ -7,13 +7,13 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { listarAgentes, montarVerificacoes, type AgenteAcesso } from "@/lib/acesso-agente"
-import { CONECTORES, ONLINE_ATE_MS } from "@/lib/acesso-agente-constantes"
+import { CONECTORES, CONECTORES_QUE_CADASTRAM, ONLINE_ATE_MS } from "@/lib/acesso-agente-constantes"
 import { requirePermissao } from "@/lib/auth"
 import { listarSedes } from "@/lib/db/espacos"
 import { formatarDataHora } from "@/lib/formato"
 import { origemAtual } from "@/lib/tenant-url"
 
-import { AtualizarSozinho, DesligarBotao, NovoAgenteForm, NovoCodigoBotao, VerificarBotao } from "./forms"
+import { AtualizarSozinho, DesligarBotao, NovoAgenteForm, NovoCodigoBotao, RegrasForm, VerificarBotao } from "./forms"
 
 export const metadata: Metadata = { title: "Controle de acesso — Confluir" }
 
@@ -43,7 +43,7 @@ function CartaoAgente({ a, agora }: { a: AgenteAcesso; agora: number }) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {a.pareadoEm && <VerificarBotao agenteId={a.id} pendenteNoAgente={a.verificacaoPendente} />}
-          <DesligarBotao agenteId={a.id} nome={a.nome} />
+          <DesligarBotao agenteId={a.id} nome={a.nome} naCatraca={a.pessoasNaCatraca} />
         </div>
       </div>
 
@@ -59,13 +59,23 @@ function CartaoAgente({ a, agora }: { a: AgenteAcesso; agora: number }) {
             )}
             <span>
               <span className={v.situacao === "aguardando" ? "text-muted-foreground" : "font-medium"}>{v.rotulo}</span>
-              <span className="text-muted-foreground block text-xs">{v.situacao === "falha" && v.mensagem ? v.mensagem : v.confere}</span>
+              <span className="text-muted-foreground block text-xs">{v.situacao !== "aguardando" && v.mensagem ? v.mensagem : v.confere}</span>
             </span>
           </li>
         ))}
       </ul>
 
       {a.diagnosticoEm && <p className="text-muted-foreground text-xs">Última verificação do agente: {formatarDataHora(a.diagnosticoEm)}</p>}
+
+      {a.pessoasNaCatraca > 0 && <p className="text-muted-foreground text-xs">{a.pessoasNaCatraca} pessoa(s) de eventos nas catracas desta recepção ou a caminho delas.</p>}
+
+      {CONECTORES_QUE_CADASTRAM.includes(a.conector) && (
+        <details className="border-t pt-3">
+          <summary className="cursor-pointer text-sm font-medium">Regras desta recepção</summary>
+          <p className="text-muted-foreground my-2 text-xs">Valem para os eventos ligados a esta recepção (na página do evento, cartão Catracas).</p>
+          <RegrasForm agenteId={a.id} config={a.config} pedeGrupo={a.conector !== "simulado"} />
+        </details>
+      )}
 
       {!a.pareadoEm ? (
         <div className="grid gap-2 border-t pt-3">
@@ -126,7 +136,7 @@ export default async function ControleAcessoPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">Computadores das recepções</CardTitle>
-              <CardDescription className="text-xs">A lista se atualiza sozinha. Verde em tudo quer dizer que a sede está pronta para receber visitantes do totem.</CardDescription>
+              <CardDescription className="text-xs">A lista se atualiza sozinha. Verde em tudo quer dizer que a recepção está pronta para receber os inscritos dos eventos.</CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
               {agentes.length === 0 ? <p className="text-muted-foreground text-sm">Nenhum computador cadastrado ainda.</p> : agentes.map((a) => <CartaoAgente key={a.id} a={a} agora={agora} />)}

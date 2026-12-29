@@ -18,10 +18,18 @@ O sistema de catracas é escolhido no cadastro:
 
 - **Simulado (teste, sem catraca)** — para conferir a instalação sem catraca de
   verdade;
-- **Control iD com servidor local** — o agente pede o endereço do servidor, o
-  usuário e a senha de integração, que o técnico da Control iD informa. Por
-  enquanto, só o item **Servidor alcançado** é conferido de fato; os demais
-  ficam pendentes.
+- **Control iD — direto nas catracas e leitores** — o agente fala com cada
+  equipamento da sede e cadastra os inscritos dos eventos. Ele pede os endereços
+  dos equipamentos na rede, o usuário e a senha de integração, que o técnico
+  informa. Endereços e senha ficam só no computador da recepção;
+- **Control iD — servidor iDSecure (só confere a conexão)** — confere se o
+  servidor responde, mas não cadastra ninguém.
+
+<Aviso tipo="atencao" titulo="Confirme com o técnico antes do primeiro evento">
+  Se a sede usa o iDSecure, pergunte ao técnico se ele mantém as pessoas
+  cadastradas direto nos equipamentos ou se as apaga ao sincronizar, e se as
+  catracas decidem a passagem sozinhas. Faça um teste com uma pessoa.
+</Aviso>
 
 ## Cadastrar e instalar
 
@@ -65,12 +73,27 @@ itens, cada um com um sinal de conferido, de falha ou de aguardando:
 | **Servidor alcançado** | O agente encontra o servidor das catracas na rede | Confira o endereço do servidor com o técnico |
 | **Login no sistema** | O usuário de integração entra | Usuário ou senha de integração incorretos |
 | **Permissão** | O usuário pode criar e remover visitantes | Peça ao técnico a permissão de cadastrar visitantes |
-| **Teste completo** | Cadastra um visitante fictício com foto e o apaga | O sistema de catracas recusou o cadastro de teste |
+| **Teste completo** | Cadastra um visitante fictício e o apaga | O sistema de catracas recusou o cadastro de teste |
 
 A lista se atualiza sozinha enquanto a aba do navegador está à vista: não é
-preciso recarregar. Verde em tudo quer dizer que a sede está pronta para receber visitantes do
-totem. **Testar de novo** pede ao agente que rode as verificações outra vez; o
+preciso recarregar. Verde em tudo quer dizer que a recepção está pronta para receber os inscritos dos
+eventos. **Testar de novo** pede ao agente que rode as verificações outra vez; o
 botão mostra **Verificando…** até a resposta chegar.
+
+## Regras desta recepção
+
+Cada recepção tem as suas, no cartão do computador:
+
+| Regra | Para que serve |
+|---|---|
+| **Número do grupo no equipamento** | O grupo que dá passagem aos visitantes. Sem ele, o agente não cadastra ninguém. Os números aparecem no item **Permissão** da lista de verificação |
+| **Enviar quantas horas antes** | Quando os confirmados começam a ser cadastrados (padrão: 24 horas) |
+| **Liberar a passagem** e **Encerrar a passagem** | Minutos antes do início e depois do término (padrão: 60 e 120). Encerrada a passagem, a pessoa é apagada das catracas |
+| **Enviar a foto para o reconhecimento facial** | Só vai a foto de quem aceitou o termo de reconhecimento facial na inscrição |
+| **Abrir também com o QR Code da inscrição** | O leitor precisa ler QR no modo alfanumérico; confirme com o técnico |
+
+Para escolher em quais recepções um evento cadastra os confirmados, abra a
+página do evento, cartão **Catracas**.
 
 ## Trocar o computador ou desligar
 

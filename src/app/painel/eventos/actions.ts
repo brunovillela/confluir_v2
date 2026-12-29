@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
+import { ligarRecepcoes, tentarDeNovo } from "@/lib/acesso-pessoas"
 import { requirePermissao } from "@/lib/auth"
 import { deCampoDataHora, formatarDataHora } from "@/lib/formato"
 import {
@@ -622,4 +623,25 @@ export async function reabrirInscricoesAction(
   if (r.erro) return { erro: r.erro }
   revalidatePath(`${BASE}/${id}`)
   return { ok: "Inscrições reabertas." }
+}
+
+/** Em quais recepções o evento cadastra os confirmados nas catracas (29/12/2026). */
+export async function ligarRecepcoesAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  const sessao = await requirePermissao("eventos_gestao")
+  const id = txt(fd, "id")
+  if (!id) return { erro: "Evento inválido." }
+  const r = await ligarRecepcoes(id, fd.getAll("agente_id").map(String), sessao.usuario.id as string)
+  if (r.erro) return { erro: r.erro }
+  revalidatePath(`${BASE}/${id}`)
+  return { ok: "Salvo. O agente de cada recepção atualiza as catracas em cerca de um minuto." }
+}
+
+export async function reenviarCatracasAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  await requirePermissao("eventos_gestao")
+  const id = txt(fd, "id")
+  if (!id) return { erro: "Evento inválido." }
+  const r = await tentarDeNovo(id)
+  if (r.erro) return { erro: r.erro }
+  revalidatePath(`${BASE}/${id}`)
+  return { ok: "O agente tenta de novo em cerca de um minuto." }
 }

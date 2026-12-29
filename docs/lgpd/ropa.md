@@ -29,7 +29,7 @@
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
-| P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P15 | [Comunicação, eventos e avisos](#p15) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 58 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P17 | [Congressos e conferências](#p17) | 37 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde** | sim |
 
@@ -753,7 +753,7 @@
 <a id="p15"></a>
 ## P15. Comunicação, eventos e avisos
 
-**Finalidade.** Enviar comunicados e mensagens (inclusive de aniversário), notificações internas e push, e gerenciar inscrições, presença e termos de imagem em eventos.
+**Finalidade.** Enviar comunicados e mensagens (inclusive de aniversário), notificações internas e push, e gerenciar inscrições, presença e termos de imagem em eventos. Inclui o cadastro temporário dos confirmados nas catracas da sede (`acesso_pessoas`: só ids; nome, período e, com o termo de reconhecimento facial aceito, a foto vão ao equipamento e são apagados depois do evento).
 
 **Titulares.** Filiados, convidados de eventos, funcionários.
 
@@ -776,10 +776,11 @@
 
 **Observações.** `comunicacao_envios` copia nome, CPF, e-mail e telefone a cada envio.
 
-<details><summary>Tabelas (11) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (12) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
+| [acesso_pessoas](../dados/dicionario/plataforma.md#acesso_pessoas) | identificacao | `inscricao_id` (identificacao), `registro` (identificacao), `acao` (nenhum), `situacao` (nenhum), `assinatura` (nenhum), `mensagem` (nenhum) |
 | [comunicacao_aniversario_config](../dados/dicionario/comunicacao.md#comunicacao_aniversario_config) | identificacao | `aviso_equipe_emails` (identificacao) |
 | [comunicacao_envios](../dados/dicionario/comunicacao.md#comunicacao_envios) | identificacao, sens. sindical | `cpf` (identificacao), `nome` (identificacao), `email` (identificacao), `telefone` (identificacao), `assunto` (identificacao), `corpo` (identificacao), `texto_whatsapp` (identificacao) |
 | [comunicacao_textos](../dados/dicionario/comunicacao.md#comunicacao_textos) | identificacao | `fatos` (identificacao), `texto_gerado` (identificacao), `texto_final` (identificacao) |
@@ -826,7 +827,7 @@
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
-| [acesso_agentes](../dados/dicionario/plataforma.md#acesso_agentes) | credencial | `codigo_hash` (credencial), `token_hash` (credencial), `token_prefixo` (credencial) |
+| [acesso_agentes](../dados/dicionario/plataforma.md#acesso_agentes) | credencial | `codigo_hash` (credencial), `token_hash` (credencial), `token_prefixo` (credencial), `config` (nenhum) |
 | [acessos_revisao_ciclos](../dados/dicionario/plataforma.md#acessos_revisao_ciclos) | identificacao | `titulo` (nenhum), `aberto_por` (identificacao), `prazo` (nenhum), `encerrado_por` (identificacao) |
 | [acessos_revisao_itens](../dados/dicionario/plataforma.md#acessos_revisao_itens) | identificacao | `usuario_id` (identificacao), `departamento_id` (nenhum), `revisor_id` (identificacao), `acesso_resumo` (nenhum), `decisao` (nenhum), `observacao` (identificacao), `decidido_por` (identificacao), `tratado_por` (identificacao), `tratamento` (nenhum) |
 | [api_chaves](../dados/dicionario/plataforma.md#api_chaves) | credencial | `prefixo` (credencial), `hash` (credencial) |
@@ -987,4 +988,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 346 de 346 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 347 de 347 tabelas com dado pessoal atribuídas a 17 processos.

@@ -14,6 +14,19 @@ erDiagram
     uuid id PK
     uuid sede_id FK
   }
+  acesso_eventos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid evento_id FK
+    uuid agente_id FK
+  }
+  acesso_pessoas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid agente_id FK
+    uuid evento_id FK
+    uuid inscricao_id FK
+  }
   acessos_revisao_ciclos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -264,6 +277,11 @@ erDiagram
   }
   acesso_agente_comandos }o--|| acesso_agentes : "agente_id"
   acesso_agentes }o--o| empresa_sede : "sede_id"
+  acesso_eventos }o--|| acesso_agentes : "agente_id"
+  acesso_eventos }o--|| eventos : "evento_id"
+  acesso_pessoas }o--o| eventos : "evento_id"
+  acesso_pessoas }o--o| eventos_inscricoes : "inscricao_id"
+  acesso_pessoas }o--|| acesso_agentes : "agente_id"
   acessos_revisao_ciclos }o--o| usuarios : "aberto_por"
   acessos_revisao_ciclos }o--o| usuarios : "encerrado_por"
   acessos_revisao_config }o--o| usuarios : "atualizado_por"

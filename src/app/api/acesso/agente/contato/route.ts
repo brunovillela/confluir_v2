@@ -9,7 +9,7 @@ function resposta(corpo: unknown, status = 200): Response {
 
 /**
  * POST /api/acesso/agente/contato — o agente avisa que está vivo e recebe os
- * comandos pendentes. Cabeçalho Authorization: Bearer ca_…; corpo
+ * comandos pendentes e as regras da recepção (config). Cabeçalho Authorization: Bearer ca_…; corpo
  * { versao?, maquina? }.
  */
 export async function POST(req: Request) {
@@ -25,5 +25,5 @@ export async function POST(req: Request) {
     versao: typeof corpo.versao === "string" ? corpo.versao : undefined,
     maquina: typeof corpo.maquina === "string" ? corpo.maquina : undefined,
   })
-  return resposta({ agente: { nome: agente.nome, sede: agente.sedeNome, conector: agente.conector }, comandos })
+  return resposta({ agente: { nome: agente.nome, sede: agente.sedeNome, conector: agente.conector }, config: agente.config, comandos })
 }

@@ -223,8 +223,8 @@ export const PROCESSOS = [
   {
     id: "P15",
     nome: "Comunicação, eventos e avisos",
-    tabelas: /^(comunicacao_|eventos_|notificacoes$|push_)/,
-    finalidade: "Enviar comunicados e mensagens (inclusive de aniversário), notificações internas e push, e gerenciar inscrições, presença e termos de imagem em eventos.",
+    tabelas: /^(comunicacao_|eventos_|acesso_pessoas$|notificacoes$|push_)/,
+    finalidade: "Enviar comunicados e mensagens (inclusive de aniversário), notificações internas e push, e gerenciar inscrições, presença e termos de imagem em eventos. Inclui o cadastro temporário dos confirmados nas catracas da sede (`acesso_pessoas`: só ids; nome, período e, com o termo de reconhecimento facial aceito, a foto vão ao equipamento e são apagados depois do evento).",
     titulares: "Filiados, convidados de eventos, funcionários",
     baseLegal: ["Art. 7º, IX: legítimo interesse para comunicados da entidade, com opt-out.", "Art. 7º, I: consentimento para uso de imagem em eventos (termo com foto) e avisos opcionais."],
     compartilhamento: "Nenhum.",
