@@ -19,12 +19,16 @@ import {
 import { ajudaDaRota, type EntradaAjuda } from "@/lib/ajuda/rota"
 
 const CHAVE_VISTA = "confluir:novidades-vistas"
+const ROTA_NOVIDADES = "/painel/novidades"
+const AVISO_NOVIDADE = "novidade-da-entrega"
 
 /**
  * MENU DE AJUDA (onda 2, U11/U12), o "?" do cabeçalho: o artigo do manual
  * sobre a tela atual, o manual inteiro, "O que há de novo" (com ponto
- * enquanto a última entrega não foi vista — e um aviso discreto na primeira
+ * enquanto a última entrega não foi vista, e um aviso discreto na primeira
  * abertura depois de um deploy) e o canal para relatar problema ou sugerir.
+ * Abrir a página das novidades, por qualquer caminho (menu, aviso, busca,
+ * endereço), apaga o ponto e o aviso.
  */
 export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { mapa: EntradaAjuda[]; novidadeId: string; novidadeTitulo: string; perguntaIA: boolean }) {
   const pathname = usePathname()
@@ -34,6 +38,8 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
   // Escolheu "Pergunte à IA": o foco vai para o painel, não volta ao botão do menu.
   const vaiPerguntar = useRef(false)
   const artigo = ajudaDaRota(mapa, pathname)
+  const lendoNovidades = pathname === ROTA_NOVIDADES
+  if (lendoNovidades && !novidadeVista) setNovidadeVista(true)
 
   // Primeira abertura depois de uma entrega nova: um aviso, uma vez só.
   useEffect(() => {
@@ -44,12 +50,22 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
       // sem storage: não avisa
       return
     }
+    if (lendoNovidades) {
+      toast.dismiss(AVISO_NOVIDADE)
+      try {
+        window.localStorage.setItem(CHAVE_VISTA, novidadeId)
+      } catch {
+        // sem storage: avisa de novo na próxima
+      }
+      return
+    }
     if (vista === novidadeId) return
     const timer = window.setTimeout(() => {
       setNovidadeVista(false)
       toast(`Novidades no Confluir: ${novidadeTitulo}`, {
+        id: AVISO_NOVIDADE,
         description: "Veja o que mudou nesta entrega.",
-        action: { label: "Ver", onClick: () => router.push("/painel/novidades") },
+        action: { label: "Ver", onClick: () => router.push(ROTA_NOVIDADES) },
         duration: 12_000,
       })
       try {
@@ -59,7 +75,7 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
       }
     }, 800)
     return () => window.clearTimeout(timer)
-  }, [novidadeId, novidadeTitulo, router])
+  }, [novidadeId, novidadeTitulo, router, lendoNovidades])
 
   return (
     <>
@@ -103,7 +119,7 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
             </DropdownMenuItem>
           )}
           <DropdownMenuItem asChild>
-            <Link href="/painel/novidades" onClick={() => setNovidadeVista(true)}>
+            <Link href={ROTA_NOVIDADES}>
               <Sparkles />
               O que há de novo
               {!novidadeVista && <span className="bg-primary ml-auto size-2 rounded-full" aria-hidden />}

@@ -6,6 +6,10 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ## 29/12/2026 — Documentos: políticas, manuais e procedimentos controlados, envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença
 
+### Geral
+
+- O que há de novo: o ponto no ? do cabeçalho some quando a página é aberta por qualquer caminho (aviso, busca ou menu), e não só pelo menu.
+
 ### Meu perfil
 
 - Treinamentos: o quadro Próximas turmas mostra data, horário e local dos treinamentos em que você está inscrito.

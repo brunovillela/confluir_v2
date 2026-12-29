@@ -67,6 +67,7 @@ export const NOVIDADES: Novidade[] = [
     id: "2026-12-29",
     titulo: "Documentos: políticas, manuais e procedimentos controlados, envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença",
     itens: [
+      { modulo: "Geral", texto: "O que há de novo: o ponto no ? do cabeçalho some quando a página é aberta por qualquer caminho (aviso, busca ou menu), e não só pelo menu." },
       { modulo: "Meu perfil", texto: "Treinamentos: o quadro Próximas turmas mostra data, horário e local dos treinamentos em que você está inscrito." },
       { modulo: "Pessoal", texto: "Treinamentos: agora há turmas. Marque as datas, o local e quem conduz, inclua vários funcionários de uma vez, imprima a ficha de presença e, no fim, registre quem participou. O treinamento só conta para quem estava presente, e quem entra numa turma futura é avisado." },
       { modulo: "Pessoal", texto: "Treinamentos: a mesma pessoa pode fazer o mesmo treinamento mais de uma vez. Na reciclagem, o registro anterior fica no histórico e deixa de contar como vencido." },
