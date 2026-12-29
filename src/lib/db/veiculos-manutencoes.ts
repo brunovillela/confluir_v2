@@ -336,16 +336,25 @@ export async function hodometroAtual(veiculoId: string, ctx?: ContextoFrota): Pr
 
 /**
  * Última leitura de VÁRIOS veículos — uma varredura por fonte, não por carro.
- * Mesma regra de `leituraAtual`.
+ * Mesma regra de `leituraAtual`. Com `veiculoIds`, lê só esses veículos.
  */
-export async function leiturasAtuaisDaFrota(ctx?: ContextoFrota): Promise<Map<string, LeituraKm>> {
+export async function leiturasAtuaisDaFrota(
+  ctx?: ContextoFrota,
+  veiculoIds?: string[]
+): Promise<Map<string, LeituraKm>> {
+  if (veiculoIds) {
+    const ids = [...new Set(veiculoIds)]
+    if (ids.length === 0) return new Map()
+    // Acima disso a lista de ids alonga demais a URL: varre a frota.
+    if (ids.length <= 50) return varrerLeituras(await contextoFrota(ctx), ids)
+  }
   // Na tela, a varredura sai uma vez por requisição (lista + preventivas).
   return ctx ? varrerLeituras(ctx) : leiturasDaRequisicao()
 }
 
 const leiturasDaRequisicao = cache(async () => varrerLeituras(await contextoFrota()))
 
-async function varrerLeituras(ctx: ContextoFrota): Promise<Map<string, LeituraKm>> {
+async function varrerLeituras(ctx: ContextoFrota, veiculoIds?: string[]): Promise<Map<string, LeituraKm>> {
   const { admin, emp } = ctx
   const mapa = new Map<string, LeituraKm>()
   const guardar = (id: unknown, l: LeituraKm | null) => {
@@ -358,41 +367,37 @@ async function varrerLeituras(ctx: ContextoFrota): Promise<Map<string, LeituraKm
   // Escritas uma a uma (e não num laço com `select` montado por template):
   // o tipador do supabase-js precisa da string literal para analisar a consulta.
   const [abastecimentos, checklists, movimentacoes, manutencoes] = await Promise.all([
-    todasAsLinhas((de, ate) =>
-      admin
+    todasAsLinhas((de, ate) => {
+      const q = admin
         .from("veiculos_abastecimentos")
         .select("id, veiculo_id, hodometro, data_hora_abastecimento")
         .eq("emp_proprietaria_id", emp)
         .not("hodometro", "is", null)
-        .order("id")
-        .range(de, ate)
-    ),
-    todasAsLinhas((de, ate) =>
-      admin
+      return (veiculoIds ? q.in("veiculo_id", veiculoIds) : q).order("id").range(de, ate)
+    }),
+    todasAsLinhas((de, ate) => {
+      const q = admin
         .from("veiculos_checklists")
         .select("id, veiculo_id, hodometro, realizado_em")
         .eq("emp_proprietaria_id", emp)
         .not("hodometro", "is", null)
-        .order("id")
-        .range(de, ate)
-    ).catch(() => []),
-    todasAsLinhas((de, ate) =>
-      admin
+      return (veiculoIds ? q.in("veiculo_id", veiculoIds) : q).order("id").range(de, ate)
+    }).catch(() => []),
+    todasAsLinhas((de, ate) => {
+      const q = admin
         .from("veiculos_disponibilidade")
         .select("id, veiculo_id, hodometro_retirada, retirada_em, data_retirada, hodometro_devolucao, devolucao_em, data_devolucao")
         .eq("emp_proprietaria_id", emp)
-        .order("id")
-        .range(de, ate)
-    ),
-    todasAsLinhas((de, ate) =>
-      admin
+      return (veiculoIds ? q.in("veiculo_id", veiculoIds) : q).order("id").range(de, ate)
+    }),
+    todasAsLinhas((de, ate) => {
+      const q = admin
         .from("veiculos_manutencoes")
         .select("id, veiculo_id, hodometro, realizada_em")
         .eq("emp_proprietaria_id", emp)
         .not("hodometro", "is", null)
-        .order("id")
-        .range(de, ate)
-    ).catch(() => []),
+      return (veiculoIds ? q.in("veiculo_id", veiculoIds) : q).order("id").range(de, ate)
+    }).catch(() => []),
   ])
   for (const l of abastecimentos) guardar(l.veiculo_id, leitura("abastecimento", l.hodometro, l.data_hora_abastecimento))
   for (const l of checklists) guardar(l.veiculo_id, leitura("checklist", l.hodometro, l.realizado_em))
@@ -401,9 +406,9 @@ async function varrerLeituras(ctx: ContextoFrota): Promise<Map<string, LeituraKm
   return mapa
 }
 
-/** Hodômetro atual de vários veículos (só o km). */
-async function hodometrosDaFrota(ctx?: ContextoFrota): Promise<Map<string, number>> {
-  const leituras = await leiturasAtuaisDaFrota(ctx)
+/** Hodômetro atual dos veículos pedidos (só o km). */
+async function hodometrosDosVeiculos(veiculoIds: string[], ctx?: ContextoFrota): Promise<Map<string, number>> {
+  const leituras = await leiturasAtuaisDaFrota(ctx, veiculoIds)
   return new Map([...leituras].map(([id, l]) => [id, l.km]))
 }
 
@@ -574,7 +579,9 @@ export async function situacaoDosPlanos(
   const [rotulos, ultimas, hodometros] = await Promise.all([
     rotulosDosVeiculos(ctx, true),
     ultimasPorPlano(ctx),
-    hodometrosDaFrota(ctx),
+    // Só os veículos com plano ativo por km: a caixa de entrada conta isto o
+    // dia todo, e varrer a frota inteira lia o histórico completo por nada.
+    hodometrosDosVeiculos(planos.filter((p) => p.ativo && p.intervalo_km).map((p) => p.veiculo_id), ctx),
   ])
 
   const linhas = planos
