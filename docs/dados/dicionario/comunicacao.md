@@ -867,7 +867,7 @@ Notícias publicadas para o painel/portal: manchete, texto e imagem. Origem Bubb
 Notificações do sino do painel por usuário, com texto, link e se já foi vista; pode apontar para marcação de ponto ou contracheque. Origem Bubble; gravada por lib/db/avisos.ts.
 
 - **LGPD:** trabalhista, financeiro · titulares: usuários do sistema e funcionários
-- **RLS:** ligado · policies: `own_notifications`, `tenant_isolation_pai`
+- **RLS:** ligado · policies: `tenant_isolation_pai`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|

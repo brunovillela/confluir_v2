@@ -113,7 +113,7 @@ Dados bancários e chaves Pix de usuários, filiados e fornecedores (migrado do 
 
 Checks: `dados_bancarios_titular_documento_check` `CHECK (((titular_documento IS NULL) OR (titular_documento ~ '^([0-9]{11}|[0-9]{14})$'::text)))`
 
-Índices: `dados_bancarios_bubble_id_key`, `dados_bancarios_pkey`, `idx_dados_bancarios_filiado`, `idx_dados_bancarios_fornecedor`, `ix_dados_bancarios_filiado`, `ux_dados_bancarios_bubble`
+Índices: `dados_bancarios_bubble_id_key`, `dados_bancarios_pkey`, `idx_dados_bancarios_filiado`, `idx_dados_bancarios_fornecedor`, `ix_dados_bancarios_filiado`
 
 ## emails
 
@@ -192,7 +192,7 @@ Endereços de usuários, filiados e empresas (vários por titular, com tipo e fa
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `enderecos_bubble_id_key`, `enderecos_pkey`, `idx_enderecos_empresa`, `ux_enderecos_bubble`
+Índices: `enderecos_bubble_id_key`, `enderecos_pkey`, `idx_enderecos_empresa`
 
 ## filiacao_atualizacoes_lote
 
@@ -458,7 +458,7 @@ Convênios oferecidos aos filiados por empresas conveniadas (migrado do Bubble),
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `filiacao_convenios_bubble_id_key`, `filiacao_convenios_pkey`, `ux_filiacao_convenios_bubble`
+Índices: `filiacao_convenios_bubble_id_key`, `filiacao_convenios_pkey`
 
 ## filiacao_convenios_categorias
 
