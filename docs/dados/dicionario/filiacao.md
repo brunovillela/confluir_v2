@@ -138,7 +138,7 @@ E-mails de contato de usuários e filiados (vários por pessoa, com tipo e favor
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `emails_bubble_id_key`, `emails_pkey`
+Índices: `emails_bubble_id_key`, `emails_filiado_idx`, `emails_pkey`, `emails_usuario_idx`
 
 ## emails_institucionais
 
@@ -192,7 +192,7 @@ Endereços de usuários, filiados e empresas (vários por titular, com tipo e fa
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `enderecos_bubble_id_key`, `enderecos_pkey`, `idx_enderecos_empresa`
+Índices: `enderecos_bubble_id_key`, `enderecos_filiado_idx`, `enderecos_pkey`, `enderecos_usuario_idx`, `idx_enderecos_empresa`
 
 ## filiacao_atualizacoes_lote
 
@@ -688,7 +688,7 @@ Prontuário do filiado: registro cronológico dos eventos da pessoa no sindicato
 
 Checks: `filiacao_prontuario_origem_check` `CHECK ((origem = ANY (ARRAY['manual'::text, 'sistema'::text, 'bubble'::text])))`
 
-Índices: `filiacao_prontuario_atendimento_uk`, `filiacao_prontuario_bubble_id_key`, `filiacao_prontuario_pkey`, `filiacao_prontuario_saude_cat_unica`
+Índices: `filiacao_prontuario_atendimento_uk`, `filiacao_prontuario_bubble_id_key`, `filiacao_prontuario_filiacao_idx`, `filiacao_prontuario_pkey`, `filiacao_prontuario_saude_cat_unica`
 
 ## filiacao_recebe
 
@@ -1939,7 +1939,7 @@ Telefones de usuários e filiados (vários por pessoa, com tipo, WhatsApp e favo
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `telefones_bubble_id_key`, `telefones_pkey`
+Índices: `telefones_bubble_id_key`, `telefones_filiado_idx`, `telefones_pkey`, `telefones_usuario_idx`
 
 ## vinculos_trabalhistas
 

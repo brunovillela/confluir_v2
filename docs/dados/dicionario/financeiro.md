@@ -899,7 +899,7 @@ Ordens de pagamento da entidade (compras, contratos, diárias, reembolsos, RPA, 
 
 Checks: `ordens_pagamento_categoria_locacao_check` `CHECK ((categoria_locacao = ANY (ARRAY['locacao'::text, 'tag'::text, 'infracao'::text, 'seguro'::text, 'outras'::text])))`; `ordens_pagamento_contrato_pagamento_check` `CHECK (((contrato_pagamento IS NULL) OR (contrato_pagamento = ANY (ARRAY['parcela'::text, 'avulso'::text]))))`
 
-Índices: `idx_bub_ordens_pagamento`, `idx_ordens_beneficiario_fornecedor`, `idx_ordens_contrato`, `idx_ordens_contrato_aluguel`, `idx_ordens_custeio`, `idx_ordens_fornecedor`, `idx_ordens_processo_compra`, `idx_ordens_projeto`, `idx_ordens_tipo_situacao`, `ordens_pagamento_bubble_id_key`, `ordens_pagamento_cartao_fatura_idx`, `ordens_pagamento_emp_sit_pag_idx`, `ordens_pagamento_fornecimento_idx`, `ordens_pagamento_pkey`, `ordens_pagamento_tributo_lancamento_idx`
+Índices: `idx_bub_ordens_pagamento`, `idx_ordens_beneficiario_fornecedor`, `idx_ordens_contrato`, `idx_ordens_contrato_aluguel`, `idx_ordens_custeio`, `idx_ordens_fornecedor`, `idx_ordens_processo_compra`, `idx_ordens_projeto`, `idx_ordens_tipo_situacao`, `ordens_pagamento_beneficiario_usuario_idx`, `ordens_pagamento_bubble_id_key`, `ordens_pagamento_cartao_fatura_idx`, `ordens_pagamento_emp_sit_pag_idx`, `ordens_pagamento_fornecimento_idx`, `ordens_pagamento_pkey`, `ordens_pagamento_tributo_lancamento_idx`
 
 ## ordens_pagamento_estornos
 

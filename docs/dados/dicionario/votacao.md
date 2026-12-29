@@ -601,7 +601,7 @@ Voto individual por pergunta (online, portal, urna digital ou com mesário). O v
 
 Checks: `voto_online_sem_eleitor` `CHECK ((eleitor_id IS NULL))`
 
-Índices: `idx_bub_voto_online`, `idx_voto_online_pergunta`, `voto_online_bubble_id_key`, `voto_online_pkey`
+Índices: `idx_bub_voto_online`, `idx_voto_online_pergunta`, `voto_online_bubble_id_key`, `voto_online_pkey`, `voto_online_rodada_idx`
 
 ## voto_opcoes_resposta
 
