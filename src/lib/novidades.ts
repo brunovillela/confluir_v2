@@ -85,6 +85,9 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Jurídico", texto: "Processos: as publicações do Diário de Justiça Eletrônico Nacional são buscadas todo dia pelo número do processo, e o responsável é avisado quando sai uma nova. A IA pode explicar cada uma em linguagem simples; a conferência é do advogado." },
       { modulo: "Jurídico", texto: "Processos: cada um tem agora uma linha do tempo com publicações, andamentos, audiências e prazos, e um lugar para os documentos. Audiências e prazos entram no resumo diário de vencimentos. A data do prazo é a que a equipe informar: o sistema não calcula prazo processual." },
       { modulo: "Jurídico", texto: "Processos: o cadastro ganhou empregador envolvido, o que se discute, valor da causa e valor obtido, também na busca e na exportação." },
+      { modulo: "Jurídico", texto: "Encaminhamentos (novo): registre quem a entidade manda a um escritório de advocacia, seja filiado, dependente ou não filiado. A pessoa autoriza o envio dos dados por um link ou em papel, a carta sai em PDF, e o sistema lembra de cobrar o retorno. No fim, você registra o resultado e vê os números por escritório e por empregador." },
+      { modulo: "Filiados", texto: "Atendimentos: a solicitação de assunto Jurídico feita pelo portal ganhou o botão Encaminhar a escritório, para quem também tem acesso ao Jurídico. O formulário já abre preenchido." },
+      { modulo: "Filiados", texto: "LGPD: a anonimização do cadastro, que dava erro, voltou a funcionar. Ela também apaga os encaminhamentos jurídicos que nunca foram enviados." },
     ],
   },
   {

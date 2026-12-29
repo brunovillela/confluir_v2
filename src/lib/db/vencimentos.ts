@@ -699,6 +699,23 @@ async function processosJuridicos(f: Fonte): Promise<ItemVencimento[]> {
     .filter((i): i is ItemVencimento => i !== null)
 }
 
+/** Encaminhamentos com o dia de cobrar o escritório chegado. Sem nome nem assunto: o resumo sai do painel. */
+async function encaminhamentosSemRetorno(f: Fonte): Promise<ItemVencimento[]> {
+  const { data, error } = await f.svc
+    .from("juridico_encaminhamentos")
+    .select("id, escritorio_id, cobrar_retorno_em")
+    .eq("emp_proprietaria_id", f.tenantId)
+    .in("situacao", ["encaminhado", "em_atendimento"])
+    .lte("cobrar_retorno_em", f.hoje)
+    .order("cobrar_retorno_em")
+    .limit(30)
+  if (error) throw error
+  const nomes = await nomesEmpresa(f.svc, (data ?? []).map((e) => texto(e.escritorio_id) ?? ""))
+  return (data ?? [])
+    .map((e) => item(`Cobrar retorno de ${nomes.get(String(e.escritorio_id)) ?? "escritório"}`, e.cobrar_retorno_em, `/painel/juridico/encaminhamentos/${e.id}`, f.hoje))
+    .filter((i): i is ItemVencimento => i !== null)
+}
+
 /**
  * Documentos da entidade (Ferramentas → Documentos: alvarás, certidões,
  * estatuto): a versão VIGENTE de cada um, com fim de vigência nos próximos 60
@@ -787,6 +804,7 @@ export async function vencimentosDoTenant(tenantId: string): Promise<GrupoVencim
     { chave: "documentos", titulo: "Documentos da entidade (vigência)", permissao: { chave: "ferramentas_documentos", alternativas: ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"] }, itens: await seguro(() => documentos(f)) },
     { chave: "documentos_revisao", titulo: "Documentos controlados a revisar", permissao: { chave: "ferramentas_documentos_edicao", alternativas: ["ferramentas_documentos_gestao"] }, itens: await seguro(() => documentosParaRevisar(f)) },
     { chave: "juridico", titulo: "Jurídico: audiências e prazos", permissao: { chave: "juridico_geral", alternativas: ["juridico_gestao"] }, itens: await seguro(() => processosJuridicos(f)) },
+    { chave: "juridico_encaminhamentos", titulo: "Jurídico: retorno dos escritórios", permissao: { chave: "juridico_geral", alternativas: ["juridico_gestao"] }, itens: await seguro(() => encaminhamentosSemRetorno(f)) },
     { chave: "cipa", titulo: "Reuniões da CIPA", permissao: { chave: "saude_cat", alternativas: ["saude_atendimento", "saude_gestao"] }, itens: await seguro(() => cipa(f)) },
   ]
   return grupos.filter((g) => g.itens.length > 0)

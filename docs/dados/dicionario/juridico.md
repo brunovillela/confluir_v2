@@ -2,11 +2,13 @@
 
 # Jurídico
 
-8 tabelas. Diagrama: [er/juridico.md](../er/juridico.md).
+10 tabelas. Diagrama: [er/juridico.md](../er/juridico.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
 | [juridico_configuracoes](#juridico_configuracoes) | — | Configuração do jurídico, uma linha por tenant: centro de custo padrão das ordens de reembolso. |
+| [juridico_encaminhamento_eventos](#juridico_encaminhamento_eventos) | trabalhista | Histórico do encaminhamento: o que o sistema fez, as anotações da equipe e os retornos do escritório. |
+| [juridico_encaminhamentos](#juridico_encaminhamentos) | identificação, trabalhista, **sensível: sindical** | Pessoas encaminhadas a escritórios de advocacia, com a autorização para compartilhar os dados e o desfecho. |
 | [juridico_homologacoes](#juridico_homologacoes) | identificação, trabalhista, **sensível: sindical** | Homologações de rescisão acompanhadas pelo Jurídico, de filiados ou não filiados: data, demissão, motivo e parecer. Espelho de Jurídico - Ho… |
 | [juridico_processo_documentos](#juridico_processo_documentos) | identificação, trabalhista | Arquivos do processo (petições, sentenças, acordos). |
 | [juridico_processo_eventos](#juridico_processo_eventos) | trabalhista | Andamentos, audiências e prazos do processo, anotados pela equipe. |
@@ -34,6 +36,85 @@ Configuração do jurídico, uma linha por tenant: centro de custo padrão das o
 Únicas: `UNIQUE (bubble_id)`
 
 Índices: `juridico_configuracoes_bubble_id_key`, `juridico_configuracoes_pkey`, `uq_juridico_configuracoes_emp`
+
+## juridico_encaminhamento_eventos
+
+Histórico do encaminhamento: o que o sistema fez, as anotações da equipe e os retornos do escritório.
+
+- **LGPD:** trabalhista · titulares: pessoas encaminhadas a escritórios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `encaminhamento_id` | uuid | não |  |  |  |  |
+| `tipo` | text | não | `'anotacao'::text` |  |  |  |
+| `texto` | text | não |  |  | identificação | Texto livre; pode citar pessoas. |
+| `registrado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem anotou; vazio = a própria pessoa, pelo link. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `encaminhamento_id, emp_proprietaria_id` → juridico_encaminhamentos
+
+Checks: `juridico_encaminhamento_eventos_tipo_check` `CHECK ((tipo = ANY (ARRAY['sistema'::text, 'anotacao'::text, 'retorno'::text])))`
+
+Índices: `juridico_encaminhamento_eventos_enc_idx`, `juridico_encaminhamento_eventos_pkey`
+
+## juridico_encaminhamentos
+
+Pessoas encaminhadas a escritórios de advocacia, com a autorização para compartilhar os dados e o desfecho.
+
+- **LGPD:** identificação, trabalhista, **sensível: sindical** · titulares: filiados, dependentes e trabalhadores não filiados
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `pessoa_tipo` | text | não |  |  | **sensível: sindical** | filiado, dependente (de um filiado) ou nao_filiado. |
+| `filiado_id` | uuid | sim |  | → filiacoes | **sensível: sindical** | O filiado encaminhado ou, no dependente, o titular. |
+| `pessoa_nome` | text | sim |  |  | identificação | Nome do dependente ou do não filiado. |
+| `pessoa_cpf` | text | sim |  |  | identificação | CPF do dependente ou do não filiado, só dígitos. |
+| `pessoa_email` | text | sim |  |  | identificação | E-mail informado neste encaminhamento; vazio no filiado = o do cadastro. |
+| `pessoa_telefone` | text | sim |  |  | identificação | Telefone informado neste encaminhamento; vazio no filiado = o do cadastro. |
+| `parentesco` | text | sim |  |  | identificação | Relação do dependente com o filiado, em texto livre. |
+| `escritorio_id` | uuid | sim |  | → empresa | nenhum | Escritório de advocacia (fornecedor). |
+| `empregador_id` | uuid | sim |  | → empresa | trabalhista | Empregador envolvido no assunto. |
+| `area` | text | sim |  |  | nenhum | Área do direito. |
+| `assunto` | text | não |  |  | trabalhista | Do que se trata, em poucas palavras; vai na carta. |
+| `relato` | text | sim |  |  | trabalhista | Relato da pessoa, em texto livre; vai na carta só se a autorização o incluir. |
+| `situacao` | text | não | `'aberto'::text` |  |  | aberto, encaminhado, em_atendimento, concluido ou cancelado. |
+| `desfecho` | text | sim |  |  | trabalhista | No que deu, de lista fechada. |
+| `desfecho_obs` | text | sim |  |  | trabalhista | Detalhe do desfecho, em texto livre. |
+| `encerrado_em` | timestamp with time zone | sim |  |  |  |  |
+| `encaminhado_em` | timestamp with time zone | sim |  |  |  |  |
+| `cobrar_retorno_em` | date | sim |  |  |  | Dia em que a equipe é lembrada de cobrar retorno do escritório. |
+| `carta_caminho` | text | sim |  |  |  | Carta entregue ao escritório, no bucket privado juridico. |
+| `responsavel_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem acompanha na entidade. |
+| `registrado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cadastrou. |
+| `atendimento_id` | uuid | sim |  |  |  | Solicitação do portal que deu origem, se houver. |
+| `processo_id` | uuid | sim |  |  |  | Processo judicial que nasceu do encaminhamento, se houver. |
+| `autorizacao_token` | uuid | sim |  |  | **credencial (nunca exportar)** | Segredo do link de autorização; vazio = nenhum link valendo. |
+| `autorizacao_expira_em` | timestamp with time zone | sim |  |  |  |  |
+| `autorizacao_tentativas` | integer | não | `0` |  |  | Conferências de CPF erradas no link; o limite invalida o link. |
+| `autorizacao_texto` | text | sim |  |  | identificação | Texto exato apresentado à pessoa: a quem, quais dados e para quê. |
+| `autorizado_em` | timestamp with time zone | sim |  |  |  | Quando a pessoa autorizou; vazio = ainda não. |
+| `autorizacao_forma` | text | sim |  |  |  | link (a própria pessoa, pelo endereço recebido) ou presencial (termo assinado). |
+| `autorizacao_documento` | text | sim |  |  |  | Termo assinado digitalizado, no bucket privado juridico. |
+| `autorizacao_registrada_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem registrou o termo em papel. |
+| `autorizacao_recusada_em` | timestamp with time zone | sim |  |  |  | Quando a pessoa recusou pelo link. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `atendimento_id, emp_proprietaria_id` → portal_atendimentos; `processo_id, emp_proprietaria_id` → juridico_processos
+
+Únicas: `UNIQUE (autorizacao_token)`
+
+Checks: `juridico_encaminhamentos_autorizado_check` `CHECK (((situacao = ANY (ARRAY['aberto'::text, 'cancelado'::text])) OR ((autorizado_em IS NOT NULL) AND (autorizacao_texto IS NOT NULL) AND (escritorio_id IS NOT NULL) AND (encaminhado_em IS NOT NULL))))`; `juridico_encaminhamentos_desfecho_check` `CHECK (((situacao <> 'concluido'::text) OR (desfecho IS NOT NULL)))`; `juridico_encaminhamentos_forma_check` `CHECK ((autorizacao_forma = ANY (ARRAY['link'::text, 'presencial'::text])))`; `juridico_encaminhamentos_pessoa_check` `CHECK ((((pessoa_tipo = 'filiado'::text) AND (filiado_id IS NOT NULL)) OR ((pessoa_tipo = 'dependente'::text) AND (filiado_id IS NOT NULL) AND (pessoa_nome IS NOT NULL) AND (parentesco IS NOT NULL)) OR ((pessoa_tipo = 'nao_filiado'::text) AND (filiado_id IS NULL) AND (pessoa_nome IS NOT NULL))))`; `juridico_encaminhamentos_situacao_check` `CHECK ((situacao = ANY (ARRAY['aberto'::text, 'encaminhado'::text, 'em_atendimento'::text, 'concluido'::text, 'cancelado'::text])))`; `juridico_encaminhamentos_tipo_check` `CHECK ((pessoa_tipo = ANY (ARRAY['filiado'::text, 'dependente'::text, 'nao_filiado'::text])))`
+
+Índices: `juridico_encaminhamentos_atendimento_idx`, `juridico_encaminhamentos_autorizacao_token_key`, `juridico_encaminhamentos_emp_idx`, `juridico_encaminhamentos_empregador_idx`, `juridico_encaminhamentos_escritorio_idx`, `juridico_encaminhamentos_filiado_idx`, `juridico_encaminhamentos_id_emp_uidx`, `juridico_encaminhamentos_pkey`, `juridico_encaminhamentos_processo_idx`, `juridico_encaminhamentos_retorno_idx`
 
 ## juridico_homologacoes
 

@@ -38,7 +38,7 @@ export function limparEvento(evento: ErrorEvent): ErrorEvent | null {
 export function limparUrl(url: string): string {
   return url
     .replace(/([?&](t|token_hash|code|token|s)=)[^&#]+/g, "$1[token]")
-    .replace(/\/(assinar|ficha|inscricao|meus-dados|reserva|oferta|avaliar|sair|comprovante|verificar)\/[^/?#]+/g, "/$1/[token]")
+    .replace(/\/(assinar|autorizar|dados-bancarios|desistir|ficha|inscricao|meus-dados|reserva|oferta|avaliar|sair|comprovante|verificar)\/[^/?#]+/g, "/$1/[token]")
 }
 
 export function mascararCpf(texto: string): string {

@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/nextjs"
 
 import { cpfConfiavel, grafiasDoCpf } from "@/lib/cpf"
 import { esquemaAusente, hojeSP } from "@/lib/db/comum"
+import { limparEncaminhamentosDoFiliado } from "@/lib/db/juridico-encaminhamentos"
 import { cifrarRelatorio, sigiloConfigurado } from "@/lib/saude-sigilo"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { tenantAtual } from "@/lib/tenant"
@@ -29,9 +30,9 @@ export type ResumoAnonimizacao = {
 }
 
 const RETIDOS =
-  "Linha da filiação sem identificadores (integridade referencial, matrícula e estatística); vínculos de filiação e histórico de contribuições; prontuário administrativo; acervo de saúde ocupacional com identificadores cifrados."
+  "Linha da filiação sem identificadores (integridade referencial, matrícula e estatística); vínculos de filiação e histórico de contribuições; prontuário administrativo; encaminhamentos já enviados a escritórios de advocacia, com a carta e a autorização; acervo de saúde ocupacional com identificadores cifrados."
 const BASE_LEGAL =
-  "LGPD art. 16, I (conservação para cumprimento de obrigação legal) e art. 11, II, a (dado de saúde sob obrigação legal); NR-07 7.6.1.1 e Anexo V (guarda de 20/40 anos)."
+  "LGPD art. 16, I (conservação para cumprimento de obrigação legal) e art. 11, II, a (dado de saúde sob obrigação legal) e d (exercício de direitos, nos encaminhamentos a escritórios); NR-07 7.6.1.1 e Anexo V (guarda de 20/40 anos)."
 
 /** Ids de todos os registros da pessoa (mesmo CPF) e o CPF em dígitos. */
 async function registrosDaPessoa(filiacaoId: string): Promise<{ ids: string[]; cpf: string | null; nome: string | null } | null> {
@@ -111,6 +112,10 @@ export async function anonimizarFiliacao(dados: {
   // Pedidos de conta bancária feitos pelo portal: guardam banco, conta e Pix.
   const { error: erroContas } = await admin.from("financeiro_dados_bancarios_alteracoes").delete().in("filiado_id", pessoa.ids)
   if (erroContas && !esquemaAusente(erroContas)) return { erro: `Pedidos de conta bancária: ${mensagemErro(erroContas)}` }
+
+  // Encaminhamentos a escritórios: o que não foi enviado sai; o enviado fica sem contato.
+  const enc = await limparEncaminhamentosDoFiliado(pessoa.ids)
+  if (enc.erro) return { erro: `Encaminhamentos a escritórios: ${enc.erro}` }
 
   // 3. Destruição dos identificadores.
   const { data: r, error } = await admin.rpc("anonimizar_filiacao", {
@@ -298,7 +303,7 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     .in("cpf", grafiasDoCpf(cpf))
     .not("filiacao_excluida", "is", true)
   const ids = (filiacoes ?? []).map((f) => String(f.id))
-  const [vinculos, telefones, enderecos, contatosEmergencia, dadosBancarios, pedidosConta, cupons, inscricoes, reembolsos, aceites] = await Promise.all([
+  const [vinculos, telefones, enderecos, contatosEmergencia, dadosBancarios, pedidosConta, cupons, inscricoes, reembolsos, aceites, encaminhamentos] = await Promise.all([
     porPessoa("filiacao_vinculos", ids, "id, fonte_pagadora_id, matricula, data_filiacao, data_desfiliacao, data_saida_demissao, regime, condicao"),
     porPessoa("telefones", ids, "numero, tipo, whatsapp, favorito"),
     porPessoa("enderecos", ids, "cep, logradouro, numero, complemento, bairro, cidade, estado, tipo_endereco"),
@@ -309,6 +314,8 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     porPessoa("eventos_inscricoes", ids, "*"),
     porPessoa("filiacao_reembolsos", ids, "*"),
     historicoAceites(cpf),
+    // Só os da própria pessoa: o de dependente fica sob o titular, mas é de outra pessoa.
+    porPessoa("juridico_encaminhamentos", ids, "pessoa_tipo, pessoa_email, pessoa_telefone, area, assunto, relato, situacao, desfecho, created_at, autorizado_em, encaminhado_em, encerrado_em"),
   ])
   return {
     geradoEm: new Date().toISOString(),
@@ -324,6 +331,7 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     eventos: inscricoes,
     reembolsos,
     aceites,
+    encaminhamentosJuridicos: Array.isArray(encaminhamentos) ? (encaminhamentos as { pessoa_tipo: string }[]).filter((e) => e.pessoa_tipo === "filiado") : encaminhamentos,
     observacao:
       "Os votos em assembleias são secretos e não são atribuíveis a você; só a participação fica registrada. Dados de saúde ocupacional podem ser pedidos à equipe de saúde.",
   }

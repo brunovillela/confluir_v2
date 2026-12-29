@@ -115,6 +115,8 @@ export const EVENTOS_TELEGRAM = [
   { chave: "pendencia_filiacao", rotulo: "Solicitação de filiação ou reembolso jurídico a avaliar", grupo: "pendencia", acesso: { permissoes: ["filiacao_gestao", "juridico_gestao", "juridico_geral"] } },
   // Só a quantidade e o número do processo: o teor cita pessoas e fica no painel.
   { chave: "juridico_publicacao", rotulo: "Publicação nova em processo do Jurídico (o responsável; sem responsável, quem cuida do Jurídico)", grupo: "notificacao", acesso: { permissoes: ["juridico_geral", "juridico_gestao", "juridico_homologacoes"] } },
+  // Sem nome nem assunto: só que a resposta chegou, com o link.
+  { chave: "juridico_encaminhamento", rotulo: "Resposta da pessoa à autorização de um encaminhamento a escritório (quem acompanha; sem ninguém definido, quem cuida do Jurídico)", grupo: "notificacao", acesso: { permissoes: ["juridico_geral", "juridico_gestao", "juridico_homologacoes"] } },
   { chave: "pendencia_espacos", rotulo: "Pedido de uso de espaço", grupo: "pendencia", acesso: { permissoes: ["espacos", "espacos_gestao"] } },
   { chave: "pendencia_viagens", rotulo: "Pedido de viagem a atender", grupo: "pendencia", acesso: { permissoes: ["viagens_gestao"] } },
   { chave: "pendencia_dados_bancarios", rotulo: "Conta bancária incluída, alterada ou excluída por funcionário/diretor a confirmar", grupo: "pendencia", acesso: { permissoes: ["financeiro_pagamento"] } },

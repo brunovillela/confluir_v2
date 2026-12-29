@@ -10,6 +10,24 @@ erDiagram
     uuid id PK
     uuid centro_custo_id FK
   }
+  juridico_encaminhamento_eventos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid encaminhamento_id FK
+    uuid registrado_por FK
+  }
+  juridico_encaminhamentos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid filiado_id FK
+    uuid escritorio_id FK
+    uuid empregador_id FK
+    uuid responsavel_id FK
+    uuid registrado_por FK
+    uuid atendimento_id FK
+    uuid processo_id FK
+    uuid autorizacao_registrada_por FK
+  }
   juridico_homologacoes {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -58,6 +76,16 @@ erDiagram
     uuid avaliador_id FK
   }
   juridico_configuracoes }o--o| centros_de_custo : "centro_custo_id"
+  juridico_encaminhamento_eventos }o--o| usuarios : "registrado_por"
+  juridico_encaminhamento_eventos }o--|| juridico_encaminhamentos : "encaminhamento_id,emp_proprietaria_id"
+  juridico_encaminhamentos }o--o| empresa : "empregador_id"
+  juridico_encaminhamentos }o--o| empresa : "escritorio_id"
+  juridico_encaminhamentos }o--o| filiacoes : "filiado_id"
+  juridico_encaminhamentos }o--o| usuarios : "autorizacao_registrada_por"
+  juridico_encaminhamentos }o--o| usuarios : "registrado_por"
+  juridico_encaminhamentos }o--o| usuarios : "responsavel_id"
+  juridico_encaminhamentos }o--|| juridico_processos : "processo_id,emp_proprietaria_id"
+  juridico_encaminhamentos }o--|| portal_atendimentos : "atendimento_id,emp_proprietaria_id"
   juridico_homologacoes }o--o| empresa : "fonte_pg_id"
   juridico_homologacoes }o--o| empresa : "sindicato_id"
   juridico_homologacoes }o--o| filiacoes : "filiado_id"

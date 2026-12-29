@@ -211,6 +211,8 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "juridico_processo_publicacoes",
   "juridico_processo_eventos",
   "juridico_processo_documentos",
+  "juridico_encaminhamentos",
+  "juridico_encaminhamento_eventos",
   "juridico_reembolsos",
   "lgpd_solicitacoes",
   // supabase/migrations/20261018191616_motor_retencao.sql (18/10)

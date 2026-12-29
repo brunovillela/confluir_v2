@@ -28,6 +28,7 @@ export const MODULOS_EMAIL: ModuloEmail[] = [
   { slug: "comunicacao", titulo: "Comunicação" },
   { slug: "compras", titulo: "Compras e contratos" },
   { slug: "financeiro", titulo: "Financeiro" },
+  { slug: "juridico", titulo: "Jurídico" },
   { slug: "viagens", titulo: "Viagens, hospedagem e diárias" },
   { slug: "pessoal", titulo: "Pessoal" },
   { slug: "veiculos", titulo: "Veículos" },
@@ -110,6 +111,10 @@ export const PROCESSOS_EMAIL: ProcessoEmail[] = [
   { chave: "financeiro.comprovante_fornecedor", titulo: "Comprovante de pagamento ao fornecedor", modulo: "financeiro" },
   { chave: "financeiro.pedido_dados_bancarios", titulo: "Pedido de dados bancários", modulo: "financeiro" },
   { chave: "financeiro.reembolso", titulo: "Andamento do reembolso", modulo: "financeiro" },
+  // Jurídico
+  { chave: "juridico.encaminhamento_autorizacao", titulo: "Pedido de autorização para encaminhar a escritório", modulo: "juridico" },
+  { chave: "juridico.encaminhamento_escritorio", titulo: "Carta de encaminhamento ao escritório", modulo: "juridico" },
+  { chave: "juridico.encaminhamento_pessoa", titulo: "Aviso à pessoa encaminhada", modulo: "juridico" },
   // Viagens, hospedagem e diárias
   { chave: "viagens.pedido", titulo: "Pedido de viagem (equipe e viajante)", modulo: "viagens" },
   { chave: "viagens.atendimento", titulo: "Andamento do atendimento da viagem", modulo: "viagens" },

@@ -704,7 +704,7 @@ export const AREAS_AJUDA: AreaAjuda[] = [
   {
     slug: "juridico",
     titulo: "Jurídico",
-    descricao: "Homologações, processos e reembolsos",
+    descricao: "Homologações, processos, encaminhamentos e reembolsos",
     icone: "Scale",
     ...permissaoDoModulo("/painel/juridico"),
     disponivel: true,
@@ -712,7 +712,7 @@ export const AREAS_AJUDA: AreaAjuda[] = [
       {
         slug: "index",
         titulo: "Visão geral do Jurídico",
-        resumo: "Homologações, processos e reembolsos",
+        resumo: "Homologações, processos, encaminhamentos e reembolsos",
       },
       {
         slug: "homologacoes",
@@ -723,6 +723,11 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         slug: "processos",
         titulo: "Processos",
         resumo: "Registro das ações judiciais e o escritório responsável",
+      },
+      {
+        slug: "encaminhamentos",
+        titulo: "Encaminhamentos a escritórios",
+        resumo: "Autorização da pessoa, carta ao escritório, retornos e resultado",
       },
       {
         slug: "reembolsos",

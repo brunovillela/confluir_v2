@@ -115,7 +115,7 @@ async function dadosDeFiliacoes(
   return mapa
 }
 
-async function nomesDeUsuarios(ids: string[]): Promise<Map<string, string>> {
+export async function nomesDeUsuarios(ids: string[]): Promise<Map<string, string>> {
   const nomes = new Map<string, string>()
   const unicos = [...new Set(ids.filter(Boolean))]
   if (unicos.length === 0) return nomes
@@ -161,7 +161,7 @@ async function enriquecer(linhas: LinhaBanco[]): Promise<Homologacao[]> {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** Texto da busca para o LIKE do banco: %, _ e \ valem como letra. */
-function termoBusca(busca: string | undefined): string | null {
+export function termoBusca(busca: string | undefined): string | null {
   const t = busca?.trim()
   return t ? t.replace(/[\\%_]/g, (c) => `\\${c}`) : null
 }
@@ -231,7 +231,7 @@ async function paginaHomologacoes(
 }
 
 /** Página pedida; fora do fim, volta para a última. */
-async function paginar<T>(
+export async function paginar<T>(
   ler: (limite: number, deslocamento: number) => Promise<{ linhas: T[]; total: number; disponivel: boolean }>,
   { pagina, porPagina }: PaginaJuridico
 ): Promise<ResultadoPagina<T>> {
@@ -258,7 +258,7 @@ async function paginar<T>(
 }
 
 /** Todas as linhas, em lotes de 200 (exportação). */
-async function todas<T>(
+export async function todas<T>(
   ler: (limite: number, deslocamento: number) => Promise<{ linhas: T[]; total: number }>
 ): Promise<T[]> {
   const LOTE = 200

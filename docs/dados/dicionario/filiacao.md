@@ -1727,7 +1727,7 @@ Atendimentos abertos pelo filiado no portal do associado (assunto, título, praz
 
 Checks: `portal_atendimentos_situacao_check` `CHECK ((situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text, 'respondida'::text, 'concluida'::text])))`
 
-Índices: `portal_atendimentos_cpf_idx`, `portal_atendimentos_demanda_idx`, `portal_atendimentos_pkey`, `portal_atendimentos_situacao_idx`
+Índices: `portal_atendimentos_cpf_idx`, `portal_atendimentos_demanda_idx`, `portal_atendimentos_id_emp_uidx`, `portal_atendimentos_pkey`, `portal_atendimentos_situacao_idx`
 
 ## portal_atendimentos_mensagens
 

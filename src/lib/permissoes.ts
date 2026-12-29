@@ -530,7 +530,7 @@ export const MODULOS: Modulo[] = [
     titulo: "Jurídico",
     href: "/painel/juridico",
     icone: "Scale",
-    descricao: "Homologações e processos",
+    descricao: "Homologações, processos e encaminhamentos",
     chave: "juridico_geral",
     chavesAlternativas: ["juridico_gestao", "juridico_homologacoes"],
   },

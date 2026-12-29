@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileSignature, Gavel, ListChecks, Scale } from "lucide-react";
+import { FileSignature, Gavel, ListChecks, Scale, Send } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
@@ -13,6 +13,7 @@ import {
   indicadoresHomologacoes,
   indicadoresProcessos,
 } from "@/lib/db/juridico";
+import { resumoEncaminhamentos } from "@/lib/db/juridico-encaminhamentos";
 import { CabecalhoPagina } from "@/components/cabecalho-pagina";
 
 export const metadata: Metadata = { title: "Jurídico — Confluir" };
@@ -23,18 +24,20 @@ export default async function JuridicoPage() {
     "juridico_homologacoes",
   ]);
 
-  const [ind, proc, reembolsosAguardando] = await Promise.all([
+  const [ind, proc, reembolsosAguardando, enc] = await Promise.all([
     indicadoresHomologacoes(),
     indicadoresProcessos(),
     contarReembolsosAguardando(),
+    resumoEncaminhamentos(),
   ]);
+  const encAFazer = enc ? enc.sem_autorizacao + enc.a_enviar + enc.sem_retorno : 0;
   const maiorMotivo = Math.max(1, ...ind.porMotivo.map((m) => m.total));
 
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <CabecalhoPagina titulo="Jurídico">
-          Homologações de rescisão trabalhista e processos
+          Homologações de rescisão, processos e encaminhamentos a escritórios
         </CabecalhoPagina>
         <Button asChild>
           <Link href="/painel/juridico/homologacoes">
@@ -65,6 +68,19 @@ export default async function JuridicoPage() {
                 : `${proc.total.toLocaleString("pt-BR")} ${proc.total === 1 ? "processo" : "processos"}`
             }
             href="/painel/juridico/processos"
+          />
+          <CardArea
+            icone={Send}
+            titulo="Encaminhamentos"
+            descricao="Pessoas enviadas a escritórios de advocacia"
+            indicador={
+              !enc
+                ? "Configurar"
+                : encAFazer > 0
+                  ? `${encAFazer} esperando a equipe`
+                  : `${enc.total.toLocaleString("pt-BR")} ${enc.total === 1 ? "registro" : "registros"}`
+            }
+            href="/painel/juridico/encaminhamentos"
           />
         </div>
       </div>

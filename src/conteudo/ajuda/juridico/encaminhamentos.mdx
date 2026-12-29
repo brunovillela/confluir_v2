@@ -1,0 +1,118 @@
+O **encaminhamento** registra a pessoa que o sindicato envia a um escritório de
+advocacia: quem é, qual o assunto, para qual escritório, se ela autorizou
+passar os dados e no que deu. Serve para filiado, dependente de filiado e não
+filiado.
+
+<RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
+
+## Onde fica
+
+**Jurídico → Encaminhamentos** (cartão **Encaminhamentos**).
+
+Quem também atende as solicitações do portal pode começar por **Filiados →
+Atendimentos**: na solicitação de assunto Jurídico, o botão **Encaminhar a
+escritório** abre o formulário já preenchido.
+
+## Antes de começar
+
+- **O escritório precisa estar cadastrado como fornecedor.** O campo busca na
+  lista de [Fornecedores](/painel/ajuda/compras/fornecedores). Se o cadastro
+  tiver e-mail, ele já vem preenchido na hora do envio.
+- **Tenha o CPF da pessoa.** É com ele que ela confirma quem é ao abrir o link.
+  Sem CPF, a autorização só pode ser em papel.
+
+## Do cadastro ao resultado
+
+<PassoAPasso>
+  <Passo titulo="Abra o encaminhamento">
+    Clique em **Novo encaminhamento**. Escolha se a pessoa é filiada,
+    dependente ou não filiada e preencha o **Assunto**, o **Relato** e o
+    **Escritório de advocacia**. Nada é enviado neste momento.
+  </Passo>
+  <Passo titulo="Peça a autorização">
+    Use **Enviar link** (vai por e-mail) ou **Gerar e copiar link** (para mandar
+    pelo WhatsApp). A pessoa confirma o CPF, lê o que será enviado e responde
+    **Autorizo** ou **Não autorizo**. Se preferir papel, abra o termo, colha a
+    assinatura e envie a digitalização.
+  </Passo>
+  <Passo titulo="Envie ao escritório">
+    Com a autorização, o quadro **Enviar ao escritório** aparece. A carta em PDF
+    pode ir por e-mail, ou você registra que já a entregou por outro meio.
+    Escolha o dia de **Cobrar retorno** e, se quiser, marque para avisar a
+    pessoa por e-mail.
+  </Passo>
+  <Passo titulo="Registre os retornos">
+    No **Histórico**, escolha **Retorno do escritório** e escreva o que ele
+    informou. O encaminhamento passa a **Em atendimento**, e você define a
+    próxima cobrança.
+  </Passo>
+  <Passo titulo="Conclua">
+    Em **Concluir**, escolha no que deu: resultado favorável, acordo,
+    orientação, desistência e outros. É daí que saem os números por escritório.
+  </Passo>
+</PassoAPasso>
+
+## A autorização da pessoa
+
+- **O sistema não deixa enviar sem ela.** A carta leva CPF, contato e o relato.
+- **Ela vale para o texto que a pessoa leu.** Se o escritório, o empregador, o
+  assunto ou o relato mudar, a autorização cai e é preciso pedir outra.
+- **O link vale por 7 dias.** Gerar um novo cancela o anterior. Depois de cinco
+  tentativas com CPF errado, o link é bloqueado.
+- **Menor de 18 anos:** use o termo em papel, assinado pelo responsável legal.
+- **Se a pessoa retirar a autorização,** cancele o encaminhamento e escreva o
+  motivo. O que já foi enviado continua com o escritório.
+
+## Quando vira processo
+
+Depois do envio, abra **Virou processo** e informe o número. Se o processo ainda
+não estiver cadastrado, o sistema o cria com a pessoa, o escritório, o
+empregador e o assunto, e passa a buscar as publicações. Veja
+[Processos](/painel/ajuda/juridico/processos).
+
+## O que cada situação quer dizer
+
+| Situação | O que falta |
+|---|---|
+| **Falta autorização** | A pessoa ainda não respondeu, ou não autorizou |
+| **Pronto para enviar** | Mandar a carta ao escritório |
+| **Encaminhado** | Esperar o primeiro retorno do escritório |
+| **Em atendimento** | O escritório já respondeu e cuida do caso |
+| **Cobrar retorno** | O dia de cobrar chegou |
+| **Concluído** | Nada: o resultado está registrado |
+| **Cancelado** | Nada: o motivo está no histórico |
+
+## Avisos que o sistema manda
+
+- **Resposta da pessoa:** quem acompanha o encaminhamento recebe o aviso. Sem
+  ninguém definido, recebe quem tem **Jurídico geral** ou **Gestão jurídica**.
+- **Dia de cobrar o escritório:** entra no resumo diário de vencimentos, para
+  **Jurídico geral** e **Gestão jurídica**.
+- Os avisos não dizem o nome da pessoa nem o assunto. Para ver, abra o link.
+- **Para a pessoa e para o escritório,** nada sai sozinho: só o que você enviar.
+
+## Erros comuns
+
+- **"Não consigo gerar o link."** Falta o escritório ou um CPF válido. Preencha
+  nos dados do encaminhamento.
+- **"A pessoa autorizou e o sistema pediu de novo."** Algum dado que ela leu
+  mudou, no encaminhamento ou no cadastro. Peça outra autorização.
+- **"Não posso mais editar."** Depois do envio, os dados ficam como foram ao
+  escritório. Registre a novidade no histórico.
+- **"Quero apagar."** Só dá para excluir antes do envio. Depois, use
+  **Cancelar**.
+
+<VejaTambem
+  links={[
+    {
+      titulo: "Processos",
+      href: "/painel/ajuda/juridico/processos",
+      descricao: "Cadastro das ações judiciais e as publicações",
+    },
+    {
+      titulo: "Visão geral do Jurídico",
+      href: "/painel/ajuda/juridico",
+      descricao: "As áreas do módulo e as permissões",
+    },
+  ]}
+/>

@@ -29,7 +29,7 @@ O Confluir é **operador** dos dados de cada entidade (controladora). Os serviç
 - **No Confluir:** RLS em 100% das tabelas; a `service_role` fica só no servidor; colunas de saúde cifradas; trilha de auditoria.
 
 ### Vercel
-- **Recebe:** cada requisição, com IP, URL e cabeçalhos. Isso inclui rotas com token na URL: `/meus-dados/[token]`, `/assinar/[token]`, `/ficha/[token]`, `/inscricao/[token]`, `/hospedagem/*/[token]`, `/desistir/[token]`, `/comunicados/sair/[token]`. Também os logs de execução.
+- **Recebe:** cada requisição, com IP, URL e cabeçalhos. Isso inclui rotas com token na URL: `/meus-dados/[token]`, `/assinar/[token]`, `/autorizar/[token]`, `/ficha/[token]`, `/inscricao/[token]`, `/hospedagem/*/[token]`, `/desistir/[token]`, `/comunicados/sair/[token]`. Também os logs de execução.
 - **Onde:** funções em `gru1` (São Paulo), conferido pelo cabeçalho `x-vercel-id`. Empresa, painel e rede de borda nos EUA.
 - **Contrato:** DPA em <https://vercel.com/legal/dpa>.
 - **No Confluir:** os links com token expiram (os de e-mail valem 2 h). Não usamos Vercel Analytics nem Speed Insights.
@@ -51,7 +51,7 @@ O Confluir é **operador** dos dados de cada entidade (controladora). Os serviç
 - **Chave da entidade (19/11/2026):** em Gestão › Inteligência Artificial a entidade pode usar a própria conta OpenAI. O suboperador é o mesmo e o fluxo também (`store: false`, via `src/lib/ia.ts`); muda só de quem é a conta, e portanto quem contrata o DPA e a retenção zero: com chave própria, a própria entidade, na organização dela na OpenAI.
 
 ### Brevo / Resend (e-mail)
-- **Recebe:** e-mail do destinatário e corpo da mensagem: links de acesso, códigos, avisos de votação, comprovantes, ordens de compra com anexo, comunicados.
+- **Recebe:** e-mail do destinatário e corpo da mensagem: links de acesso, códigos, avisos de votação, comprovantes, ordens de compra com anexo, comunicados. Também a carta de encaminhamento a escritório de advocacia (PDF com CPF, contato, relato e, no caso do filiado, a filiação, **dado sensível**), só com a autorização da pessoa.
 - **Onde:** Brevo (padrão, `EMAIL_PROVEDOR` vazio) na UE, França; Resend (`EMAIL_PROVEDOR=resend`) nos EUA.
 - **Contrato:** DPA de cada provedor, nas páginas legais deles. A Resend publica o seu em <https://resend.com/legal/dpa>.
 - **No Confluir:** códigos de acesso com cadência (1/min, 5/h); mensagens que não revelam se um CPF existe.

@@ -1,6 +1,7 @@
 O módulo **Jurídico** guarda as **homologações** de rescisão feitas pelo
-sindicato, o cadastro dos **processos** judiciais e os **reembolsos** das
-despesas do escritório de advocacia.
+sindicato, o cadastro dos **processos** judiciais, os **encaminhamentos** de
+pessoas a escritórios de advocacia e os **reembolsos** das despesas do
+escritório.
 
 <RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
 
@@ -15,6 +16,7 @@ das três permissões acima, dadas em Gestão → Usuários (grupo **Jurídico**
 |---|---|---|
 | **Homologações** | As rescisões homologadas pelo sindicato, de filiado ou de não-filiado, com datas, motivo, empregador e o parecer em PDF | Cartão **Homologações** ou botão **Ver homologações**, no alto da página |
 | **Processos** | O cadastro das ações judiciais: número, área do direito, status, partes, filiados envolvidos, responsável e escritório | Cartão **Processos** |
+| **Encaminhamentos** | As pessoas enviadas a escritórios de advocacia, com a autorização, a carta, os retornos e o resultado | Cartão **Encaminhamentos** |
 | **Reembolsos** | As despesas do escritório que o sindicato reembolsa, da entrada à ordem de pagamento | Na página de cada processo (cartão **Reembolsos ao escritório**) ou na fila, pelo link **Ver a fila** |
 
 <Print src="juridico/painel.png" alt="Painel do Jurídico: os cartões Homologações e Processos, os indicadores de homologações e de processos, o alerta de reembolso aguardando aprovação com o link Ver a fila e o quadro Homologações por motivo." legenda="As áreas do Jurídico." />
@@ -24,7 +26,8 @@ das três permissões acima, dadas em Gestão → Usuários (grupo **Jurídico**
 <PassoAPasso>
   <Passo titulo="Cartões das áreas">
     **Homologações** mostra quantos registros existem. **Processos** mostra
-    quantos processos estão cadastrados.
+    quantos processos estão cadastrados. **Encaminhamentos** mostra quantos
+    esperam a equipe (falta autorização, falta enviar ou falta cobrar retorno).
   </Passo>
   <Passo titulo="Indicadores de homologações">
     Quatro números: **Homologações** (o total), **Em** o ano corrente, **De
@@ -53,6 +56,7 @@ das três permissões acima, dadas em Gestão → Usuários (grupo **Jurídico**
 |---|---|---|---|
 | Ver, cadastrar e editar homologações | Sim | Sim | Sim |
 | Ver, cadastrar e editar processos | Sim | Sim | Sim |
+| Abrir, enviar e concluir encaminhamentos | Sim | Sim | Sim |
 | Exportar as listas em CSV | Sim | Sim | Sim |
 | Registrar despesa para reembolso e ver a fila | Sim | Sim | Sim |
 | Aprovar ou reprovar reembolso | Não | Sim | Sim |
@@ -60,7 +64,8 @@ das três permissões acima, dadas em Gestão → Usuários (grupo **Jurídico**
 | Receber o aviso de reembolso a avaliar | Não | Sim | Sim |
 
 Ninguém exclui homologação nem processo pela tela, qualquer que seja a
-permissão.
+permissão. O encaminhamento aberto por engano pode ser excluído enquanto não
+for enviado ao escritório.
 
 ## Avisos que o módulo manda
 
@@ -101,6 +106,11 @@ permissão.
       titulo: "Processos",
       href: "/painel/ajuda/juridico/processos",
       descricao: "Cadastro das ações judiciais",
+    },
+    {
+      titulo: "Encaminhamentos",
+      href: "/painel/ajuda/juridico/encaminhamentos",
+      descricao: "Da autorização da pessoa ao resultado no escritório",
     },
     {
       titulo: "Reembolsos",

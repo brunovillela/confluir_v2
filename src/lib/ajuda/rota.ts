@@ -74,6 +74,7 @@ const EXTRAS: Record<string, string> = {
   "/painel/veiculos/checklists": "/painel/ajuda/veiculos/checklist",
   "/painel/hospedagem/servicos": "/painel/ajuda/hospedagem/reservas",
   "/painel/juridico/homologacoes": "/painel/ajuda/juridico/homologacoes",
+  "/painel/juridico/encaminhamentos": "/painel/ajuda/juridico/encaminhamentos",
   "/painel/juridico/processos": "/painel/ajuda/juridico/processos",
   "/painel/juridico/reembolsos": "/painel/ajuda/juridico/reembolsos",
   "/painel/comunicacao/resumo": "/painel/ajuda/noticias/resumo-ia",
