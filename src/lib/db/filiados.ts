@@ -1141,26 +1141,20 @@ export async function resumoFiliados(
       base().is("filiacao_condicao", null),
     ]),
     // Vínculos em aberto (sem data de saída) de filiados ATIVOS — regime e
-    // condição na fonte. O "ativo" é filtrado no banco pelo embutido da
-    // filiação (antes vinha da leitura de todas as filiações, 04/12/2026).
-    lerLotes<{
-      filiado_id: string
-      regime_trabalho: string | null
-      condicao_na_fonte: string | null
-    }>((de, ate) =>
-      admin
-        .from("filiacao_vinculos")
-        .select("filiado_id, regime_trabalho, condicao_na_fonte, fa:filiacoes!filiacao_vinculos_filiado_id_fkey!inner(id)")
-        .eq("emp_proprietaria_id", empId)
-        .eq("fa.filiacao_condicao", "Ativo")
-        .is("data_desfiliacao", null)
-        .is("filiacao_data_saida", null)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ).catch((e: unknown) => {
-      console.error("[filiados] vínculos em aberto do painel:", e instanceof Error ? e.message : e)
-      return null
-    }),
+    // condição na fonte, já contados no banco (antes lia todos, 29/12/2026).
+    Promise.resolve(admin.rpc("filiacao_vinculos_abertos_resumo", { p_emp: empId })).then(
+      ({ data, error }) => {
+        if (error) {
+          console.error("[filiados] vínculos em aberto do painel:", error.message)
+          return null
+        }
+        return (data ?? []) as {
+          regime_trabalho: string | null
+          condicao_na_fonte: string | null
+          total: number
+        }[]
+      }
+    ),
     // Movimento: pela DATA DO EVENTO — um acerto lançado hoje com data antiga
     // cai fora do período, e é isso que separa acerto de filiação nova.
     Promise.all([
@@ -1193,16 +1187,16 @@ export async function resumoFiliados(
   const porFonte = topFontes.map(([id, total]) => ({ id, fonte: nomesTop.get(id) ?? "(sem nome)", total }))
 
   // Só vínculos de filiados ATIVOS entram nos donuts de regime e condição
-  // (filtrado na consulta dos vínculos).
+  // (filtrado na função do banco).
   const contar = (chave: "regime_trabalho" | "condicao_na_fonte") => {
     const m = new Map<string, number>()
     for (const v of vinculosAbertos ?? []) {
       const k = v[chave] ?? "Não informado"
-      m.set(k, (m.get(k) ?? 0) + 1)
+      m.set(k, (m.get(k) ?? 0) + v.total)
     }
     return [...m.entries()]
       .map(([rotulo, total]) => ({ rotulo, total }))
-      .sort((a, b) => b.total - a.total)
+      .sort((a, b) => b.total - a.total || a.rotulo.localeCompare(b.rotulo, "pt-BR"))
   }
   const porRegime = contar("regime_trabalho")
   const porCondicaoFonte = contar("condicao_na_fonte")

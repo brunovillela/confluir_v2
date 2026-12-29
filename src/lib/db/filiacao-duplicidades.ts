@@ -1,7 +1,7 @@
 import "server-only"
 
 import { cpfConfiavel } from "@/lib/cpf"
-import { esquemaAusente, texto } from "@/lib/db/comum"
+import { esquemaAusente, lerEmLotesPorIds, texto } from "@/lib/db/comum"
 import { invalidarCacheCadastrosPendentes } from "@/lib/db/filiacao-cadastros-pendentes"
 import { ehArquivo, urlDocumentoDoVinculo } from "@/lib/db/filiacao-documentos"
 import { normalizarMatricula } from "@/lib/db/filiacao-matricula"
@@ -87,7 +87,7 @@ export async function listarDuplicidades(): Promise<Duplicidades> {
   if (cache && cache.emp === emp && cache.expira > Date.now()) return cache.dados
 
   const admin = await createAdminClient()
-  const [cadastros, vinculos, ignoradas] = await Promise.all([
+  const [cadastros, ignoradas] = await Promise.all([
     lerLotes<Linha>((de, ate) =>
       admin
         .from("filiacoes")
@@ -97,22 +97,11 @@ export async function listarDuplicidades(): Promise<Duplicidades> {
         .order("id", { ascending: true })
         .range(de, ate)
     ),
-    lerLotes<{ filiado_id: string }>((de, ate) =>
-      admin
-        .from("filiacao_vinculos")
-        .select("filiado_id")
-        .eq("emp_proprietaria_id", emp)
-        .not("filiado_id", "is", null)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ),
     admin.from("filiacao_duplicidades_ignoradas").select("tipo, chave, cadastros").eq("emp_proprietaria_id", emp),
   ])
   const disponivel = !(ignoradas.error && esquemaAusente(ignoradas.error))
   if (ignoradas.error && disponivel) throw new Error(`Falha ao ler as duplicidades ignoradas: ${mensagemErro(ignoradas.error)}`)
 
-  const vinculosDe = new Map<string, number>()
-  for (const v of vinculos) vinculosDe.set(v.filiado_id, (vinculosDe.get(v.filiado_id) ?? 0) + 1)
   const paraCadastro = (l: Linha): CadastroDuplicado => ({
     id: l.id,
     nome: l.nome_completo,
@@ -121,7 +110,7 @@ export async function listarDuplicidades(): Promise<Duplicidades> {
     nascimento: l.nascimento_data,
     condicao: l.filiacao_condicao,
     criadoEm: l.created_at,
-    vinculos: vinculosDe.get(l.id) ?? 0,
+    vinculos: 0, // contado no fim, só para quem ficou em algum grupo
   })
 
   const ignorado = (tipo: string, chave: string, ids: string[]) =>
@@ -171,6 +160,24 @@ export async function listarDuplicidades(): Promise<Duplicidades> {
     const nascimentos = new Set(lista.map((l) => l.nascimento_data).filter(Boolean))
     registrar("nome", nome, lista, nascimentos.size === 1 && lista.every((l) => l.nascimento_data))
   }
+
+  // Vínculos só de quem está em algum grupo: são poucos (ou nenhum), e ler os
+  // da entidade inteira custava dezenas de páginas a cada cache vencido.
+  const repetidos = grupos.flatMap((g) => g.cadastros)
+  const vinculos = await lerEmLotesPorIds<{ filiado_id: string }>(
+    repetidos.map((c) => c.id),
+    (fatia, de, ate) =>
+      admin
+        .from("filiacao_vinculos")
+        .select("filiado_id")
+        .eq("emp_proprietaria_id", emp)
+        .in("filiado_id", fatia)
+        .order("id", { ascending: true })
+        .range(de, ate)
+  )
+  const vinculosDe = new Map<string, number>()
+  for (const v of vinculos) vinculosDe.set(v.filiado_id, (vinculosDe.get(v.filiado_id) ?? 0) + 1)
+  for (const c of repetidos) c.vinculos = vinculosDe.get(c.id) ?? 0
 
   // Ordem de trabalho: mais de um ativo primeiro, depois evidência mais forte.
   const ativos = (g: GrupoDuplicidade) => g.cadastros.filter((c) => c.condicao === "Ativo").length

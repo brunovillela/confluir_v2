@@ -136,6 +136,7 @@
  "funcao:filiacao_repasse_resumo(p_emp uuid, p_de integer, p_ate integer)": "c8c9254db1433418c42d8f54fab17ae9",
  "funcao:filiacao_sincronizar_matricula_numero()": "848557ba0080c3bac07fdefc27156c6f",
  "funcao:filiacao_termo_tornar_vigente(p_emp uuid, p_tipo text, p_id uuid)": "e626b7b09f15d4fe2e27274150498088",
+ "funcao:filiacao_vinculos_abertos_resumo(p_emp uuid)": "84f50106fa5082913875bd924d6ee62d",
  "funcao:filiacoes_nascimento_dia_mes()": "2691707be083a7a21d2bcc6585e7952a",
  "funcao:filiacoes_normalizar_emails()": "f40052199c018723c0dc487c12a75b11",
  "funcao:filiados_por_matricula_vinculo(p_emp uuid, p_termo text, p_limite integer)": "984958f7c9d40715560b67a0b10f4f88",
