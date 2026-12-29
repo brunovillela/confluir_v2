@@ -8,7 +8,7 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Geral
 
-- O que há de novo: o ponto no ? do cabeçalho some quando a página é aberta por qualquer caminho (aviso, busca ou menu), e não só pelo menu.
+- O que há de novo: o ponto no ? do cabeçalho some quando a página é aberta por qualquer caminho (aviso, busca ou menu), e fica até ela ser aberta: recarregar o painel não apaga mais o ponto.
 
 ### Meu perfil
 

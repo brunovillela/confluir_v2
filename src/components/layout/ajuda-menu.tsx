@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { BookOpen, BotMessageSquare, CircleHelp, LifeBuoy, MessageSquarePlus, Sparkles } from "lucide-react"
@@ -18,9 +18,31 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ajudaDaRota, type EntradaAjuda } from "@/lib/ajuda/rota"
 
-const CHAVE_VISTA = "confluir:novidades-vistas"
+/** Última entrega cujo aviso no canto já apareceu (uma vez só). */
+const CHAVE_AVISADA = "confluir:novidades-vistas"
+/** Última entrega lida: a página foi aberta. É o que apaga o ponto. */
+const CHAVE_LIDA = "confluir:novidades-lida"
+const EVENTO_LIDA = "confluir:novidades-lida-mudou"
 const ROTA_NOVIDADES = "/painel/novidades"
 const AVISO_NOVIDADE = "novidade-da-entrega"
+
+function lerLida(): string | null {
+  try {
+    return window.localStorage.getItem(CHAVE_LIDA)
+  } catch {
+    return null
+  }
+}
+
+function assinarLida(aoMudar: () => void) {
+  window.addEventListener(EVENTO_LIDA, aoMudar)
+  // Leu em outra aba: apaga nesta também.
+  window.addEventListener("storage", aoMudar)
+  return () => {
+    window.removeEventListener(EVENTO_LIDA, aoMudar)
+    window.removeEventListener("storage", aoMudar)
+  }
+}
 
 /**
  * MENU DE AJUDA (onda 2, U11/U12), o "?" do cabeçalho: o artigo do manual
@@ -28,24 +50,25 @@ const AVISO_NOVIDADE = "novidade-da-entrega"
  * enquanto a última entrega não foi vista, e um aviso discreto na primeira
  * abertura depois de um deploy) e o canal para relatar problema ou sugerir.
  * Abrir a página das novidades, por qualquer caminho (menu, aviso, busca,
- * endereço), apaga o ponto e o aviso.
+ * endereço), apaga o ponto e o aviso; recarregar sem abrir não apaga o ponto.
  */
 export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { mapa: EntradaAjuda[]; novidadeId: string; novidadeTitulo: string; perguntaIA: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
   const [feedbackAberto, setFeedbackAberto] = useState(false)
-  const [novidadeVista, setNovidadeVista] = useState(true)
   // Escolheu "Pergunte à IA": o foco vai para o painel, não volta ao botão do menu.
   const vaiPerguntar = useRef(false)
   const artigo = ajudaDaRota(mapa, pathname)
   const lendoNovidades = pathname === ROTA_NOVIDADES
-  if (lendoNovidades && !novidadeVista) setNovidadeVista(true)
+  // No servidor conta como lida: o ponto só entra depois de ler o navegador.
+  const lida = useSyncExternalStore(assinarLida, lerLida, () => novidadeId)
+  const temNovidade = lida !== novidadeId && !lendoNovidades
 
   // Primeira abertura depois de uma entrega nova: um aviso, uma vez só.
   useEffect(() => {
-    let vista: string | null = null
+    let avisada: string | null = null
     try {
-      vista = window.localStorage.getItem(CHAVE_VISTA)
+      avisada = window.localStorage.getItem(CHAVE_AVISADA)
     } catch {
       // sem storage: não avisa
       return
@@ -53,15 +76,16 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
     if (lendoNovidades) {
       toast.dismiss(AVISO_NOVIDADE)
       try {
-        window.localStorage.setItem(CHAVE_VISTA, novidadeId)
+        window.localStorage.setItem(CHAVE_AVISADA, novidadeId)
+        window.localStorage.setItem(CHAVE_LIDA, novidadeId)
+        window.dispatchEvent(new Event(EVENTO_LIDA))
       } catch {
         // sem storage: avisa de novo na próxima
       }
       return
     }
-    if (vista === novidadeId) return
+    if (avisada === novidadeId) return
     const timer = window.setTimeout(() => {
-      setNovidadeVista(false)
       toast(`Novidades no Confluir: ${novidadeTitulo}`, {
         id: AVISO_NOVIDADE,
         description: "Veja o que mudou nesta entrega.",
@@ -69,7 +93,7 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
         duration: 12_000,
       })
       try {
-        window.localStorage.setItem(CHAVE_VISTA, novidadeId)
+        window.localStorage.setItem(CHAVE_AVISADA, novidadeId)
       } catch {
         // sem storage: avisa de novo na próxima
       }
@@ -83,7 +107,7 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" aria-label="Ajuda" className="relative">
             <CircleHelp />
-            {!novidadeVista && <span className="bg-primary absolute top-1 right-1 size-2 rounded-full" aria-hidden />}
+            {temNovidade && <span className="bg-primary absolute top-1 right-1 size-2 rounded-full" aria-hidden />}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -122,7 +146,7 @@ export function AjudaMenu({ mapa, novidadeId, novidadeTitulo, perguntaIA }: { ma
             <Link href={ROTA_NOVIDADES}>
               <Sparkles />
               O que há de novo
-              {!novidadeVista && <span className="bg-primary ml-auto size-2 rounded-full" aria-hidden />}
+              {temNovidade && <span className="bg-primary ml-auto size-2 rounded-full" aria-hidden />}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
