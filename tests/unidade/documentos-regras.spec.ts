@@ -229,8 +229,8 @@ test.describe("revisão em cadeia", () => {
 })
 
 test("a confirmação de leitura é opção da entidade e não atinge documentos", () => {
-  expect(lerRegras({}).ciencia).toEqual({ tipos: [], quem: "departamentos" })
-  const r = R({ ciencia: { tipos: ["politica"], quem: "todos" } })
+  expect(lerRegras({}).ciencia).toEqual({ tipos: [], quem: "departamentos", prazoDias: null })
+  const r = R({ ciencia: { tipos: ["politica"], quem: "todos", prazoDias: null } })
   expect(exigeCiencia(r, { tipo: "politica", marcado: false })).toBe(true)
   expect(exigeCiencia(r, { tipo: "manual", marcado: false })).toBe(false)
   expect(exigeCiencia(r, { tipo: "manual", marcado: true })).toBe(true)
@@ -242,5 +242,5 @@ test("a confirmação de leitura é opção da entidade e não atinge documentos
   d.append("ciencia", "invalido")
   d.set("ciencia_quem", "todos")
   d.set("departamento_formularios", "d1")
-  expect(aplicarEtapa("assinatura", d, R(), deptos).regras?.ciencia).toEqual({ tipos: ["politica"], quem: "todos" })
+  expect(aplicarEtapa("assinatura", d, R(), deptos).regras?.ciencia).toEqual({ tipos: ["politica"], quem: "todos", prazoDias: null })
 })

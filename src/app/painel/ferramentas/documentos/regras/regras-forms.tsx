@@ -293,6 +293,13 @@ export function EtapaForm(props: {
                 <option value="todos">Todos que podem consultar o documento</option>
               </SelectNativo>
             </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="ciencia_prazo">Prazo para ler, em dias (opcional)</Label>
+              <Input id="ciencia_prazo" name="ciencia_prazo" type="number" min={1} max={365} defaultValue={r.ciencia.prazoDias ?? ""} className="max-w-32" />
+              <p className="text-muted-foreground text-xs">
+                Conta do dia em que cada pessoa é avisada. Quem passa do prazo recebe um lembrete por semana até confirmar.
+              </p>
+            </div>
           </Grupo>
           <div className="grid gap-1.5">
             <Label htmlFor="departamento_formularios">Departamento responsável pelos formulários padrão *</Label>

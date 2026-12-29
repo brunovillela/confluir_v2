@@ -288,6 +288,14 @@ erDiagram
     uuid documento_id FK
     uuid usuario_id FK
   }
+  fa_documentos_leitura_avisos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid leitura_id FK
+    uuid usuario_id FK
+    uuid enviado_por FK
+  }
   fa_documentos_lote_itens {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -450,6 +458,10 @@ erDiagram
   fa_documentos_fontes }o--|| reuniao_deliberacao : "deliberacao_id,emp_proprietaria_id"
   fa_documentos_fontes_conferidas }o--o| usuarios : "usuario_id"
   fa_documentos_fontes_conferidas }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_leitura_avisos }o--o| usuarios : "enviado_por"
+  fa_documentos_leitura_avisos }o--o| usuarios : "usuario_id"
+  fa_documentos_leitura_avisos }o--|| fa_documentos_versao : "leitura_id,emp_proprietaria_id"
+  fa_documentos_leitura_avisos }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_lote_itens }o--o| fa_documentos : "documento_id"
   fa_documentos_lote_itens }o--|| fa_documentos_lotes : "lote_id,emp_proprietaria_id"
   fa_documentos_lotes }o--|| usuarios : "criado_por"

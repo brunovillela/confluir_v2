@@ -41,7 +41,7 @@ export type RegrasDocumentos = {
   prazos: { aposMudancaDias: number; periodicaMeses: number }
   assinatura: TipoControlado[]
   /** Tipos que pedem a confirmação de leitura (além dos documentos marcados um a um) e quem confirma. */
-  ciencia: { tipos: TipoControlado[]; quem: "departamentos" | "todos" }
+  ciencia: { tipos: TipoControlado[]; quem: "departamentos" | "todos"; /** Dias para ler, contados do aviso (null = sem prazo). */ prazoDias: number | null }
   /** Departamento que responde pelos formulários padrão. */
   departamentoFormularios: string | null
 }
@@ -62,7 +62,7 @@ export const REGRAS_PADRAO: RegrasDocumentos = {
   aprova: { umDepartamento: "coordenador", cargoMaximo: "", autor: false },
   prazos: { aposMudancaDias: 90, periodicaMeses: 24 },
   assinatura: [],
-  ciencia: { tipos: [], quem: "departamentos" },
+  ciencia: { tipos: [], quem: "departamentos", prazoDias: null },
   departamentoFormularios: null,
 }
 
@@ -216,7 +216,9 @@ export function aplicarEtapa(
       const marcados = new Set(d.getAll("assinatura").map(String))
       r.assinatura = TIPOS_COM_SIGLA.filter((x) => marcados.has(x))
       const leem = new Set(d.getAll("ciencia").map(String))
-      r.ciencia = { tipos: TIPOS_COM_SIGLA.filter((x) => leem.has(x)), quem: t("ciencia_quem") === "todos" ? "todos" : "departamentos" }
+      const prazoDias = inteiro("ciencia_prazo", 1, 365)
+      if (t("ciencia_prazo") !== "" && prazoDias === null) return { erro: "O prazo para ler vai de 1 a 365 dias. Deixe em branco para não ter prazo." }
+      r.ciencia = { tipos: TIPOS_COM_SIGLA.filter((x) => leem.has(x)), quem: t("ciencia_quem") === "todos" ? "todos" : "departamentos", prazoDias }
       r.departamentoFormularios = departamentos.some((x) => x.id === t("departamento_formularios")) ? t("departamento_formularios") : null
       return { regras: r }
     }
@@ -410,7 +412,7 @@ export function gerarProcedimento(r: RegrasDocumentos, ctx: { entidade: string; 
         `Revisão periódica: cada documento é revisado a cada ${plural(r.prazos.periodicaMeses, "mês", "meses")}, contados da entrada em vigor.`,
         `Leitura: ${
           r.ciencia.tipos.length ? `${enumerar(r.ciencia.tipos.map(rotuloTipo))} e os documentos marcados pela gestão` : "os documentos marcados pela gestão"
-        } pedem a confirmação de ${r.ciencia.quem === "todos" ? "todos os funcionários que podem consultá-los" : "quem trabalha nos departamentos abrangidos"}, a cada revisão que muda o texto.`,
+        } pedem a confirmação de ${r.ciencia.quem === "todos" ? "todos os funcionários que podem consultá-los" : "quem trabalha nos departamentos abrangidos"}, a cada revisão que muda o texto${r.ciencia.prazoDias ? `, em até ${plural(r.ciencia.prazoDias, "dia", "dias")} do aviso` : ""}.`,
         "Documento controlado não é apagado: fica cancelado, se nunca vigorou, ou obsoleto, se saiu de uso.",
         "O sistema guarda quem elaborou, quem aprovou, as datas e os motivos.",
         ...(r.rodape ? [`Rodapé dos documentos: ${r.rodape}`] : []),
@@ -496,7 +498,7 @@ export function compararRegras(a: RegrasDocumentos, b: RegrasDocumentos, departa
     ],
     [a.prazos.aposMudancaDias !== b.prazos.aposMudancaDias || a.prazos.periodicaMeses !== b.prazos.periodicaMeses, "Prazos"],
     [[...a.assinatura].sort().join() !== [...b.assinatura].sort().join(), "Tipos que exigem assinatura"],
-    [a.ciencia.quem !== b.ciencia.quem || [...a.ciencia.tipos].sort().join() !== [...b.ciencia.tipos].sort().join(), "Confirmação de leitura"],
+    [a.ciencia.quem !== b.ciencia.quem || a.ciencia.prazoDias !== b.ciencia.prazoDias || [...a.ciencia.tipos].sort().join() !== [...b.ciencia.tipos].sort().join(), "Confirmação de leitura"],
     [a.departamentoFormularios !== b.departamentoFormularios, "Departamento dos formulários padrão"],
   ]
   for (const [mudou, texto] of outras) if (mudou) m.push({ texto, alcance: NENHUM })

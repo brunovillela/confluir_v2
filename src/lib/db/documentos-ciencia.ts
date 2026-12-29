@@ -2,9 +2,10 @@ import "server-only"
 
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import { lerEmLotes, lerEmLotesPorIds, texto } from "@/lib/db/comum"
+import { hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { departamentosDaPessoa, departamentosDasVersoes, documentosAutorizados } from "@/lib/db/documentos-acesso"
 import { pessoasQueDecidem } from "@/lib/db/documentos-regras"
+import { leituraAtrasada } from "@/lib/documentos-leitura"
 import { exigeCiencia, lerRegras, type RegrasDocumentos } from "@/lib/documentos-regras"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -20,7 +21,7 @@ import { tenantAtual } from "@/lib/tenant"
 
 type Linha = Record<string, unknown>
 type Contexto = { client: SupabaseClient; emp: string }
-type Exigido = {
+export type Exigido = {
   documentoId: string
   versaoId: string
   titulo: string
@@ -33,6 +34,10 @@ type Exigido = {
   departamentos: string[] | null
   /** Revisões cuja leitura vale para a que está em vigor. */
   leituras: string[]
+  /** Dias para ler, pelas regras em vigor (null = sem prazo). */
+  prazoDias: number | null
+  /** Número de cada revisão em `leituras`. */
+  numeros: Record<string, number>
 }
 
 /** Documentos em vigor que pedem a confirmação. */
@@ -81,12 +86,14 @@ async function exigidos({ client, emp }: Contexto, documentoId?: string): Promis
         visivel: d.visivel_perfil === true,
         departamentos: deptos && d.norteador !== true ? (deptos.get(String(v.id)) ?? []) : null,
         leituras: versoes.filter((x) => x.documento_id === d.id && grupo(x) === grupo(v)).map((x) => String(x.id)),
+        prazoDias: regras.ciencia.prazoDias,
+        numeros: Object.fromEntries(versoes.filter((x) => x.documento_id === d.id).map((x) => [String(x.id), Number(x.revisao ?? 0)])),
       },
     ]
   })
 }
 
-export type LeituraPendente = { versaoId: string; titulo: string; codigo: string | null; tipo: string | null; revisao: number }
+export type LeituraPendente = { versaoId: string; /** Revisões cuja leitura (e cujo prazo) vale para esta. */ leituras: string[]; titulo: string; codigo: string | null; tipo: string | null; revisao: number }
 
 /** O que a pessoa ainda precisa ler e confirmar. */
 export async function leiturasPendentes(usuarioId: string, ctx?: Contexto): Promise<LeituraPendente[]> {
@@ -107,7 +114,7 @@ export async function leiturasPendentes(usuarioId: string, ctx?: Contexto): Prom
     .filter((d) => autorizados.has(d.documentoId) || (d.visivel && !d.restrito))
     .filter((d) => !d.departamentos || d.departamentos.some((x) => meus.includes(x)))
     .filter((d) => !d.leituras.some((v) => ja.has(v)))
-    .map(({ versaoId, titulo, codigo, tipo, revisao }) => ({ versaoId, titulo, codigo, tipo, revisao }))
+    .map(({ versaoId, leituras, titulo, codigo, tipo, revisao }) => ({ versaoId, leituras, titulo, codigo, tipo, revisao }))
     .sort((a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"))
 }
 
@@ -118,9 +125,60 @@ export async function confirmarLeitura(versaoId: string, hash: string, usuarioId
   return error ? { erro: mensagemErro(error) } : {}
 }
 
+type Pessoa = { id: string; nome: string }
+
+/** Quem deve ler o documento, hoje. */
+async function esperadosDo(c: Contexto, d: Exigido, pessoas: Pessoa[]): Promise<Pessoa[]> {
+  const [noDepto, acessos] = await Promise.all([
+    pessoasDosDepartamentos(c, d.departamentos),
+    d.restrito || !d.visivel ? autorizadosDoDocumento(c, d.documentoId) : null,
+  ])
+  return pessoas.filter((p) => (!noDepto || noDepto.has(p.id)) && (!acessos || acessos.has(p.id)))
+}
+
+function leiturasDe(c: Contexto, versaoIds: string[]): Promise<Linha[]> {
+  return lerEmLotesPorIds<Linha>(versaoIds, (f, de, ate) =>
+    c.client
+      .from("fa_documentos_ciencias")
+      .select("id, usuario_id, versao_id, hash_conteudo, created_at")
+      .in("versao_id", f)
+      .order("created_at")
+      .order("id")
+      .range(de, ate)
+  )
+}
+
+/** Quem falta ler, documento a documento: a fonte dos avisos, da cobrança e do lembrete. */
+export async function leiturasEmFalta(documentoId?: string): Promise<{ doc: Exigido; pessoas: Pessoa[] }[]> {
+  const c = { client: await createAdminClient(), emp: await tenantAtual() }
+  const docs = await exigidos(c, documentoId)
+  if (docs.length === 0) return []
+  const [pessoas, lidas] = await Promise.all([pessoasQueDecidem(), leiturasDe(c, docs.flatMap((d) => d.leituras))])
+  const leu = new Set(lidas.map((l) => `${l.versao_id}:${l.usuario_id}`))
+  const saida: { doc: Exigido; pessoas: Pessoa[] }[] = []
+  for (let i = 0; i < docs.length; i += 5) {
+    saida.push(
+      ...(await Promise.all(
+        docs.slice(i, i + 5).map(async (doc) => ({
+          doc,
+          pessoas: (await esperadosDo(c, doc, pessoas)).filter((p) => !doc.leituras.some((v) => leu.has(`${v}:${p.id}`))),
+        }))
+      ))
+    )
+  }
+  return saida.filter((x) => x.pessoas.length > 0)
+}
+
 export type QuadroDeLeitura = {
-  leram: { nome: string; em: string }[]
-  faltam: string[]
+  versaoId: string
+  titulo: string
+  codigo: string | null
+  tipo: string | null
+  revisao: number
+  leram: { nome: string; em: string; revisao: number }[]
+  faltam: { nome: string; avisadoEm: string | null; prazo: string | null; atrasada: boolean; cobradoEm: string | null }[]
+  /** Identificação do texto lido, por revisão. */
+  textos: { revisao: number; hash: string }[]
   /** Ninguém fora da área consegue abrir: falta mostrar em Meu perfil. */
   oculto: boolean
 }
@@ -130,21 +188,44 @@ export async function quadroDeLeitura(documentoId: string): Promise<QuadroDeLeit
   const c = { client: await createAdminClient(), emp: await tenantAtual() }
   const [d] = await exigidos(c, documentoId)
   if (!d) return null
-  const pessoas = await pessoasQueDecidem()
-  const nomes = new Map(pessoas.map((p) => [p.id, p.nome]))
-  const [lidas, noDepto, acessos] = await Promise.all([
+  const [lidas, esperados, avisos] = await Promise.all([
+    leiturasDe(c, d.leituras),
+    pessoasQueDecidem().then((p) => esperadosDo(c, d, p)),
     lerEmLotesPorIds<Linha>(d.leituras, (f, de, ate) =>
-      c.client.from("fa_documentos_ciencias").select("id, usuario_id, created_at").in("versao_id", f).order("created_at").order("id").range(de, ate)
+      c.client.from("fa_documentos_leitura_avisos").select("id, usuario_id, tipo, prazo, created_at").in("leitura_id", f).order("created_at").order("id").range(de, ate)
     ),
-    pessoasDosDepartamentos(c, d.departamentos),
-    d.restrito || !d.visivel ? autorizadosDoDocumento(c, d.documentoId) : null,
   ])
-  const quando = new Map<string, string>()
-  for (const l of lidas) if (l.usuario_id && !quando.has(String(l.usuario_id))) quando.set(String(l.usuario_id), String(l.created_at))
-  const esperados = pessoas.filter((p) => (!noDepto || noDepto.has(p.id)) && (!acessos || acessos.has(p.id)))
+  const quando = new Map<string, Linha>()
+  for (const l of lidas) if (!quando.has(String(l.usuario_id ?? l.id))) quando.set(String(l.usuario_id ?? l.id), l)
+  // Direto do cadastro: quem leu e depois deixou a entidade continua com o nome.
+  const nomes = await nomesDosUsuarios([...quando.keys()])
+  const hoje = hojeSP()
+  const pedidos = new Map(avisos.filter((a) => a.tipo === "pedido").map((a) => [String(a.usuario_id), a]))
+  const cobrancas = new Map(avisos.filter((a) => a.tipo === "cobranca").map((a) => [String(a.usuario_id), String(a.created_at)]))
+  const textos = new Map(lidas.map((l) => [String(l.hash_conteudo), d.numeros[String(l.versao_id)] ?? d.revisao]))
   return {
-    leram: [...quando].map(([id, em]) => ({ nome: nomes.get(id) ?? "Pessoa fora do painel", em })).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
-    faltam: esperados.filter((p) => !quando.has(p.id)).map((p) => p.nome),
+    versaoId: d.versaoId,
+    titulo: d.titulo,
+    codigo: d.codigo,
+    tipo: d.tipo,
+    revisao: d.revisao,
+    leram: [...quando]
+      .map(([id, l]) => ({ nome: nomes.get(id) ?? "Conta excluída", em: String(l.created_at), revisao: d.numeros[String(l.versao_id)] ?? d.revisao }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+    faltam: esperados
+      .filter((p) => !quando.has(p.id))
+      .map((p) => {
+        const pedido = pedidos.get(p.id)
+        const prazo = texto(pedido?.prazo)
+        return {
+          nome: p.nome,
+          avisadoEm: pedido ? String(pedido.created_at) : null,
+          prazo,
+          atrasada: leituraAtrasada(prazo, hoje),
+          cobradoEm: cobrancas.get(p.id) ?? null,
+        }
+      }),
+    textos: [...textos].map(([hash, revisao]) => ({ hash, revisao })),
     oculto: !d.visivel && !d.restrito,
   }
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Archive, ArchiveRestore, CalendarClock, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Settings2, Undo2, X } from "lucide-react"
+import { Archive, ArchiveRestore, BellRing, CalendarClock, ArrowLeft, Check, FileText, FilePen, Lock, Pencil, Settings2, Undo2, X } from "lucide-react"
 
 import { AcaoDocumento } from "@/components/documentos/acao-documento"
 import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
@@ -47,6 +47,7 @@ import {
   conferirFonteAction,
   acompanharTreinamentoAction,
   arquivarDocumentoAction,
+  cobrarLeituraAction,
   definirExibicaoAction,
   mudarVersaoAction,
   retirarAcessoAction,
@@ -530,7 +531,7 @@ export default async function DocumentoPage({
         </GrupoColapsavel>
       )}
 
-      {leitura && <Leitura q={leitura} />}
+      {leitura && <Leitura q={leitura} documentoId={doc.id} gestao={gestao} />}
 
       {gestao && <QuemVe doc={doc} pedidaPeloTipo={leitura !== null && !doc.exigeCiencia} />}
 
@@ -618,11 +619,12 @@ function FontesAlteradas({ documentoId, mudancas }: { documentoId: string; mudan
 }
 
 /** Quem confirmou a leitura da revisão em vigor e quem falta. */
-function Leitura({ q }: { q: QuadroDeLeitura }) {
+function Leitura({ q, documentoId, gestao }: { q: QuadroDeLeitura; documentoId: string; gestao: boolean }) {
+  const atrasadas = q.faltam.filter((p) => p.atrasada).length
   return (
     <GrupoColapsavel
       titulo="Confirmação de leitura"
-      descricao={`${q.leram.length} ${q.leram.length === 1 ? "leu" : "leram"} · ${q.faltam.length} ${q.faltam.length === 1 ? "falta" : "faltam"}`}
+      descricao={`${q.leram.length} ${q.leram.length === 1 ? "leu" : "leram"} · ${q.faltam.length} ${q.faltam.length === 1 ? "falta" : "faltam"}${atrasadas ? ` · ${atrasadas} fora do prazo` : ""}`}
       aberto={q.oculto}
     >
       <div className="grid gap-3 text-sm">
@@ -636,7 +638,23 @@ function Leitura({ q }: { q: QuadroDeLeitura }) {
         {q.faltam.length > 0 && (
           <div>
             <p className="font-medium">Falta ler</p>
-            <p className="text-muted-foreground">{q.faltam.join(", ")}</p>
+            <ul className="divide-y">
+              {q.faltam.map((p, i) => (
+                <li key={i} className="flex flex-wrap justify-between gap-x-3 py-1">
+                  <span>{p.nome}</span>
+                  <span className="text-muted-foreground text-xs">
+                    {p.avisadoEm ? `Avisado em ${formatarData(p.avisadoEm)}` : "Ainda não avisado"}
+                    {p.cobradoEm && ` · cobrado em ${formatarData(p.cobradoEm)}`}
+                    {p.prazo && (
+                      <span className={p.atrasada ? "text-destructive font-medium" : undefined}>
+                        {p.atrasada ? " · o prazo era " : " · prazo "}
+                        {formatarData(p.prazo)}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
         {q.leram.length > 0 && (
@@ -654,6 +672,29 @@ function Leitura({ q }: { q: QuadroDeLeitura }) {
         )}
         {q.leram.length + q.faltam.length === 0 && !q.oculto && (
           <p className="text-muted-foreground">Ninguém trabalha nos departamentos deste documento.</p>
+        )}
+        {q.leram.length + q.faltam.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {gestao && q.faltam.length > 0 && !q.oculto && (
+              <AcaoDocumento
+                acao={cobrarLeituraAction}
+                campos={{ documento_id: documentoId }}
+                rotulo="Cobrar quem falta"
+                icone={<BellRing />}
+                pergunta={{
+                  titulo: "Cobrar quem falta?",
+                  descricao: `${q.faltam.length === 1 ? "1 pessoa recebe" : `${q.faltam.length} pessoas recebem`} um aviso no sino e por e-mail. Cada pessoa é cobrada no máximo uma vez por dia.`,
+                  confirmar: "Cobrar",
+                }}
+              />
+            )}
+            <Button size="sm" variant="outline" asChild>
+              <a href={`${BASE}/${documentoId}/leitura`} target="_blank" rel="noopener">
+                <FileText />
+                Lista em PDF
+              </a>
+            </Button>
+          </div>
         )}
       </div>
     </GrupoColapsavel>

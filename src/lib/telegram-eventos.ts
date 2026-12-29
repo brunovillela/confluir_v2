@@ -82,6 +82,8 @@ export const EVENTOS_TELEGRAM = [
   { chave: "deliberacao_responsavel", rotulo: "Deliberação de ata atribuída a você", grupo: "notificacao", acesso: { permissoes: ["deliberacoes_livre", "deliberacoes_reservado", "deliberacoes_restrito"] } },
   // Responsável por tarefa pode ser qualquer pessoa do painel (não só quem tem Tarefas).
   { chave: "tarefa_responsavel", rotulo: "Tarefa atribuída a você", grupo: "notificacao" },
+  // Confirmação de leitura (lib/db/documentos-leitura-avisos.ts). O e-mail vai sempre: a entidade precisa comprovar que avisou.
+  { chave: "documento_leitura", rotulo: "Documento da entidade para você ler, cobrança e prazo da leitura (o e-mail chega mesmo desmarcado)", grupo: "notificacao" },
   // Prazo da tarefa (tick diário): a véspera e o atraso para o responsável;
   // o atraso também para quem pediu a tarefa (lib/db/tarefas-lembrete.ts).
   { chave: "tarefa_prazo", rotulo: "Tarefa sua que vence amanhã ou passou do prazo", grupo: "pendencia" },

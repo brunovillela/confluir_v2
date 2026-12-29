@@ -1,10 +1,12 @@
 import { contextoDoTenant } from "@/lib/db/comunicacao-mensagens"
+import { rotinaDeLeituras } from "@/lib/db/documentos-leitura-avisos"
 import { enviarRelatoriosRpaDoFechamento } from "@/lib/db/rpa-contabilidade"
 import { enviarResumoVencimentos, tenantsDoResumo } from "@/lib/db/vencimentos"
 import { createServiceClient } from "@/lib/supabase/admin"
+import { comTenant } from "@/lib/tenant-contexto"
 
 export const runtime = "nodejs"
-export const maxDuration = 120
+export const maxDuration = 300
 
 /**
  * Tick diário do RESUMO DE VENCIMENTOS (onda 2, A6/D4). Protegido por
@@ -22,7 +24,7 @@ export const maxDuration = 120
  * (lib/db/rpa-contabilidade.ts).
  *
  * `?tenant=<uuid>` roda um tenant só (disparo manual e testes na demo);
- * `?etapa=resumo` ou `?etapa=relatorio-rpa` roda só uma das partes.
+ * `?etapa=resumo`, `?etapa=relatorio-rpa` ou `?etapa=leituras` roda só uma das partes.
  */
 async function handler(req: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET
@@ -39,7 +41,7 @@ async function handler(req: Request): Promise<Response> {
   const etapa = params.get("etapa")
   const tenants = (await tenantsDoResumo()).filter((t) => !unico || t === unico)
   const resultados: { tenant: string; grupos: number; pessoas: number; resumos: number; erro?: string }[] = []
-  for (const t of etapa === "relatorio-rpa" ? [] : tenants) {
+  for (const t of etapa === "relatorio-rpa" || etapa === "leituras" ? [] : tenants) {
     try {
       resultados.push({ tenant: t, ...(await enviarResumoVencimentos(t)) })
     } catch (e) {
@@ -47,8 +49,19 @@ async function handler(req: Request): Promise<Response> {
     }
   }
   const svc = createServiceClient()
+  // Confirmação de leitura: avisa quem ainda não foi avisado e lembra quem passou do prazo.
+  const leituras: { tenant: string; pedidos: number; atrasos: number; erro?: string }[] = []
+  for (const t of etapa === "resumo" || etapa === "relatorio-rpa" ? [] : tenants) {
+    try {
+      const contexto = await contextoDoTenant(t, svc)
+      leituras.push({ tenant: t, ...(await comTenant({ tenantId: t, origem: contexto.origem ?? "" }, () => rotinaDeLeituras(contexto))) })
+    } catch (e) {
+      console.error(`[vencimentos/tick] leitura de documentos (${t}):`, e)
+      leituras.push({ tenant: t, pedidos: 0, atrasos: 0, erro: e instanceof Error ? e.message : String(e) })
+    }
+  }
   const relatoriosRpa: { tenant: string; enviados: number; erros: string[] }[] = []
-  for (const t of etapa === "resumo" ? [] : tenants) {
+  for (const t of etapa === "resumo" || etapa === "leituras" ? [] : tenants) {
     try {
       const contexto = await contextoDoTenant(t, svc)
       relatoriosRpa.push({ tenant: t, ...(await enviarRelatoriosRpaDoFechamento(svc, t, contexto)) })
@@ -59,7 +72,7 @@ async function handler(req: Request): Promise<Response> {
   for (const r of relatoriosRpa) {
     if (r.erros.length) console.error(`[vencimentos/tick] relatório de RPAs (${r.tenant}):`, r.erros.join(" · "))
   }
-  return Response.json({ verificados: tenants.length, processados: resultados, relatoriosRpa })
+  return Response.json({ verificados: tenants.length, processados: resultados, relatoriosRpa, leituras })
 }
 
 export const GET = handler

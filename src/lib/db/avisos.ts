@@ -154,6 +154,11 @@ export type Aviso = {
   assunto?: string
   /** Miolo HTML do e-mail; sem ele, o texto em parágrafo + botão. */
   html?: string
+  /**
+   * O e-mail vai a todos, sem olhar a preferência. Só para o que a entidade
+   * precisa comprovar que comunicou (confirmação de leitura de documento).
+   */
+  emailSempre?: boolean
   /** Quem originou a pendência não precisa ser avisado dela. */
   exceto?: string | null
   /** Não repete para quem já tem notificação com o mesmo texto no dia. */
@@ -284,7 +289,7 @@ export async function avisar(
     }
     entregues++
 
-    if (d.email && (prefsEmail.get(d.id) ?? normalizarPreferencias(null))[aviso.evento]) {
+    if (d.email && (aviso.emailSempre || (prefsEmail.get(d.id) ?? normalizarPreferencias(null))[aviso.evento])) {
       try {
         await enviarEmail({
           processo: "painel.aviso",

@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-48 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+49 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -48,6 +48,7 @@
 | [fa_documentos_fonte_paginas](#fa_documentos_fonte_paginas) | identificação | Texto lido do PDF de uma versão, por página, para a Base de informações. Só é usado depois de conferido. |
 | [fa_documentos_fontes](#fa_documentos_fontes) | identificação | Base de informações: documentos, acordos e deliberações que a gestão escolheu para o assistente de redação consultar. Só a ligação, sem cópi… |
 | [fa_documentos_fontes_conferidas](#fa_documentos_fontes_conferidas) | identificação | Mudança de fonte que uma pessoa conferiu e que não altera o documento. |
+| [fa_documentos_leitura_avisos](#fa_documentos_leitura_avisos) | identificação | Avisos da confirmação de leitura: pedido, cobrança e lembrete de atraso enviados a cada pessoa. Só recebe acréscimo. |
 | [fa_documentos_lote_itens](#fa_documentos_lote_itens) | — | PDFs do envio em lote, com a sugestão a conferir. |
 | [fa_documentos_lotes](#fa_documentos_lotes) | identificação | Envio de vários PDFs de uma vez, até a pessoa conferir. Sai sozinho depois de 30 dias. |
 | [fa_documentos_partes](#fa_documentos_partes) | — | Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…). |
@@ -1275,6 +1276,33 @@ Chaves estrangeiras compostas: `documento_id, emp_proprietaria_id` → fa_docume
 Únicas: `UNIQUE (documento_id, trecho, estado)`
 
 Índices: `fa_documentos_fontes_conferidas_pkey`, `fa_documentos_fontes_conferidas_uk`
+
+## fa_documentos_leitura_avisos
+
+Avisos da confirmação de leitura: pedido, cobrança e lembrete de atraso enviados a cada pessoa. Só recebe acréscimo.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `so_acrescimo` → `fa_documentos_leitura_avisos_proteger`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  | Revisão em vigor quando o aviso saiu. |
+| `leitura_id` | uuid | não |  |  |  | Revisão cuja leitura vale (a mesma quando só o código muda). |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem foi avisado. |
+| `tipo` | text | não |  |  |  |  |
+| `prazo` | date | sim |  |  |  | Até quando a pessoa devia ler; gravado no pedido. |
+| `enviado_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem cobrou (vazio = o sistema). |
+| `dia` | date | não | `((now() AT TIME ZONE 'America/Sao_Paulo'::text))::date` |  |  | Dia do aviso (horário de Brasília); limita cobrança e lembrete a um por dia. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `leitura_id, emp_proprietaria_id` → fa_documentos_versao; `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Checks: `fa_documentos_leitura_avisos_tipo_check` `CHECK ((tipo = ANY (ARRAY['pedido'::text, 'cobranca'::text, 'atraso'::text])))`
+
+Índices: `fa_documentos_leitura_avisos_dia_uidx`, `fa_documentos_leitura_avisos_pedido_uidx`, `fa_documentos_leitura_avisos_pkey`, `fa_documentos_leitura_avisos_usuario_idx`, `fa_documentos_leitura_avisos_versao_idx`
 
 ## fa_documentos_lote_itens
 

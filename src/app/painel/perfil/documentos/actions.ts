@@ -6,7 +6,9 @@ import { redirect } from "next/navigation"
 import { requireSessaoPainel } from "@/lib/auth"
 import type { EstadoForm } from "@/lib/contas"
 import { versaoParaAbrir } from "@/lib/db/documentos-acesso"
+import { depoisDaResposta } from "@/lib/db/avisos"
 import { confirmarLeitura } from "@/lib/db/documentos-ciencia"
+import { pedirLeituras } from "@/lib/db/documentos-leitura-avisos"
 import { perguntarAoAcervo, type Resposta } from "@/lib/db/documentos-perguntas"
 import { aprovarEmLote, assinarRevisao, decidirRevisao, tornarObsoleto } from "@/lib/db/documentos-controlados"
 
@@ -37,6 +39,7 @@ async function decidir(formData: FormData, decisao: "aprovada" | "devolvida"): P
     sessao
   )
   if (erro) return { erro }
+  if (decisao === "aprovada" && !assinar) depoisDaResposta(() => pedirLeituras())
   revalidar()
   redirect(`/painel/perfil/documentos?decisao=${assinar ? "assinar" : decisao}`)
 }
@@ -45,6 +48,7 @@ export async function assinarRevisaoAction(_prev: EstadoForm, formData: FormData
   const sessao = await requireSessaoPainel()
   const { erro } = await assinarRevisao(texto(formData, "versao_id"), texto(formData, "hash"), String(sessao.usuario.id))
   if (erro) return { erro }
+  depoisDaResposta(() => pedirLeituras())
   revalidar()
   redirect("/painel/perfil/documentos?decisao=assinada")
 }
@@ -70,6 +74,7 @@ export async function aprovarEmLoteAction(_prev: EstadoLote, formData: FormData)
   })
   const r = await aprovarEmLote(itens, String(sessao.usuario.id))
   if (r.erro) return { erro: r.erro }
+  if (r.aprovadas > 0) depoisDaResposta(() => pedirLeituras())
   revalidar()
   if (r.recusas.length === 0) redirect("/painel/perfil/documentos?decisao=lote")
   const aprovadas = r.aprovadas === 0 ? "Nenhum documento aprovado." : r.aprovadas === 1 ? "1 documento aprovado." : `${r.aprovadas} documentos aprovados.`

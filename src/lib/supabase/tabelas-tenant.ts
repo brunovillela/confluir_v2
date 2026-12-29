@@ -160,6 +160,7 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "fa_documentos_descarte_itens",
   "fa_documentos_descartes",
   "fa_documentos_eventos",
+  "fa_documentos_leitura_avisos",
   "fa_documentos_lote_itens",
   "fa_documentos_lotes",
   "fa_documentos_partes",

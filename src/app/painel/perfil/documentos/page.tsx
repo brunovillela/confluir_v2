@@ -9,10 +9,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { VoltarPerfil } from "@/components/voltar-perfil"
 import { requireSessaoPainel } from "@/lib/auth"
+import { hojeSP } from "@/lib/db/comum"
 import { documentosParaMeuPerfil } from "@/lib/db/documentos"
 import { leiturasPendentes } from "@/lib/db/documentos-ciencia"
+import { prazosDaPessoa } from "@/lib/db/documentos-leitura-avisos"
 import { MAXIMO_DO_LOTE, revisoesParaAprovar } from "@/lib/db/documentos-controlados"
 import { numeroRevisao, rotuloTipo } from "@/lib/documentos-constantes"
+import { leituraAtrasada } from "@/lib/documentos-leitura"
 import { formatarData } from "@/lib/formato"
 import { casaBusca } from "@/lib/texto"
 
@@ -49,6 +52,7 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
     leiturasPendentes(usuarioId),
     podePerguntar(sessao),
   ])
+  const [prazos, hoje] = [await prazosDaPessoa(usuarioId, ler), hojeSP()]
   // O que só troca o código pode ir em lote; com um só, a decisão comum basta.
   const mecanicas = paraDecidir.flatMap(({ mecanica, ...r }) => (mecanica && r.hash ? [{ ...r, ...mecanica }] : []))
   const lote = mecanicas.length > 1 ? mecanicas : []
@@ -140,6 +144,11 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
                     <p className="text-muted-foreground text-xs">
                       {[rotuloTipo(d.tipo), d.codigo, `Revisão ${numeroRevisao(d.revisao)}`].filter(Boolean).join(" · ")}
                     </p>
+                    {prazos.has(d.versaoId) && (
+                      <p className={leituraAtrasada(prazos.get(d.versaoId)!, hoje) ? "text-destructive text-xs font-medium" : "text-muted-foreground text-xs"}>
+                        {leituraAtrasada(prazos.get(d.versaoId)!, hoje) ? "O prazo era" : "Leia até"} {formatarData(prazos.get(d.versaoId)!)}
+                      </p>
+                    )}
                   </div>
                   <Button size="sm" asChild>
                     <Link href={`${BASE}/${d.versaoId}`}>Ler e confirmar</Link>

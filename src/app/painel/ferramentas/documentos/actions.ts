@@ -23,6 +23,7 @@ import {
   retirarAcesso,
 } from "@/lib/db/documentos"
 import { acessoAoDocumento, versaoDoDocumento } from "@/lib/db/documentos-acesso"
+import { cobrarLeitura, pedirLeiturasDaTela } from "@/lib/db/documentos-leitura-avisos"
 import { alcanceDe } from "@/lib/db/documentos-base"
 import type { AlcanceDasFontes } from "@/lib/documentos-base"
 import { acompanharTreinamento, treinamentoDaEspecificacao } from "@/lib/db/documentos-especificacao"
@@ -205,8 +206,21 @@ export async function definirExibicaoAction(_prev: EstadoForm, formData: FormDat
   const campo = pedido === "restrito" || pedido === "exige_ciencia" ? pedido : "visivel_perfil"
   const { erro } = await definirExibicao(id, campo, texto(formData, "ligado") === "1", usuarioId)
   if (erro) return { erro }
+  // Pedir a confirmação ou abrir o documento a mais gente cria leitura pendente.
+  await pedirLeiturasDaTela(id)
   revalidar(id)
   return { ok: "Salvo." }
+}
+
+/** Cobra quem ainda não confirmou a leitura (uma vez por dia por pessoa). */
+export async function cobrarLeituraAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const { id, usuarioId, erro: recusa } = await gestorDo(formData)
+  if (recusa) return { erro: recusa }
+  if (!(await acessoAoDocumento(usuarioId, id)).abre) return { erro: "Documento não encontrado ou de acesso restrito." }
+  const { quantos, erro } = await cobrarLeitura(id, usuarioId)
+  if (erro) return { erro }
+  revalidar(id)
+  return { ok: quantos === 1 ? "1 pessoa cobrada." : `${quantos} pessoas cobradas.` }
 }
 
 export async function incluirAcessoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
@@ -214,6 +228,7 @@ export async function incluirAcessoAction(_prev: EstadoForm, formData: FormData)
   if (recusa) return { erro: recusa }
   const { erro } = await incluirAcesso(id, texto(formData, "alvo"), usuarioId)
   if (erro) return { erro }
+  await pedirLeiturasDaTela(id)
   revalidar(id)
   return { ok: "Acesso liberado." }
 }
