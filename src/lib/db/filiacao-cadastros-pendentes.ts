@@ -2,7 +2,7 @@ import "server-only"
 
 import { ehArquivo } from "@/lib/db/filiacao-documentos"
 import { normalizarMatricula } from "@/lib/db/filiacao-matricula"
-import { hojeSP, lerEmLotes as lerLotes } from "@/lib/db/comum"
+import { hojeSP } from "@/lib/db/comum"
 import { listarFontesPagadoras } from "@/lib/db/fontes"
 import { cpfConfiavel, validarCpf } from "@/lib/cpf"
 import { corrigirEmailObvio } from "@/lib/email-cadastro"
@@ -208,53 +208,38 @@ async function termosEmVigor(): Promise<{ lgpd: string | null; desconto: string 
 const dataDeFiliacao = (v: LinhaVinculo) => v.data_filiacao ?? v.filiacao_data_adesao ?? ""
 const aberto = (v: LinhaVinculo) => !v.data_desfiliacao && !v.filiacao_data_saida
 
+/** CPF e matrícula sindical de um cadastro. */
+type Identidade = [cpf: string | null, matricula: string | null]
+
+/**
+ * Tudo o que a varredura lê das filiações, numa chamada (função
+ * filiacao_saude_base): os ativos, os vínculos deles e a identidade de TODOS os
+ * cadastros não excluídos — a repetição de CPF ou matrícula pode estar num
+ * cadastro antigo da mesma pessoa. Antes eram 54 páginas em série (29/12/2026).
+ */
+async function baseDaSaude(
+  emp: string
+): Promise<{ cadastros: Cadastro[]; vinculos: LinhaVinculo[]; identidades: Identidade[] }> {
+  const admin = await createAdminClient()
+  const { data, error } = await admin.rpc("filiacao_saude_base", { p_emp: emp })
+  if (error) throw new Error(`Falha ao ler os cadastros: ${mensagemErro(error)}`)
+  return data as { cadastros: Cadastro[]; vinculos: LinhaVinculo[]; identidades: Identidade[] }
+}
+
 export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
   const emp = await tenantAtual()
   const emCache = cache.get(emp)
   if (emCache && emCache.expira > Date.now()) return emCache.dados
 
-  const admin = await createAdminClient()
-  const [cadastros, vinculos, termos, fontes, comConta, identidades, { config, categorias }] = await Promise.all([
-    lerLotes<Cadastro>((de, ate) =>
-      admin
-        .from("filiacoes")
-        .select("id, nome_completo, cpf, matricula_sindical, tl_lgpd_id, tl_desconto_id, nascimento_data, email_pessoal, email_corporativo")
-        .eq("emp_proprietaria_id", emp)
-        .eq("filiacao_condicao", "Ativo")
-        .not("filiacao_excluida", "is", true)
-        .is("anonimizada_em", null)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ),
-    lerLotes<LinhaVinculo>((de, ate) =>
-      admin
-        .from("filiacao_vinculos")
-        .select(
-          "id, filiado_id, fonte_pagadora_id, matricula, cargo, lotacao, data_entrada_admissao, data_filiacao, filiacao_data_adesao, data_desfiliacao, filiacao_data_saida, ficha_filiacao, condicao_na_fonte, regime_trabalho, desfiliacao_motivo"
-        )
-        .eq("emp_proprietaria_id", emp)
-        .not("filiado_id", "is", null)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ),
+  const [{ cadastros, vinculos, identidades }, termos, fontes, comConta, { config, categorias }] = await Promise.all([
+    baseDaSaude(emp),
     termosEmVigor(),
     listarFontesPagadoras(),
     cpfsComContaNoPortal(),
-    // Todos os cadastros não excluídos (não só ativos): a repetição de CPF ou
-    // matrícula pode estar num cadastro antigo da mesma pessoa.
-    lerLotes<{ id: string; cpf: string | null; matricula_sindical: string | null }>((de, ate) =>
-      admin
-        .from("filiacoes")
-        .select("id, cpf, matricula_sindical")
-        .eq("emp_proprietaria_id", emp)
-        .not("filiacao_excluida", "is", true)
-        .order("id", { ascending: true })
-        .range(de, ate)
-    ),
     configSaudeCadastros(),
   ])
 
-  const contagem = (chave: (x: { cpf: string | null; matricula_sindical: string | null }) => string | null) => {
+  const contagem = (chave: (x: Identidade) => string | null) => {
     const m = new Map<string, number>()
     for (const x of identidades) {
       const k = chave(x)
@@ -262,8 +247,8 @@ export async function cadastrosPendentes(): Promise<CadastrosPendentes> {
     }
     return m
   }
-  const usosDoCpf = contagem((x) => cpfConfiavel(x.cpf))
-  const usosDaMatricula = contagem((x) => normalizarMatricula(x.matricula_sindical))
+  const usosDoCpf = contagem(([cpf]) => cpfConfiavel(cpf))
+  const usosDaMatricula = contagem(([, matricula]) => normalizarMatricula(matricula))
 
   // Categoria de cada fonte: decide qual configuração vale para o filiado.
   const fontePorId = new Map(fontes.map((f) => [f.id, f]))

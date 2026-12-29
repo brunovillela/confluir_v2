@@ -134,6 +134,7 @@
  "funcao:filiacao_receitas_totais(p_emp uuid, p_remessas uuid[])": "32d88ba8884db06fe58e8196acb8b007",
  "funcao:filiacao_registros_seletivos(p_emp uuid, p_ids uuid[], p_cpfs text[], p_nomes text[])": "eeee90e971157cdf6b602c5602ac29c9",
  "funcao:filiacao_repasse_resumo(p_emp uuid, p_de integer, p_ate integer)": "c8c9254db1433418c42d8f54fab17ae9",
+ "funcao:filiacao_saude_base(p_emp uuid)": "f1389f556acba0d8a8d36112bbb0fe97",
  "funcao:filiacao_sincronizar_matricula_numero()": "848557ba0080c3bac07fdefc27156c6f",
  "funcao:filiacao_termo_tornar_vigente(p_emp uuid, p_tipo text, p_id uuid)": "e626b7b09f15d4fe2e27274150498088",
  "funcao:filiacao_vinculos_abertos_resumo(p_emp uuid)": "84f50106fa5082913875bd924d6ee62d",
