@@ -40,6 +40,7 @@ O Confluir é **operador** dos dados de cada entidade (controladora). Os serviç
   - Pessoal: marcações e resenha do ponto (até 30 funcionários, com os nomes trocados por códigos desde 04/12/2026); SST.
   - Financeiro: notas de compra, verificação de ordens, minutas de contrato, dados de fornecedor.
   - Redação: ofícios, atas, comunicados, aniversariantes, resumos, termos.
+  - Documentos controlados: texto do rascunho e trechos das fontes que a entidade escolheu (estatuto, regimentos, acordos coletivos, deliberações livres e documentos em vigor), e páginas digitalizadas dessas fontes. Documento restrito, deliberação reservada ou restrita e pauta ou proposta de negociação não são enviados como fonte.
   - Frota: cupons de abastecimento.
   - Mensagens ao bot do Telegram.
 - **Onde:** EUA.

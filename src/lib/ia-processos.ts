@@ -102,6 +102,8 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   { chave: "institucional.relatorio_diretoria", titulo: "Relatório mensal da diretoria", modulo: "institucional", minutos: 120, semIA: "Levantar os números do mês e escrever o relatório" },
   // Ferramentas
   { chave: "ferramentas.oficios", titulo: "Redação de ofícios", modulo: "ferramentas", minutos: 30, semIA: "Redigir o ofício" },
+  { chave: "ferramentas.documentos_redacao", titulo: "Sugestão de texto para documentos controlados", modulo: "ferramentas", minutos: 30, semIA: "Consultar as fontes e redigir a parte do documento" },
+  { chave: "ferramentas.documentos_leitura", titulo: "Leitura de página digitalizada para a Base de informações", modulo: "ferramentas", minutos: 10, semIA: "Digitar o texto da página" },
   // Cessão de espaços
   { chave: "espacos.termo", titulo: "Termo de cessão de espaço", modulo: "espacos", minutos: 20, semIA: "Redigir o termo de cessão" },
   // Painel e ajuda

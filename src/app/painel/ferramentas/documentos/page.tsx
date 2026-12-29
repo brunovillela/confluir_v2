@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { FilePlus2, FileText, Lock, Plus, Settings2, Tags } from "lucide-react"
+import { FilePlus2, FileText, Library, Lock, Plus, Settings2, Tags } from "lucide-react"
 
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { SeloVersao, Validade } from "@/components/documentos/selo-documento"
@@ -83,6 +83,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
               <Link href={`${BASE}/categorias`}>
                 <Tags />
                 Categorias
+              </Link>
+            </Button>
+          )}
+          {gestao && controlados && (
+            <Button variant="outline" asChild>
+              <Link href={`${BASE}/base`}>
+                <Library />
+                Base de informações
               </Link>
             </Button>
           )}

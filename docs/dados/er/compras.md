@@ -205,6 +205,16 @@ erDiagram
     uuid documento_id PK,FK
     uuid categoria_id PK,FK
   }
+  fa_documentos_citacoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    text parte_chave FK
+    uuid fonte_versao_id FK
+    uuid acordo_id FK
+    uuid deliberacao_id FK
+    uuid incluido_por FK
+  }
   fa_documentos_codigos {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -224,6 +234,20 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid documento_id FK
     uuid usuario_id FK
+  }
+  fa_documentos_fonte_paginas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid versao_id FK
+    uuid conferida_por FK
+  }
+  fa_documentos_fontes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid documento_id FK
+    uuid acordo_id FK
+    uuid deliberacao_id FK
+    uuid incluido_por FK
   }
   fa_documentos_partes {
     uuid id PK
@@ -344,10 +368,22 @@ erDiagram
   fa_documentos_autores }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_categorias_junction }o--|| fa_documentos : "documento_id"
   fa_documentos_categorias_junction }o--|| fa_documentos_categorias : "categoria_id"
+  fa_documentos_citacoes }o--o| usuarios : "incluido_por"
+  fa_documentos_citacoes }o--|| acordo_coletivo : "acordo_id,emp_proprietaria_id"
+  fa_documentos_citacoes }o--|| fa_documentos_partes : "versao_id,parte_chave"
+  fa_documentos_citacoes }o--|| fa_documentos_versao : "fonte_versao_id,emp_proprietaria_id"
+  fa_documentos_citacoes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_citacoes }o--|| reuniao_deliberacao : "deliberacao_id,emp_proprietaria_id"
   fa_documentos_codigos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_config }o--o| usuarios : "criado_por"
   fa_documentos_eventos }o--o| usuarios : "usuario_id"
   fa_documentos_eventos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_fonte_paginas }o--o| usuarios : "conferida_por"
+  fa_documentos_fonte_paginas }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
+  fa_documentos_fontes }o--o| usuarios : "incluido_por"
+  fa_documentos_fontes }o--|| acordo_coletivo : "acordo_id,emp_proprietaria_id"
+  fa_documentos_fontes }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  fa_documentos_fontes }o--|| reuniao_deliberacao : "deliberacao_id,emp_proprietaria_id"
   fa_documentos_partes }o--o| usuarios : "atualizado_por"
   fa_documentos_partes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_substitutos }o--o| usuarios : "criado_por"

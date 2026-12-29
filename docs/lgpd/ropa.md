@@ -30,7 +30,7 @@
 | P13 | [Hospedagem conveniada e cessão de espaços](#p13) | 12 | identificação, **sensível: filiação/posição sindical**, financeiro, credencial (segredo de acesso, nunca exportar) | sim |
 | P14 | [Frota: veículos e condutores](#p14) | 17 | identificação, financeiro | sim |
 | P15 | [Comunicação, eventos e avisos](#p15) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
-| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 50 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
+| P16 | [Contas de acesso, segurança, auditoria e gestão interna](#p16) | 53 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P17 | [Congressos e conferências](#p17) | 37 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde** | sim |
 
 <a id="p01"></a>
@@ -795,7 +795,7 @@
 <a id="p16"></a>
 ## P16. Contas de acesso, segurança, auditoria e gestão interna
 
-**Finalidade.** Autenticar usuários, controlar perfis e permissões, registrar a trilha de auditoria e as tentativas de acesso, registrar as saídas de dados (livro de exportações `lgpd_exportacoes` e log da API `api_requisicoes`), atender pedidos de titulares, aplicar os prazos de retenção (motor de retenção: regras `lgpd_regras_retencao`, livro `lgpd_retencao_execucoes` e bloqueios por litígio `lgpd_bloqueios_litigio`), integrar sistemas (API/webhooks), administrar a IA da entidade (chave de API própria cifrada `ia_config`, registro de uso por pessoa, processo e departamento `ia_uso` — sem o conteúdo — e o livro de alterações da Gestão `gestao_eventos`), registrar cada e-mail enviado pelo sistema (`email_envios`: processo, quem disparou, destinatário e o resultado da entrega informado pelo provedor — sem assunto nem corpo), controlar o envio (`email_config`: módulos desligados, teto, cotas e a conta própria da entidade no Brevo ou no Resend, com a chave cifrada) e não insistir em endereços rejeitados de vez (`email_bloqueios`), conduzir a revisão periódica de acessos pelos coordenadores (`acessos_revisao_ciclos`/`acessos_revisao_itens`: quem tem acesso, a decisão de manter, retirar ou ajustar e o que a Gestão fez) e organizar demandas internas. Inclui a Retrospectiva do ano (`retrospectiva_*`): um resumo da atividade de cada funcionário no ano, em contagens por dia (nunca o horário), sem saúde, contracheque, oposição nem autoatendimento, visto só pela própria pessoa; a Gestão vê apenas totais. Inclui a gestão dos documentos da entidade (`fa_documentos*`): quem elaborou, enviou, aprovou, assinou em nome da entidade, arquivou ou recebeu acesso a cada documento, com data, e quem ocupa os cargos que decidem e seus substitutos, para comprovar a autoria e a aprovação.
+**Finalidade.** Autenticar usuários, controlar perfis e permissões, registrar a trilha de auditoria e as tentativas de acesso, registrar as saídas de dados (livro de exportações `lgpd_exportacoes` e log da API `api_requisicoes`), atender pedidos de titulares, aplicar os prazos de retenção (motor de retenção: regras `lgpd_regras_retencao`, livro `lgpd_retencao_execucoes` e bloqueios por litígio `lgpd_bloqueios_litigio`), integrar sistemas (API/webhooks), administrar a IA da entidade (chave de API própria cifrada `ia_config`, registro de uso por pessoa, processo e departamento `ia_uso` — sem o conteúdo — e o livro de alterações da Gestão `gestao_eventos`), registrar cada e-mail enviado pelo sistema (`email_envios`: processo, quem disparou, destinatário e o resultado da entrega informado pelo provedor — sem assunto nem corpo), controlar o envio (`email_config`: módulos desligados, teto, cotas e a conta própria da entidade no Brevo ou no Resend, com a chave cifrada) e não insistir em endereços rejeitados de vez (`email_bloqueios`), conduzir a revisão periódica de acessos pelos coordenadores (`acessos_revisao_ciclos`/`acessos_revisao_itens`: quem tem acesso, a decisão de manter, retirar ou ajustar e o que a Gestão fez) e organizar demandas internas. Inclui a Retrospectiva do ano (`retrospectiva_*`): um resumo da atividade de cada funcionário no ano, em contagens por dia (nunca o horário), sem saúde, contracheque, oposição nem autoatendimento, visto só pela própria pessoa; a Gestão vê apenas totais. Inclui a gestão dos documentos da entidade (`fa_documentos*`): quem elaborou, enviou, aprovou, assinou em nome da entidade, arquivou ou recebeu acesso a cada documento, com data, e quem ocupa os cargos que decidem e seus substitutos, para comprovar a autoria e a aprovação. A Base de informações desses documentos guarda o texto das fontes que a entidade escolheu e quem o conferiu; trechos dela vão à IA para sugerir a redação.
 
 **Titulares.** Usuários do sistema (funcionários, diretores, filiados no portal), administradores da plataforma.
 
@@ -808,9 +808,9 @@
 
 **Compartilhamento com terceiros.** Destinos de webhook cadastrados pela entidade (hoje só um de teste).
 
-**Suboperadores.** Supabase, Vercel, Sentry, Brevo / Resend, Telegram, Cloudflare Turnstile.
+**Suboperadores.** Supabase, Vercel, Sentry, Brevo / Resend, Telegram, Cloudflare Turnstile, OpenAI.
 
-**Transferência internacional.** Vercel: Funções em São Paulo (gru1); empresa e rede de borda nos EUA; Sentry: União Europeia (Alemanha); Brevo / Resend: Brevo: União Europeia (França); Resend: EUA; Telegram: Exterior; Cloudflare Turnstile: EUA (rede global). Mecanismo do art. 33: cláusulas contratuais (Resolução CD/ANPD 19/2024), a verificar na B2.
+**Transferência internacional.** Vercel: Funções em São Paulo (gru1); empresa e rede de borda nos EUA; Sentry: União Europeia (Alemanha); Brevo / Resend: Brevo: União Europeia (França); Resend: EUA; Telegram: Exterior; Cloudflare Turnstile: EUA (rede global); OpenAI: EUA. Mecanismo do art. 33: cláusulas contratuais (Resolução CD/ANPD 19/2024), a verificar na B2.
 
 **Retenção.** Registros de acesso e log da API: 6 meses (Marco Civil). Auditoria e livro de exportações: 5 anos. Contas: enquanto ativas. Uso da IA (`ia_uso`): quem pediu sai depois de 2 anos (RT36, no motor de retenção; o custo fica). E-mails enviados (`email_envios`): destinatário e quem disparou saem depois de 1 ano (RT38, no motor de retenção; as estatísticas ficam). Endereços bloqueados (`email_bloqueios`): enquanto o bloqueio valer; liberar apaga a linha. Alterações da Gestão e revisões de acessos: proposta de 5 anos, como a auditoria (a definir). Livro do motor de retenção: só contagens, sem prazo. Bloqueios por litígio: enquanto o processo durar, depois histórico. Códigos RT31–RT35 em retencao.md (proposta a validar); a RT31 já está no motor de retenção.
 
@@ -818,7 +818,7 @@
 
 **Observações.** Pendência: a `auditoria` copia em claro códigos e tokens com nomes fora da lista de ocultos.
 
-<details><summary>Tabelas (50) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (53) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
@@ -850,7 +850,10 @@
 | [fa_documentos_aprovacoes](../dados/dicionario/compras.md#fa_documentos_aprovacoes) | identificacao | `usuario_id` (identificacao), `em_nome_de` (identificacao) |
 | [fa_documentos_assinaturas](../dados/dicionario/compras.md#fa_documentos_assinaturas) | identificacao | `usuario_id` (identificacao), `em_nome_de` (identificacao) |
 | [fa_documentos_autores](../dados/dicionario/compras.md#fa_documentos_autores) | identificacao | `usuario_id` (identificacao) |
+| [fa_documentos_citacoes](../dados/dicionario/compras.md#fa_documentos_citacoes) | identificacao | `incluido_por` (identificacao) |
 | [fa_documentos_eventos](../dados/dicionario/compras.md#fa_documentos_eventos) | identificacao | `usuario_id` (identificacao) |
+| [fa_documentos_fonte_paginas](../dados/dicionario/compras.md#fa_documentos_fonte_paginas) | identificacao | `texto` (identificacao), `conferida_por` (identificacao) |
+| [fa_documentos_fontes](../dados/dicionario/compras.md#fa_documentos_fontes) | identificacao | `incluido_por` (identificacao) |
 | [fa_documentos_substitutos](../dados/dicionario/compras.md#fa_documentos_substitutos) | identificacao | `titular_id` (identificacao), `substituto_id` (identificacao) |
 | [gestao_eventos](../dados/dicionario/plataforma.md#gestao_eventos) | identificacao | `usuario_id` (identificacao), `detalhe` (nenhum) |
 | [ia_config](../dados/dicionario/plataforma.md#ia_config) | credencial | `chave_cifrada` (credencial), `chave_final` (credencial), `chave_definida_por` (identificacao), `chave_teste_erro` (nenhum), `atualizado_por` (identificacao), `modelos_processo` (nenhum), `precos_modelos` (nenhum), `cotas_departamento` (nenhum), `cotacao_usd_brl` (nenhum) |
@@ -875,7 +878,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: beneficiários de ordens; condutores; demais pessoas envolvidas em processo; diretores; diretores); eleitores; filiados; filiados previstos; fornecedores; fornecedores pf; funcionarios; funcionários; funcionários (2026); inscritos; interessados; pessoas que usam a chave de api da entidade; público externo; sistemas; trabalhadores não filiados; usuários do painel (funcionários; usuários do painel que cadastraram; usuários do painel que operaram a edição; usuários do sistema; usuários do sistema (operadores da plataforma).</sub>
+<sub>Titulares registrados no banco para estas tabelas: beneficiários de ordens; condutores; demais pessoas envolvidas em processo; diretores; diretores); eleitores; filiados; filiados previstos; fornecedores; fornecedores pf; funcionarios; funcionários; funcionários (2026); inscritos; interessados; pessoas que usam a chave de api da entidade; público externo; sistemas; trabalhadores não filiados; usuarios; usuários do painel (funcionários; usuários do painel que cadastraram; usuários do painel que operaram a edição; usuários do sistema; usuários do sistema (operadores da plataforma).</sub>
 
 <a id="p17"></a>
 ## P17. Congressos e conferências
@@ -964,7 +967,7 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 | Supabase | Banco de dados, autenticação e arquivos | Dados no Brasil (AWS São Paulo, sa-east-1); empresa nos EUA | P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
 | Vercel | Hospedagem da aplicação e execução das funções | Funções em São Paulo (gru1); empresa e rede de borda nos EUA | P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
 | Sentry | Registro de erros (CPF mascarado, sem corpo de requisição) | União Europeia (Alemanha) | P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
-| OpenAI | Recursos de IA: leitura de PDF/imagem e redação (store: false) | EUA | P01, P02, P05, P06, P07, P08, P10, P11, P12, P13, P14, P15, P17 |
+| OpenAI | Recursos de IA: leitura de PDF/imagem e redação (store: false) | EUA | P01, P02, P05, P06, P07, P08, P10, P11, P12, P13, P14, P15, P16, P17 |
 | Brevo / Resend | Envio de e-mails transacionais | Brevo: União Europeia (França); Resend: EUA | P01, P02, P03, P04, P05, P07, P10, P11, P12, P13, P15, P16, P17 |
 | Telegram | Bot de avisos, aprovações e votação | Exterior | P05, P07, P10, P11, P14, P16 |
 | Cloudflare Turnstile | Verificação anti-robô nos formulários de acesso | EUA (rede global) | P04, P05, P16 |
@@ -974,4 +977,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 334 de 334 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 337 de 337 tabelas com dado pessoal atribuídas a 17 processos.

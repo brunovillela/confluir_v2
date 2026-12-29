@@ -23,6 +23,9 @@ import {
   retirarAcesso,
 } from "@/lib/db/documentos"
 import { acessoAoDocumento, versaoDoDocumento } from "@/lib/db/documentos-acesso"
+import { alcanceDe } from "@/lib/db/documentos-base"
+import type { AlcanceDasFontes } from "@/lib/documentos-base"
+import { sugerirParte, type SugestaoDaParte } from "@/lib/db/documentos-assistente"
 import {
   abrirRevisao,
   atualizarPelasRegras,
@@ -63,18 +66,21 @@ function revalidar(id?: string) {
 }
 
 /** Quem edita, no documento que pode abrir (o restrito recusa até quem edita a área). */
-async function editorDo(formData: FormData): Promise<{ usuarioId: string; id: string; gestao: boolean; erro?: string }> {
+async function editorDo(
+  formData: FormData
+): Promise<{ usuarioId: string; id: string; gestao: boolean; alcance: AlcanceDasFontes; erro?: string }> {
   const sessao = await requirePermissao(EDICAO, [GESTAO])
   const usuarioId = String(sessao.usuario.id)
   const gestao = podeAcessar(sessao.permissoes, GESTAO)
+  const alcance = alcanceDe(sessao.permissoes)
   const id = texto(formData, "documento_id")
   const { abre } = await acessoAoDocumento(usuarioId, id)
-  if (!abre) return { usuarioId, id, gestao, erro: "Documento não encontrado ou de acesso restrito." }
+  if (!abre) return { usuarioId, id, gestao, alcance, erro: "Documento não encontrado ou de acesso restrito." }
   const recusa = await recusaDeEditar(id, usuarioId, { edita: podeAcessar(sessao.permissoes, EDICAO), gestao })
-  if (recusa) return { usuarioId, id, gestao, erro: recusa }
+  if (recusa) return { usuarioId, id, gestao, alcance, erro: recusa }
   const versaoId = texto(formData, "versao_id")
-  if (versaoId && !(await versaoDoDocumento(versaoId, id))) return { usuarioId, id, gestao, erro: "Versão não encontrada." }
-  return { usuarioId, id, gestao }
+  if (versaoId && !(await versaoDoDocumento(versaoId, id))) return { usuarioId, id, gestao, alcance, erro: "Versão não encontrada." }
+  return { usuarioId, id, gestao, alcance }
 }
 
 async function gestorDo(formData: FormData): Promise<{ usuarioId: string; id: string; erro?: string }> {
@@ -99,7 +105,7 @@ function vigencia(formData: FormData): { erro: string } | { vigencia_inicio: str
 // ── Documento ────────────────────────────────────────────────────────────────
 
 export async function prepararEnvioAction(): Promise<{ caminho?: string; token?: string; erro?: string }> {
-  await requirePermissao(EDICAO)
+  await requirePermissao(EDICAO, [GESTAO])
   return prepararEnvio()
 }
 
@@ -284,17 +290,51 @@ export async function salvarCabecalhoAction(_prev: EstadoForm, formData: FormDat
 }
 
 export async function salvarParteAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
-  const { id, usuarioId, erro: recusa } = await editorDo(formData)
+  const { id, usuarioId, alcance, erro: recusa } = await editorDo(formData)
   if (recusa) return { erro: recusa }
   const { erro } = await salvarParte(
+    id,
     texto(formData, "versao_id"),
     texto(formData, "chave"),
-    { texto: String(formData.get("texto") ?? ""), omitida: texto(formData, "omitida") === "on", carimbo: texto(formData, "carimbo") },
+    {
+      texto: String(formData.get("texto") ?? ""),
+      omitida: texto(formData, "omitida") === "on",
+      carimbo: texto(formData, "carimbo"),
+      porIA: texto(formData, "por_ia") === "1",
+      manter: formData.getAll("citacao").map(String),
+      fontes: formData.getAll("fonte").map(String),
+      leis: formData.getAll("lei").map(String),
+      alcance,
+    },
     usuarioId
   )
   if (erro) return { erro }
   revalidar(id)
   return { ok: "Parte salva." }
+}
+
+/** Texto sugerido para uma parte. Não grava: a pessoa decide se usa. */
+export async function sugerirParteAction(dados: {
+  documentoId: string
+  versaoId: string
+  chave: string
+  pedido: string
+  rascunho: string
+}): Promise<{ sugestao?: SugestaoDaParte; erro?: string }> {
+  const campos = new FormData()
+  campos.set("documento_id", String(dados.documentoId))
+  campos.set("versao_id", String(dados.versaoId))
+  const { usuarioId, alcance, erro: recusa } = await editorDo(campos)
+  if (recusa) return { erro: recusa }
+  if (!dados.versaoId) return { erro: "Versão não encontrada." }
+  return sugerirParte({
+    versaoId: String(dados.versaoId),
+    chave: String(dados.chave),
+    pedido: String(dados.pedido ?? ""),
+    rascunho: String(dados.rascunho ?? "").slice(0, 50_000),
+    alcance,
+    usuarioId,
+  })
 }
 
 export async function enviarRevisaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {

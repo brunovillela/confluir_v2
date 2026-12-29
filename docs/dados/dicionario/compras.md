@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-37 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+40 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -35,10 +35,13 @@
 | [fa_documentos_autores](#fa_documentos_autores) | identificação | Quem mexeu em cada revisão controlada; nenhum deles a aprova. Só recebe acréscimo. |
 | [fa_documentos_categorias](#fa_documentos_categorias) | — | Categorias dos documentos institucionais, migradas do Bubble. |
 | [fa_documentos_categorias_junction](#fa_documentos_categorias_junction) | — | Ligação muitos-para-muitos entre documentos institucionais e categorias. |
+| [fa_documentos_citacoes](#fa_documentos_citacoes) | identificação | Em que cada parte da revisão se apoia. Congela com a revisão. |
 | [fa_documentos_codigos](#fa_documentos_codigos) | — | Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados. |
 | [fa_documentos_config](#fa_documentos_config) | — | Regras da gestão documental da entidade, por versão. |
 | [fa_documentos_contadores](#fa_documentos_contadores) | — | Último número usado em cada sequência de códigos. |
 | [fa_documentos_eventos](#fa_documentos_eventos) | identificação | Histórico de cada documento; só recebe acréscimo. |
+| [fa_documentos_fonte_paginas](#fa_documentos_fonte_paginas) | identificação | Texto lido do PDF de uma versão, por página, para a Base de informações. Só é usado depois de conferido. |
+| [fa_documentos_fontes](#fa_documentos_fontes) | identificação | Base de informações: documentos, acordos e deliberações que a gestão escolheu para o assistente de redação consultar. Só a ligação, sem cópi… |
 | [fa_documentos_partes](#fa_documentos_partes) | — | Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…). |
 | [fa_documentos_substitutos](#fa_documentos_substitutos) | identificação | Substituto de quem aprova documentos, por período. |
 | [fa_documentos_versao](#fa_documentos_versao) | — | Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigente por documento. |
@@ -921,6 +924,36 @@ Ligação muitos-para-muitos entre documentos institucionais e categorias.
 
 Índices: `fa_documentos_categorias_junction_pkey`
 
+## fa_documentos_citacoes
+
+Em que cada parte da revisão se apoia. Congela com a revisão.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `citacoes_congelar` → `fa_documentos_citacoes_congelar`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `parte_chave` | text | não |  |  |  |  |
+| `tipo` | text | não |  |  |  |  |
+| `rotulo` | text | não |  |  |  | Nome da fonte e o ponto citado, como estavam quando a referência entrou. Da deliberação, só o número e a data da ata. |
+| `fonte_versao_id` | uuid | sim |  |  |  |  |
+| `acordo_id` | uuid | sim |  |  |  |  |
+| `deliberacao_id` | uuid | sim |  |  |  |  |
+| `incluido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem salvou a parte com a referência; na lei ou norma, quem a conferiu. |
+| `created_at` | timestamp with time zone | não | `clock_timestamp()` |  |  |  |
+
+Chaves estrangeiras compostas: `acordo_id, emp_proprietaria_id` → acordo_coletivo; `deliberacao_id, emp_proprietaria_id` → reuniao_deliberacao; `fonte_versao_id, emp_proprietaria_id` → fa_documentos_versao; `versao_id, parte_chave` → fa_documentos_partes; `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id, parte_chave, rotulo)`
+
+Checks: `fa_documentos_citacoes_tipo_check` `CHECK ((tipo = ANY (ARRAY['estatuto'::text, 'regimento'::text, 'outro'::text, 'acordo'::text, 'deliberacao'::text, 'controlado'::text, 'lei'::text])))`
+
+Índices: `fa_documentos_citacoes_acordo_idx`, `fa_documentos_citacoes_deliberacao_idx`, `fa_documentos_citacoes_fonte_idx`, `fa_documentos_citacoes_pkey`, `fa_documentos_citacoes_rotulo_uk`
+
 ## fa_documentos_codigos
 
 Códigos já usados por cada documento, inclusive antigos; nunca reaproveitados.
@@ -1010,6 +1043,61 @@ Histórico de cada documento; só recebe acréscimo.
 Chaves estrangeiras compostas: `documento_id, emp_proprietaria_id` → fa_documentos
 
 Índices: `fa_documentos_eventos_documento_idx`, `fa_documentos_eventos_pkey`
+
+## fa_documentos_fonte_paginas
+
+Texto lido do PDF de uma versão, por página, para a Base de informações. Só é usado depois de conferido.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `versao_id` | uuid | não |  |  |  |  |
+| `pagina` | integer | não |  |  |  |  |
+| `texto` | text | sim |  |  | identificação | Texto da página. Vazio (nulo) = ainda não lida; pode citar pessoas que o documento cita. |
+| `lida_por_ia` | boolean | não | `false` |  |  | Página escaneada, lida pela IA. |
+| `conferida_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem conferiu o texto com o PDF. |
+| `conferida_em` | timestamp with time zone | sim |  |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `versao_id, emp_proprietaria_id` → fa_documentos_versao
+
+Únicas: `UNIQUE (versao_id, pagina)`
+
+Checks: `fa_documentos_fonte_paginas_conferida_check` `CHECK (((conferida_em IS NULL) OR (texto IS NOT NULL)))`
+
+Índices: `fa_documentos_fonte_paginas_pkey`, `fa_documentos_fonte_paginas_uk`
+
+## fa_documentos_fontes
+
+Base de informações: documentos, acordos e deliberações que a gestão escolheu para o assistente de redação consultar. Só a ligação, sem cópia.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `auditoria_registrar` → `registrar_auditoria`, `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `tipo` | text | não |  |  |  |  |
+| `documento_id` | uuid | sim |  |  |  |  |
+| `acordo_id` | uuid | sim |  |  |  |  |
+| `deliberacao_id` | uuid | sim |  |  |  |  |
+| `incluido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem incluiu na Base. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `acordo_id, emp_proprietaria_id` → acordo_coletivo; `deliberacao_id, emp_proprietaria_id` → reuniao_deliberacao; `documento_id, emp_proprietaria_id` → fa_documentos
+
+Únicas: `UNIQUE (acordo_id)`; `UNIQUE (deliberacao_id)`; `UNIQUE (documento_id)`
+
+Checks: `fa_documentos_fontes_tipo_check` `CHECK ((((tipo = ANY (ARRAY['estatuto'::text, 'regimento'::text, 'outro'::text])) AND (documento_id IS NOT NULL) AND (acordo_id IS NULL) AND (deliberacao_id IS NULL)) OR ((tipo = 'acordo'::text) AND (acordo_id IS NOT NULL) AND (documento_id IS NULL) AND (deliberacao_id IS NULL)) OR ((tipo = 'deliberacao'::text) AND (deliberacao_id IS NOT NULL) AND (documento_id IS NULL) AND (acordo_id IS NULL))))`
+
+Índices: `fa_documentos_fontes_acordo_uk`, `fa_documentos_fontes_deliberacao_uk`, `fa_documentos_fontes_documento_uk`, `fa_documentos_fontes_emp_idx`, `fa_documentos_fontes_pkey`
 
 ## fa_documentos_partes
 

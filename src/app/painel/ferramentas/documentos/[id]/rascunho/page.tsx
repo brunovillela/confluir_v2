@@ -125,6 +125,7 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
       {resumo && <ResumoMudanca resumo={resumo} />}
       <p className="text-muted-foreground text-sm">
         Se faltar um dado, escreva [PREENCHER: o que falta] no lugar. O envio para aprovação fica bloqueado enquanto houver um.
+        {!r.norteador && " O mesmo vale para [CONFERIR: ...], que marca uma lei ou norma sugerida pela IA até alguém confirmá-la."}
       </p>
 
       <EditorRascunho
@@ -139,6 +140,7 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
         departamentos={departamentos}
         marcados={marcados}
         partes={r.partes}
+        citacoes={r.citacoes}
         faltas={faltas}
         aprovador={a && a.bloqueio === undefined ? `Quem aprova: ${quem!.nomes.join(" ou ")} (${ROTULO_PAPEL[a.papel]}). ${a.motivo}.` : null}
         bloqueio={a?.bloqueio ?? null}

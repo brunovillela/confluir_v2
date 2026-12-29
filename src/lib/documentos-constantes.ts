@@ -186,6 +186,8 @@ export function impedimentosDoEnvio(r: { codigo: string | null; departamentos: s
     else {
       const n = (p.texto ?? "").match(/\[PREENCHER/gi)?.length ?? 0
       if (n > 0) faltas.push(`${p.titulo}: ${n === 1 ? "há um dado" : `há ${n} dados`} a preencher.`)
+      const c = (p.texto ?? "").match(/\[CONFERIR/gi)?.length ?? 0
+      if (c > 0) faltas.push(`${p.titulo}: ${c === 1 ? "há uma referência legal" : `há ${c} referências legais`} a conferir.`)
     }
   }
   if (r.partes.every((p) => p.omitida)) faltas.push("O documento precisa de pelo menos uma parte.")

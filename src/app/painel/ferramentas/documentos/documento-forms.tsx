@@ -44,7 +44,7 @@ async function enviarArquivo(dados: FormData): Promise<string | null> {
   return null
 }
 
-const comArquivo =
+export const comArquivo =
   (acao: (prev: EstadoForm, dados: FormData) => Promise<EstadoForm>) =>
   async (prev: EstadoForm, dados: FormData): Promise<EstadoForm> => {
     const erro = await enviarArquivo(dados)

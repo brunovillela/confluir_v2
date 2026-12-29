@@ -3,6 +3,7 @@ import "server-only"
 import type { SessaoPainel } from "@/lib/auth"
 import { nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { aprovadorDoVigente, departamentosDaPessoa, departamentosDasVersoes, esperaPor, revisoesAbertas } from "@/lib/db/documentos-acesso"
+import { citacoesDaRevisao, citacoesPelasChaves, type Citacao } from "@/lib/db/documentos-base"
 import {
   conferirProcedimento,
   criarFormulariosPadrao,
@@ -20,6 +21,7 @@ import {
   type TipoControlado,
 } from "@/lib/documentos-constantes"
 import { gestaoConfirmaNumero, nomeDoCargo, partesPelasRegras } from "@/lib/documentos-regras"
+import { leisConferidas, type AlcanceDasFontes } from "@/lib/documentos-base"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { normalizarCorpo } from "@/lib/oficio-formatacao"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -97,6 +99,8 @@ export type Revisao = {
   situacao: SituacaoVersao
   departamentos: OpcaoDepartamento[]
   partes: ParteRevisao[]
+  /** Em que cada parte se apoia. */
+  citacoes: Citacao[]
   elaboradoPor: string | null
   enviadoPor: string | null
   enviadoEm: string | null
@@ -125,6 +129,7 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
     { data: assinatura, error: erroAssinatura },
     deptos,
     resumo,
+    citacoes,
   ] = await Promise.all([
     admin
       .from("fa_documentos")
@@ -141,6 +146,7 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
     admin.from("fa_documentos_assinaturas").select("usuario_id, em_nome_de, cargo, created_at").eq("versao_id", versaoId).maybeSingle(),
     departamentosDasVersoes(admin, [versaoId]),
     rpc("fa_documento_hash", { p_versao: versaoId }),
+    citacoesDaRevisao(versaoId),
   ])
   if (erroPartes ?? erroDecisoes ?? erroAssinatura) throw erroPartes ?? erroDecisoes ?? erroAssinatura
   if (!d || d.controlado !== true) return null
@@ -181,6 +187,7 @@ export async function obterRevisao(versaoId: string): Promise<Revisao | null> {
       travada: p.travada === true,
       carimbo: String(p.updated_at),
     })),
+    citacoes,
     elaboradoPor: nome(v.elaborado_por),
     enviadoPor: nome(v.enviado_por),
     enviadoEm: texto(v.enviado_em),
@@ -491,31 +498,44 @@ export async function salvarCabecalho(
   return { erro }
 }
 
-/** Grava uma parte do rascunho, se ninguém a salvou depois de a pessoa abrir a tela. */
+export type EdicaoDaParte = {
+  texto: string
+  omitida: boolean
+  carimbo: string
+  /** O texto partiu de uma sugestão da IA. */
+  porIA: boolean
+  /** Referências já gravadas que continuam (as outras saem). */
+  manter: string[]
+  /** Chaves das fontes novas, como vieram na sugestão. */
+  fontes: string[]
+  /** Leis e normas que a pessoa conferiu. */
+  leis: string[]
+  alcance: AlcanceDasFontes
+}
+
+/** Grava uma parte do rascunho e as referências dela, se ninguém a salvou depois de a pessoa abrir a tela. */
 export async function salvarParte(
+  documentoId: string,
   versaoId: string,
   chave: string,
-  d: { texto: string; omitida: boolean; carimbo: string },
+  d: EdicaoDaParte,
   usuarioId: string
 ): Promise<{ erro?: string }> {
-  const admin = await createAdminClient()
-  const { data, error } = await admin
-    .from("fa_documentos_partes")
-    .update({
-      texto: normalizarCorpo(d.texto) || null,
-      omitida: d.omitida,
-      origem: "pessoa",
-      atualizado_por: usuarioId,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("emp_proprietaria_id", await tenantAtual())
-    .eq("versao_id", versaoId)
-    .eq("chave", chave)
-    .eq("travada", false)
-    .eq("updated_at", d.carimbo)
-    .select("id")
-  if (error) return { erro: mensagemErro(error) }
-  if ((data ?? []).length === 0) {
+  const { citacoes, erro: fonteFora } = d.omitida ? { citacoes: [] } : await citacoesPelasChaves(d.fontes, documentoId, d.alcance)
+  if (fonteFora) return { erro: fonteFora }
+  const { data, erro } = await rpc("fa_documento_salvar_parte", {
+    p_versao: versaoId,
+    p_usuario: usuarioId,
+    p_chave: chave,
+    p_texto: normalizarCorpo(d.texto),
+    p_omitida: d.omitida,
+    p_carimbo: d.carimbo,
+    p_ia: d.porIA,
+    p_manter: d.manter.filter((x) => UUID.test(x)),
+    p_novas: [...citacoes, ...leisConferidas(d.texto, d.leis).map((rotulo) => ({ tipo: "lei", rotulo }))],
+  })
+  if (erro) return { erro }
+  if (data !== true) {
     return { erro: "Outra pessoa salvou esta parte depois que você abriu a tela. Copie o seu texto, recarregue a página e junte os dois." }
   }
   return {}

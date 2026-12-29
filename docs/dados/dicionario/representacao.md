@@ -150,7 +150,7 @@ Acordo coletivo (ACT) ou convenção (CCT) cadastrado em Representação > Acord
 
 Checks: `acordo_coletivo_situacao_check` `CHECK ((situacao = ANY (ARRAY['em_negociacao'::text, 'vigente'::text, 'arquivado'::text])))`; `acordo_coletivo_tipo_check` `CHECK ((tipo = ANY (ARRAY['act'::text, 'cct'::text])))`
 
-Índices: `acordo_coletivo_pkey`, `idx_acordo_emp`, `idx_acordo_negociacao`, `idx_acordo_vigencia`
+Índices: `acordo_coletivo_id_emp_uidx`, `acordo_coletivo_pkey`, `idx_acordo_emp`, `idx_acordo_negociacao`, `idx_acordo_vigencia`
 
 ## acordo_comparacao_pares
 
@@ -2127,7 +2127,7 @@ Deliberação (decisão) de uma reunião registrada em ata: assunto, teor, vota�
 
 Checks: `reuniao_deliberacao_sigilo_check` `CHECK ((sigilo = ANY (ARRAY['livre'::text, 'reservado'::text, 'restrito'::text])))`; `reuniao_deliberacao_situacao_check` `CHECK ((situacao = ANY (ARRAY['a_cumprir'::text, 'em_execucao'::text, 'cumprida'::text, 'cancelada'::text])))`
 
-Índices: `reuniao_deliberacao_ata_idx`, `reuniao_deliberacao_emp_situacao_idx`, `reuniao_deliberacao_pkey`, `reuniao_deliberacao_responsavel_idx`
+Índices: `reuniao_deliberacao_ata_idx`, `reuniao_deliberacao_emp_situacao_idx`, `reuniao_deliberacao_id_emp_uidx`, `reuniao_deliberacao_pkey`, `reuniao_deliberacao_responsavel_idx`
 
 ## reuniao_deliberacao_eventos
 

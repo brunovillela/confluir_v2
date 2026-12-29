@@ -1,12 +1,12 @@
 "use client"
 
-import { useActionState, useId, useState } from "react"
-import { Check, Loader2, Save, Send } from "lucide-react"
+import { useActionState, useId, useRef, useState } from "react"
+import { Check, Loader2, Save, Send, X } from "lucide-react"
 
 import Link from "next/link"
 
 import { OficioCorpo } from "@/components/oficio-corpo"
-import { EditorOficio } from "@/components/editor-oficio"
+import { EditorOficio, type EditorOficioRef } from "@/components/editor-oficio"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,8 +18,11 @@ import { SelectNativo } from "@/components/ui/select-nativo"
 import { Textarea } from "@/components/ui/textarea"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import type { EstadoForm } from "@/lib/contas"
+import type { SugestaoDaParte } from "@/lib/db/documentos-assistente"
+import { confirmarReferencia, referenciasAConferir } from "@/lib/documentos-base"
 import { finalidadeTipo, rotuloTipo, TIPOS_REDIGIDOS, type TipoControlado } from "@/lib/documentos-constantes"
 
+import { AssistenteParte } from "./assistente-parte"
 import { confirmarNumeroAction, criarControladoAction, enviarRevisaoAction, salvarCabecalhoAction, salvarParteAction } from "./actions"
 
 type Opcao = { id: string; nome: string }
@@ -163,6 +166,7 @@ export function NovoControladoForm({
   )
 }
 
+type Citacao = { id: string; parte: string; rotulo: string; quem: string | null }
 type Parte = { chave: string; titulo: string; texto: string | null; omitida: boolean; travada: boolean; carimbo: string }
 
 /** Número do documento no código: quem pode trocá-lo e o código que resulta. */
@@ -181,6 +185,7 @@ export function EditorRascunho({
   quemAprova,
   regrasHref,
   partes,
+  citacoes,
   faltas,
   aprovador,
   bloqueio,
@@ -199,6 +204,7 @@ export function EditorRascunho({
   /** Procedimento norteador: a identificação e o texto travado vêm das regras. */
   regrasHref: string | null
   partes: Parte[]
+  citacoes: Citacao[]
   faltas: string[]
   aprovador: string | null
   bloqueio: string | null
@@ -249,7 +255,16 @@ export function EditorRascunho({
             </CardContent>
           </Card>
         ) : (
-          <ParteForm key={p.chave} {...ids} parte={p} numero={i + 1} alterada={alteradas.has(p.chave)} aoMudar={(a) => marcar(p.chave, a)} />
+          <ParteForm
+            key={p.chave}
+            {...ids}
+            parte={p}
+            citacoes={citacoes.filter((c) => c.parte === p.chave)}
+            numero={i + 1}
+            assistente={!regrasHref}
+            alterada={alteradas.has(p.chave)}
+            aoMudar={(a) => marcar(p.chave, a)}
+          />
         )
       )}
       <Card>
@@ -349,25 +364,70 @@ function ParteForm({
   documentoId,
   versaoId,
   parte,
+  citacoes,
   numero,
+  assistente,
   alterada,
   aoMudar,
 }: {
   documentoId: string
   versaoId: string
   parte: Parte
+  /** Em que o texto salvo se apoia. */
+  citacoes: Citacao[]
   numero: number
+  assistente: boolean
   alterada: boolean
   aoMudar: (alterada: boolean) => void
 }) {
-  const [estado, formAction, pendente] = useSalvar(salvarParteAction, aoMudar)
+  const editor = useRef<EditorOficioRef>(null)
+  const [retiradas, setRetiradas] = useState<ReadonlySet<string>>(new Set())
+  const [novas, setNovas] = useState<{ chave: string; rotulo: string }[]>([])
+  /** Leis e normas conferidas nesta edição, ainda não salvas. */
+  const [leis, setLeis] = useState<string[]>([])
+  const [porIA, setPorIA] = useState(false)
+  const [aConferir, setAConferir] = useState(() => referenciasAConferir(parte.texto))
+  const [estado, formAction, pendente] = useSalvar(salvarParteAction, (alterou) => {
+    aoMudar(alterou)
+    if (alterou) return
+    // As novas voltam do servidor, já como salvas.
+    setNovas([])
+    setLeis([])
+    setPorIA(false)
+  })
   const envio = useEnvioFormulario(formAction, estado, { manter: true })
   const [omitida, setOmitida] = useState(parte.omitida)
   const id = useId()
+  const mantidas = citacoes.filter((c) => !retiradas.has(c.id))
+
+  function escrever(corpo: string) {
+    editor.current?.definir(corpo)
+    setAConferir(referenciasAConferir(corpo))
+    aoMudar(true)
+  }
+  function usarSugestao(s: SugestaoDaParte, modo: "trocar" | "acrescentar") {
+    const atual = editor.current?.valor() ?? ""
+    escrever(modo === "acrescentar" && atual ? `${atual}\n${s.corpo}` : s.corpo)
+    setPorIA(true)
+    const rotulos = new Set(s.fontes.map((f) => f.rotulo))
+    // Texto trocado: as referências do anterior saem com ele.
+    if (modo === "trocar") setRetiradas(new Set(citacoes.filter((c) => !rotulos.has(c.rotulo)).map((c) => c.id)))
+    const ficam = new Set(modo === "trocar" ? citacoes.map((c) => c.rotulo) : mantidas.map((c) => c.rotulo))
+    const chegam = s.fontes.filter((f) => !ficam.has(f.rotulo))
+    setNovas((antes) => (modo === "trocar" ? chegam : [...antes, ...chegam.filter((f) => !antes.some((a) => a.chave === f.chave))]))
+  }
   return (
     <Card>
       <CardContent>
-        <form action={formAction} {...envio} onInput={() => aoMudar(true)} className="grid gap-3">
+        <form
+          action={formAction}
+          {...envio}
+          onInput={() => {
+            aoMudar(true)
+            setAConferir(referenciasAConferir(editor.current?.valor()))
+          }}
+          className="grid gap-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={id} className="font-semibold">
               {numero}. {parte.titulo}
@@ -397,8 +457,71 @@ function ParteForm({
             />
             Não se aplica a este documento
           </label>
-          <div hidden={omitida}>
-            <EditorOficio name="texto" valorInicial={parte.texto} rotuloId={id} />
+          {porIA && <input type="hidden" name="por_ia" value="1" />}
+          <div hidden={omitida} className="grid gap-3">
+            <EditorOficio ref={editor} name="texto" valorInicial={parte.texto} rotuloId={id} />
+            {aConferir.length > 0 && (
+              <div className="text-sm">
+                <p className="text-warning-fg">Leis e normas a conferir. Consulte a fonte oficial antes de confirmar:</p>
+                <ul className="mt-1 grid gap-1">
+                  {aConferir.map((r, i) => (
+                    <li key={`${i}-${r}`} className="flex flex-wrap items-center gap-2">
+                      {r}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          if (!editor.current) return
+                          escrever(confirmarReferencia(editor.current.valor(), i))
+                          setLeis((antes) => (antes.includes(r) ? antes : [...antes, r]))
+                        }}
+                      >
+                        <Check />
+                        Conferi
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {mantidas.length + novas.length + leis.length > 0 && (
+              <div className="text-sm">
+                <p className="font-medium">Fontes desta parte</p>
+                <ul className="mt-1 grid gap-1">
+                  {mantidas.map((c) => (
+                    <FonteDaParte
+                      key={c.id}
+                      campo="citacao"
+                      valor={c.id}
+                      rotulo={c.quem ? `${c.rotulo} (conferida por ${c.quem})` : c.rotulo}
+                      aoRetirar={() => {
+                        setRetiradas((a) => new Set(a).add(c.id))
+                        aoMudar(true)
+                      }}
+                    />
+                  ))}
+                  {novas.map((f) => (
+                    <FonteDaParte
+                      key={f.chave}
+                      campo="fonte"
+                      valor={f.chave}
+                      rotulo={f.rotulo}
+                      aoRetirar={() => setNovas((a) => a.filter((x) => x.chave !== f.chave))}
+                    />
+                  ))}
+                  {leis.map((l) => (
+                    <FonteDaParte
+                      key={l}
+                      campo="lei"
+                      valor={l}
+                      rotulo={`${l} (conferida por você)`}
+                      aoRetirar={() => setLeis((a) => a.filter((x) => x !== l))}
+                    />
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <div>
             <Button type="submit" size="sm" variant="outline" disabled={pendente}>
@@ -407,8 +530,31 @@ function ParteForm({
             </Button>
           </div>
         </form>
+        {assistente && !omitida && (
+          <div className="mt-3">
+            <AssistenteParte
+              documentoId={documentoId}
+              versaoId={versaoId}
+              chave={parte.chave}
+              texto={() => editor.current?.valor() ?? parte.texto ?? ""}
+              aoUsar={usarSugestao}
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
+  )
+}
+
+function FonteDaParte({ campo, valor, rotulo, aoRetirar }: { campo: "citacao" | "fonte" | "lei"; valor: string; rotulo: string; aoRetirar: () => void }) {
+  return (
+    <li className="text-muted-foreground flex items-center gap-1">
+      <input type="hidden" name={campo} value={valor} />
+      {rotulo}
+      <Button type="button" size="icon" variant="ghost" aria-label={`Retirar a fonte ${rotulo}`} onClick={aoRetirar}>
+        <X />
+      </Button>
+    </li>
   )
 }
 

@@ -122,6 +122,15 @@ export default async function LerRevisaoPage({ params }: { params: Promise<{ ver
                   ) : (
                     <OficioCorpo corpo={p.texto} className="text-sm" />
                   )}
+                  {!p.omitida && r.citacoes.some((c) => c.parte === p.chave) && (
+                    <p className="text-muted-foreground text-xs">
+                      Fontes:{" "}
+                      {r.citacoes
+                        .filter((c) => c.parte === p.chave)
+                        .map((c) => (c.quem ? `${c.rotulo} (conferida por ${c.quem})` : c.rotulo))
+                        .join("; ")}
+                    </p>
+                  )}
                   {mudou && (
                     <details className="rounded-md border p-3 text-sm">
                       <summary className="cursor-pointer font-medium">O que mudou em relação à revisão vigente</summary>
