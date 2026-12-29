@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink, Receipt, Users } from "lucide-react"
+import { ArrowLeft, ExternalLink, FolderOpen, History, Receipt, Users } from "lucide-react"
 
 import { CartaoEditavel } from "@/components/cartao-editavel"
 import { GrupoColapsavel } from "@/components/grupo-colapsavel"
@@ -19,11 +19,16 @@ import {
   totalReembolsado,
   urlComprovanteReembolso,
 } from "@/lib/db/juridico"
+import { hojeSP } from "@/lib/db/comum"
+import { listarFontesPagadoras } from "@/lib/db/fontes"
+import { acompanhamentoDoProcesso } from "@/lib/db/juridico-acompanhamento"
+import { digitosCnj } from "@/lib/djen"
 import { listarUsuariosAtivos } from "@/lib/db/veiculos"
 import { comPessoasAtuais } from "@/lib/db/opcoes-pessoas"
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formato"
 import { podeAcessar } from "@/lib/permissoes"
 
+import { BuscarPublicacoes, Documentos, EventoForm, LinhaDoTempo } from "../acompanhamento"
 import { EditarProcessoForm } from "../processo-forms"
 import {
   AvaliarReembolsoForm,
@@ -50,11 +55,13 @@ export default async function ProcessoPage({
   const { id } = await params
   const { salvo } = await searchParams
 
-  const [pr, ativos, fornecedores, reembolsos] = await Promise.all([
+  const [pr, ativos, fornecedores, reembolsos, acompanhamento, fontes] = await Promise.all([
     obterProcesso(id),
     listarUsuariosAtivos(),
     listarFornecedores(),
     listarReembolsosDoProcesso(id),
+    acompanhamentoDoProcesso(id),
+    listarFontesPagadoras(),
   ])
   if (!pr) notFound()
   // Responsável que saiu da lista continua selecionado (lib/db/opcoes-pessoas).
@@ -67,6 +74,14 @@ export default async function ProcessoPage({
     razao: f.nome_razao ?? null,
     bloqueado: f.bloqueado,
   }))
+
+  const empregadores = fontes.map((f) => ({ id: f.id, rotulo: rotuloEmpregador(f) }))
+  // Empregador que saiu da lista de fontes continua selecionado na edição.
+  if (pr.empregador_id && !empregadores.some((e) => e.id === pr.empregador_id)) {
+    empregadores.push({ id: pr.empregador_id, rotulo: pr.empregador ?? "(sem nome)" })
+  }
+  const numeroCnj = digitosCnj(pr.numero_processo) !== null
+  const buscaLigada = pr.acompanhar_publicacoes && !pr.finalizado
 
   const totalPago = totalReembolsado(reembolsos.linhas)
   const comprovantes = new Map(
@@ -119,6 +134,12 @@ export default async function ProcessoPage({
               rotulo="Data de abertura"
               valor={pr.data_abertura ? formatarData(pr.data_abertura) : "—"}
             />
+            <Dado rotulo="Empregador" valor={pr.empregador ?? "—"} />
+            <Dado rotulo="O que se discute" valor={pr.objeto ?? "—"} />
+            <Dado rotulo="Valor da causa" valor={pr.valor_causa == null ? "—" : formatarMoeda(pr.valor_causa)} />
+            <Dado rotulo="Valor obtido" valor={pr.valor_obtido == null ? "—" : formatarMoeda(pr.valor_obtido)} />
+            {pr.orgao_julgador && <Dado rotulo="Órgão julgador" valor={pr.orgao_julgador} />}
+            {pr.classe && <Dado rotulo="Classe" valor={pr.classe} />}
             <Dado rotulo="Área do direito" valor={pr.tipo ?? "—"} />
             <Dado rotulo="Natureza" valor={pr.coletivo ? "Coletivo" : "Individual"} />
             <Dado rotulo="Status" valor={pr.status_processo ?? "—"} />
@@ -189,6 +210,66 @@ export default async function ProcessoPage({
         </Card>
       </div>
 
+      <Card>
+        <CardContent className="grid gap-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <History className="text-muted-foreground size-4" />
+                Linha do tempo
+              </p>
+              <p className="text-muted-foreground mt-1 max-w-2xl text-xs">
+                {!numeroCnj
+                  ? "Este número não segue o padrão nacional (CNJ), então as publicações não são buscadas. Os registros da equipe funcionam normalmente."
+                  : `${buscaLigada ? "As publicações são buscadas todo dia no Diário de Justiça Eletrônico Nacional." : "A busca diária de publicações está desligada para este processo."} ${pr.publicacoes_consultadas_em ? `Última busca: ${formatarDataHora(pr.publicacoes_consultadas_em)}.` : "Ainda não houve busca."} Processos em segredo de justiça podem não aparecer.`}
+              </p>
+            </div>
+            {numeroCnj && acompanhamento.disponivel && <BuscarPublicacoes processoId={pr.id} />}
+          </div>
+
+          {pr.publicacoes_erro && (
+            <Alert variant="warning">
+              <AlertDescription>{pr.publicacoes_erro}</AlertDescription>
+            </Alert>
+          )}
+          {!acompanhamento.disponivel ? (
+            <Alert variant="warning">
+              <AlertDescription>
+                O acompanhamento ainda não está ativado nesta instalação. Avise o suporte do Confluir.
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <>
+              <GrupoColapsavel titulo="Incluir andamento, audiência ou prazo">
+                <EventoForm processoId={pr.id} />
+              </GrupoColapsavel>
+              {acompanhamento.publicacoes.length + acompanhamento.eventos.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Nada na linha do tempo ainda.</p>
+              ) : (
+                <LinhaDoTempo
+                  processoId={pr.id}
+                  publicacoes={acompanhamento.publicacoes}
+                  eventos={acompanhamento.eventos}
+                  hoje={hojeSP()}
+                />
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {acompanhamento.disponivel && (
+        <Card>
+          <CardContent className="grid gap-4">
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <FolderOpen className="text-muted-foreground size-4" />
+              Documentos
+            </p>
+            <Documentos processoId={pr.id} documentos={acompanhamento.documentos} />
+          </CardContent>
+        </Card>
+      )}
+
       <CartaoEditavel
         titulo="Editar processo"
         descricao="Atualize status, responsável, filiados e demais dados"
@@ -203,6 +284,7 @@ export default async function ProcessoPage({
           buscaFiliadoEndpoint="/painel/juridico/processos/busca-filiado"
           responsaveis={responsaveis.map((u) => ({ id: u.id, nome: u.nome }))}
           escritorios={escritorios}
+          empregadores={empregadores}
           inicial={{
             id: pr.id,
             numero_processo: pr.numero_processo,
@@ -215,6 +297,11 @@ export default async function ProcessoPage({
             observacoes: pr.observacoes,
             assessoria_id: pr.assessoria_id,
             responsavel_id: pr.responsavel_id,
+            empregador_id: pr.empregador_id,
+            objeto: pr.objeto,
+            valor_causa: pr.valor_causa,
+            valor_obtido: pr.valor_obtido,
+            acompanhar_publicacoes: pr.acompanhar_publicacoes,
             filiados: pr.filiados.map((f) => ({
               id: f.id,
               nome: f.nome,
@@ -326,6 +413,10 @@ export default async function ProcessoPage({
       </Card>
     </>
   )
+}
+
+function rotuloEmpregador(f: { nome_fantasia: string | null; nome_razao: string | null }): string {
+  return f.nome_fantasia ?? f.nome_razao ?? "(sem nome)"
 }
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {

@@ -23,7 +23,7 @@
 | P06 | [Representação, reuniões e agenda](#p06) | 9 | identificação, **sensível: filiação/posição sindical**, trabalhista | sim |
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
-| P09 | [Jurídico](#p09) | 4 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
+| P09 | [Jurídico](#p09) | 7 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
 | P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 65 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 40 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
@@ -396,9 +396,9 @@
 <a id="p09"></a>
 ## P09. Jurídico
 
-**Finalidade.** Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas.
+**Finalidade.** Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas. Inclui as publicações do Diário de Justiça Eletrônico Nacional, buscadas pelo número do processo, os andamentos, audiências e prazos anotados pela equipe e os documentos do processo.
 
-**Titulares.** Filiados e trabalhadores da base (inclusive não filiados nas homologações).
+**Titulares.** Filiados e trabalhadores da base (inclusive não filiados nas homologações); partes e advogados citados nas publicações.
 
 **Categorias de dados.** identificação; **sensível: filiação/posição sindical**; financeiro; trabalhista.
 
@@ -406,28 +406,31 @@
 
 - Art. 7º, VI e art. 11, II, d: exercício regular de direitos em processo judicial ou administrativo.
 
-**Compartilhamento com terceiros.** Escritórios e advogados contratados; Poder Judiciário.
+**Compartilhamento com terceiros.** Escritórios e advogados contratados; Poder Judiciário (a busca das publicações envia só o número do processo).
 
-**Suboperadores.** Supabase, Vercel, Sentry.
+**Suboperadores.** Supabase, Vercel, Sentry, Brevo / Resend, Telegram, OpenAI, CNJ (Diário de Justiça Eletrônico Nacional).
 
-**Transferência internacional.** Vercel: Funções em São Paulo (gru1); empresa e rede de borda nos EUA; Sentry: União Europeia (Alemanha). Mecanismo do art. 33: cláusulas contratuais (Resolução CD/ANPD 19/2024), a verificar na B2.
+**Transferência internacional.** Vercel: Funções em São Paulo (gru1); empresa e rede de borda nos EUA; Sentry: União Europeia (Alemanha); Brevo / Resend: Brevo: União Europeia (França); Resend: EUA; Telegram: Exterior; OpenAI: EUA. Mecanismo do art. 33: cláusulas contratuais (Resolução CD/ANPD 19/2024), a verificar na B2.
 
 **Retenção.** Fim do processo + 5 anos. Códigos RT17 em retencao.md (proposta a validar).
 
-**Medidas de segurança.** RLS por tenant.
+**Medidas de segurança.** RLS por tenant; arquivos em bucket privado, com link que expira. A explicação por IA só sai a pedido, com os nomes das partes e dos advogados trocados por códigos e sem CPF, CNPJ, OAB, e-mail e telefone; nome citado só no corpo do texto não é reconhecido. Avisos levam só o número do processo.
 
-<details><summary>Tabelas (4) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (7) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
 | [juridico_homologacoes](../dados/dicionario/juridico.md#juridico_homologacoes) | identificacao, sens. sindical, trabalhista | `data_demissao` (trabalhista), `motivo` (trabalhista), `parecer_url` (trabalhista), `trabalhador_nao_filiado` (identificacao), `filiado_id` (sens. sindical), `trabalhador_nome` (identificacao), `trabalhador_cpf` (identificacao), `observacoes` (trabalhista) |
-| [juridico_processos](../dados/dicionario/juridico.md#juridico_processos) | identificacao, sens. sindical | `numero_processo` (identificacao), `parte_assessorada` (identificacao), `partes_assessoradas` (identificacao), `outras_partes` (identificacao), `filiados_raw` (sens. sindical), `observacoes` (identificacao) |
+| [juridico_processo_documentos](../dados/dicionario/juridico.md#juridico_processo_documentos) | identificacao, trabalhista | `nome` (identificacao), `enviado_por` (identificacao) |
+| [juridico_processo_eventos](../dados/dicionario/juridico.md#juridico_processo_eventos) | trabalhista | `titulo` (identificacao), `descricao` (identificacao), `local` (nenhum), `concluido_por` (identificacao), `registrado_por` (identificacao) |
+| [juridico_processo_publicacoes](../dados/dicionario/juridico.md#juridico_processo_publicacoes) | identificacao, trabalhista | `texto` (identificacao), `partes` (identificacao), `advogados` (identificacao), `explicacao` (trabalhista) |
+| [juridico_processos](../dados/dicionario/juridico.md#juridico_processos) | identificacao, sens. sindical | `numero_processo` (identificacao), `parte_assessorada` (identificacao), `partes_assessoradas` (identificacao), `outras_partes` (identificacao), `filiados_raw` (sens. sindical), `observacoes` (identificacao), `empregador_id` (nenhum), `objeto` (trabalhista), `valor_causa` (financeiro), `valor_obtido` (financeiro), `orgao_julgador` (nenhum), `classe` (nenhum), `acompanhar_publicacoes` (nenhum), `publicacoes_tentativa_em` (nenhum), `publicacoes_consultadas_em` (nenhum), `publicacoes_erro` (nenhum) |
 | [juridico_processos_filiados](../dados/dicionario/juridico.md#juridico_processos_filiados) | sens. sindical | _pela existência do registro_ |
 | [juridico_reembolsos](../dados/dicionario/juridico.md#juridico_reembolsos) | financeiro | `valor` (financeiro), `descricao_despesa` (financeiro), `comprovante_despesa` (financeiro) |
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: filiados; trabalhadores não filiados; usuários do sistema.</sub>
+<sub>Titulares registrados no banco para estas tabelas: advogados dos processos; filiados; partes; partes dos processos; trabalhadores não filiados; usuários do sistema.</sub>
 
 <a id="p10"></a>
 ## P10. Pessoal: RH dos funcionários da entidade
@@ -973,14 +976,15 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 | Supabase | Banco de dados, autenticação e arquivos | Dados no Brasil (AWS São Paulo, sa-east-1); empresa nos EUA | P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
 | Vercel | Hospedagem da aplicação e execução das funções | Funções em São Paulo (gru1); empresa e rede de borda nos EUA | P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
 | Sentry | Registro de erros (CPF mascarado, sem corpo de requisição) | União Europeia (Alemanha) | P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
-| OpenAI | Recursos de IA: leitura de PDF/imagem e redação (store: false) | EUA | P01, P02, P05, P06, P07, P08, P10, P11, P12, P13, P14, P15, P16, P17 |
-| Brevo / Resend | Envio de e-mails transacionais | Brevo: União Europeia (França); Resend: EUA | P01, P02, P03, P04, P05, P07, P10, P11, P12, P13, P15, P16, P17 |
-| Telegram | Bot de avisos, aprovações e votação | Exterior | P05, P07, P10, P11, P14, P16 |
+| OpenAI | Recursos de IA: leitura de PDF/imagem e redação (store: false) | EUA | P01, P02, P05, P06, P07, P08, P09, P10, P11, P12, P13, P14, P15, P16, P17 |
+| Brevo / Resend | Envio de e-mails transacionais | Brevo: União Europeia (França); Resend: EUA | P01, P02, P03, P04, P05, P07, P09, P10, P11, P12, P13, P15, P16, P17 |
+| Telegram | Bot de avisos, aprovações e votação | Exterior | P05, P07, P09, P10, P11, P14, P16 |
 | Cloudflare Turnstile | Verificação anti-robô nos formulários de acesso | EUA (rede global) | P04, P05, P16 |
 | Serviços de push dos navegadores (Google, Apple, Mozilla) | Entrega de notificações push | EUA | P03, P15 |
 | Bubble (sistema legado) | Sistema anterior; ainda grava hospedagem/portal/anuênio até o desligamento | EUA | P01, P10, P13 |
+| CNJ (Diário de Justiça Eletrônico Nacional) | Fonte pública das publicações dos processos; recebe só o número do processo | Brasil | P09 |
 | gov.br / ITI (ICP-Brasil) | Assinatura e validação de documentos | Brasil | P01, P07, P11 |
 
 ---
 
-Cobertura: 343 de 343 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 346 de 346 tabelas com dado pessoal atribuídas a 17 processos.

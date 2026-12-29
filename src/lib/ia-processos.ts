@@ -24,6 +24,7 @@ export const MODULOS_IA: ModuloIA[] = [
   { slug: "financeiro", titulo: "Financeiro" },
   { slug: "pessoal", titulo: "Pessoal" },
   { slug: "saude", titulo: "Saúde" },
+  { slug: "juridico", titulo: "Jurídico" },
   { slug: "veiculos", titulo: "Veículos" },
   { slug: "institucional", titulo: "Institucional" },
   { slug: "ferramentas", titulo: "Ferramentas" },
@@ -91,6 +92,7 @@ export const PROCESSOS_IA: ProcessoIA[] = [
   { chave: "pessoal.sst", titulo: "Atribuições e SST", modulo: "pessoal", minutos: 60, semIA: "Redigir atribuições e riscos do cargo" },
   { chave: "pessoal.plano_saude_fatura", titulo: "Leitura da fatura do plano de saúde", modulo: "pessoal", minutos: 45, semIA: "Conferir a fatura do plano linha a linha" },
   // Saúde
+  { chave: "juridico.publicacao_explicacao", titulo: "Explicação de publicação judicial em linguagem simples", modulo: "juridico", minutos: 15, semIA: "Ler a publicação e perguntar ao advogado o que ela significa" },
   { chave: "saude.cat_leitura", titulo: "Leitura de CAT em PDF", modulo: "saude", minutos: 10, semIA: "Digitar os dados da CAT" },
   // Veículos
   { chave: "veiculos.abastecimento", titulo: "Leitura do cupom de abastecimento", modulo: "veiculos", simples: true, minutos: 3, semIA: "Digitar os dados do cupom de abastecimento" },

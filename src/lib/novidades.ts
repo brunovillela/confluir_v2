@@ -80,6 +80,9 @@ export const NOVIDADES: Novidade[] = [
       { modulo: "Ferramentas", texto: "Documentos → Enviar vários: guarde até 50 PDFs de uma vez. A IA lê cada um e sugere título, categoria e vigência; você confere antes de guardar. A renovação de um documento que já existe pode entrar como versão nova dele." },
       { modulo: "Ferramentas", texto: "Documentos → Guarda e descarte: cada categoria pode ter um prazo de guarda para as versões antigas e os documentos arquivados. Vencido o prazo, quem cuida da área decide se o arquivo é apagado, e fica um termo com a lista, o motivo e quem autorizou. Sem prazo definido, nada vence." },
       { modulo: "Jurídico", texto: "Homologações: os registros vindos do sistema anterior voltaram a mostrar o nome do trabalhador não-filiado e o empregador, que estavam em branco. A busca e a exportação também passam a encontrá-los." },
+      { modulo: "Jurídico", texto: "Processos: as publicações do Diário de Justiça Eletrônico Nacional são buscadas todo dia pelo número do processo, e o responsável é avisado quando sai uma nova. A IA pode explicar cada uma em linguagem simples; a conferência é do advogado." },
+      { modulo: "Jurídico", texto: "Processos: cada um tem agora uma linha do tempo com publicações, andamentos, audiências e prazos, e um lugar para os documentos. Audiências e prazos entram no resumo diário de vencimentos. A data do prazo é a que a equipe informar: o sistema não calcula prazo processual." },
+      { modulo: "Jurídico", texto: "Processos: o cadastro ganhou empregador envolvido, o que se discute, valor da causa e valor obtido, também na busca e na exportação." },
     ],
   },
   {

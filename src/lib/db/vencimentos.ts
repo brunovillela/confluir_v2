@@ -669,6 +669,36 @@ async function cipa(f: Fonte): Promise<ItemVencimento[]> {
     .filter((i): i is ItemVencimento => i !== null)
 }
 
+/** Audiências (7 dias) e prazos (7 dias ou já vencidos) dos processos, ainda em aberto. */
+async function processosJuridicos(f: Fonte): Promise<ItemVencimento[]> {
+  const { data, error } = await f.svc
+    .from("juridico_processo_eventos")
+    .select("processo_id, tipo, data")
+    .eq("emp_proprietaria_id", f.tenantId)
+    .is("concluido_em", null)
+    .or(`tipo.eq.prazo,and(tipo.eq.audiencia,data.gte.${f.hoje})`)
+    .lte("data", somarDias(f.hoje, 7))
+    .order("data")
+    .limit(50)
+  if (error) throw error
+  // Sem o título: é texto livre e pode citar pessoas, e o resumo vai por e-mail e Telegram.
+  const ids = [...new Set((data ?? []).map((e) => String(e.processo_id)))]
+  const { data: procs } = ids.length
+    ? await f.svc.from("juridico_processos").select("id, numero_processo").eq("emp_proprietaria_id", f.tenantId).in("id", ids)
+    : { data: [] }
+  const numero = new Map((procs ?? []).map((p) => [String(p.id), texto(p.numero_processo)]))
+  return (data ?? [])
+    .map((e) =>
+      item(
+        `${e.tipo === "audiencia" ? "Audiência" : "Prazo"} no processo ${numero.get(String(e.processo_id)) ?? "sem número"}`,
+        e.data,
+        `/painel/juridico/processos/${e.processo_id}`,
+        f.hoje
+      )
+    )
+    .filter((i): i is ItemVencimento => i !== null)
+}
+
 /**
  * Documentos da entidade (Ferramentas → Documentos: alvarás, certidões,
  * estatuto): a versão VIGENTE de cada um, com fim de vigência nos próximos 60
@@ -756,6 +786,7 @@ export async function vencimentosDoTenant(tenantId: string): Promise<GrupoVencim
     { chave: "convenios", titulo: "Convênios", permissao: { chave: "filiacao_convenios", alternativas: ["filiacao_gestao"] }, itens: await seguro(() => convenios(f)) },
     { chave: "documentos", titulo: "Documentos da entidade (vigência)", permissao: { chave: "ferramentas_documentos", alternativas: ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"] }, itens: await seguro(() => documentos(f)) },
     { chave: "documentos_revisao", titulo: "Documentos controlados a revisar", permissao: { chave: "ferramentas_documentos_edicao", alternativas: ["ferramentas_documentos_gestao"] }, itens: await seguro(() => documentosParaRevisar(f)) },
+    { chave: "juridico", titulo: "Jurídico: audiências e prazos", permissao: { chave: "juridico_geral", alternativas: ["juridico_gestao"] }, itens: await seguro(() => processosJuridicos(f)) },
     { chave: "cipa", titulo: "Reuniões da CIPA", permissao: { chave: "saude_cat", alternativas: ["saude_atendimento", "saude_gestao"] }, itens: await seguro(() => cipa(f)) },
   ]
   return grupos.filter((g) => g.itens.length > 0)

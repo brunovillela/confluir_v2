@@ -1,6 +1,8 @@
 Os **processos** são o cadastro das ações judiciais que o sindicato acompanha:
-número, área, status, partes, filiados envolvidos, responsável e escritório. Não
-há andamentos nem prazos; o foco é saber o que existe e em que pé está.
+número, área, status, partes, filiados envolvidos, empregador, responsável e
+escritório. Cada processo tem uma linha do tempo, com as publicações do Diário
+de Justiça, os andamentos, as audiências e os prazos, e um lugar para os
+documentos.
 
 <RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
 
@@ -18,8 +20,9 @@ já filtrada.
   reembolsos do processo.
 - **O responsável precisa ter conta no sistema.** A lista **Responsável pelo
   acompanhamento** mostra as pessoas com conta ativa.
-- **Busque o número antes de cadastrar.** O sistema não avisa se o número já
-  existe.
+- **Tenha o número completo, com 20 dígitos.** É por ele que o sistema busca as
+  publicações. Processo antigo ou administrativo, com outro formato, pode ser
+  cadastrado, mas sem essa busca.
 
 ## Cadastrar um processo
 
@@ -29,7 +32,8 @@ já filtrada.
   </Passo>
   <Passo titulo="Dados da ação">
     Preencha **Número do processo** (o único campo obrigatório), **Data de
-    abertura**, **Área do direito**, **Status** e **Natureza**.
+    abertura**, **Área do direito**, **Status**, **Natureza**, **Empregador
+    envolvido**, **O que se discute** e os valores.
   </Passo>
   <Passo titulo="Responsáveis">
     Escolha o **Responsável pelo acompanhamento**, da equipe. Em **Escritório
@@ -48,13 +52,18 @@ já filtrada.
 </PassoAPasso>
 
 Depois de salvar, a tela abre a página do processo com a mensagem "Processo
-salvo com sucesso.".
+salvo com sucesso.". Se o número for do padrão nacional, as publicações que já
+saíram vêm junto.
 
 ### Os campos
 
 | Campo | Obrigatório | O que preencher |
 |---|---|---|
-| **Número do processo** | Sim | O número da ação, de preferência no formato do tribunal (0000000-00.0000.0.00.0000). O sistema não confere o formato, mas recusa um número já cadastrado em outro processo |
+| **Número do processo** | Sim | O número da ação, no formato do tribunal (0000000-00.0000.0.00.0000), com ou sem os pontos. O sistema confere o dígito verificador e recusa um número já cadastrado em outro processo. Trocar o número apaga as publicações do número anterior |
+| **Buscar todo dia as publicações…** | Já vem marcado | Desmarque para parar a busca diária deste processo. Processo finalizado não é buscado |
+| **Empregador envolvido** | Não | A empresa ligada à ação, da lista de fontes pagadoras |
+| **O que se discute** | Não | Em poucas palavras: horas extras, periculosidade, verbas rescisórias |
+| **Valor da causa** e **Valor obtido** | Não | Em reais. O obtido é o do acordo ou da decisão |
 | **Data de abertura** | Não | Data em que a ação começou |
 | **Área do direito** | Não | Trabalhista, Cível, Previdenciário, Criminal, Administrativo, Tributário ou Outro. Sem escolha, fica **Não informada** |
 | **Status** | Não | Ver a tabela de status abaixo. Sem escolha, fica **Não informado** |
@@ -93,12 +102,45 @@ Clique no número, na lista. A página mostra:
   Responsável, Escritório responsável, Parte assessorada, Parte(s)
   contrária(s) e Observações;
 - **Filiados envolvidos**, com link para a ficha de cada um;
+- **Linha do tempo** e **Documentos** (ver abaixo);
 - **Editar processo**, com o lápis;
 - **Reembolsos ao escritório**, com as despesas lançadas, o **Total aprovado**
   e o botão **Registrar despesa** (ver
   [Reembolsos](/painel/ajuda/juridico/reembolsos)).
 
 <Print src="juridico/processos.png" alt="Detalhe de um processo com número, tipo, partes, status, filiados vinculados e o escritório responsável." legenda="Registro de um processo judicial." />
+
+## A linha do tempo
+
+Reúne, da data mais recente para a mais antiga, as **publicações** e o que a
+equipe anota.
+
+**Publicações.** O sistema consulta todo dia o Diário de Justiça Eletrônico
+Nacional e avisa o **Responsável pelo acompanhamento** quando sai algo novo. Sem
+responsável com acesso ao Jurídico, o aviso vai para quem cuida do módulo.
+**Buscar publicações agora** consulta na hora. Em cada publicação:
+
+- **Ler a publicação** abre o texto, os destinatários e os advogados;
+- **Abrir no tribunal** leva ao documento, quando há link;
+- **Explicar em linguagem simples** pede à IA um resumo para quem não é
+  advogado. Pode errar: confira com o advogado antes de decidir;
+- **Anotar prazo ou audiência desta publicação** cria o registro já ligado a ela.
+
+A data mostrada é a da disponibilização no diário. Processos em segredo de
+justiça e tribunais que não publicam no diário nacional podem não aparecer: a
+busca ajuda, mas não substitui o acompanhamento do advogado.
+
+**Andamentos, audiências e prazos.** Em **Incluir andamento, audiência ou
+prazo**, escolha o tipo, a data e diga do que se trata. Audiências e prazos
+entram no resumo diário de vencimentos a partir de sete dias antes; o prazo
+continua lá até alguém clicar em **Concluir**. **O sistema não calcula prazo
+processual:** a data é a que o advogado informar.
+
+**Documentos.** Guarde petições, sentenças e acordos em PDF ou imagem, até 4 MB
+cada. **Excluir** apaga o arquivo.
+
+No alto da lista de processos aparecem as audiências e os prazos em aberto dos
+próximos 30 dias, com os vencidos, e as publicações dos últimos 7 dias.
 
 ## Atualizar um processo
 
@@ -124,21 +166,22 @@ administra o sistema.
 
 | Filtro | Opções |
 |---|---|
-| Busca | Número, nome de filiado, parte (assessorada ou contrária) ou responsável |
+| Busca | Número, nome de filiado, parte (assessorada ou contrária), empregador, o que se discute ou responsável |
 | Área | **Todas as áreas** ou uma das sete áreas |
 | Status | **Todos os status** ou um dos sete status |
 | Andamento | **Todos os processos**, **Em andamento** ou **Finalizados** |
 | Natureza | **Individuais e coletivos**, **Somente individuais** ou **Somente coletivos** |
 
 Clique em **Filtrar** para aplicar e em **Limpar** para voltar à lista
-completa. A lista mostra 30 por página, com as colunas Número, Data de
-abertura, Área, Natureza, Filiados, Responsável e Status. Clique no título de
+completa. A lista mostra 30 por página, com as colunas Número (e, abaixo
+dele, o empregador), Data de abertura, Área, Natureza, Filiados, Responsável e Status. Clique no título de
 Número, Data, Área ou Status para ordenar.
 
 **Exportar CSV** baixa um arquivo que abre direto no Excel, com os filtros da
 tela. As colunas são: Número, Data de abertura, Área, Natureza, Status,
 Situação (Finalizado ou Em andamento), Responsável, Filiados envolvidos,
-Parte assessorada, Parte(s) contrária(s) e Observações. Quando há vários
+Parte assessorada, Parte(s) contrária(s), Observações, Empregador, O que se
+discute, Valor da causa, Valor obtido e Órgão julgador. Quando há vários
 filiados ou partes, eles vêm na mesma célula, separados por "|". O escritório
 não vai no arquivo. A exportação fica registrada na
 [Auditoria](/painel/ajuda/gestao/auditoria).
@@ -157,11 +200,13 @@ não vai no arquivo. A exportação fica registrada na
 - **"Um filiado não aparece ligado ao processo."** Adicione-o em **Filiados
   envolvidos**, no lápis de **Editar processo**. Digitar o nome não basta:
   clique na sugestão.
+- **"Confira o número do processo: o dígito verificador não bate."** Algum
+  dígito foi trocado. Copie o número do site do tribunal.
 - **"Já existe um processo com o número …"** Outro processo já tem esse
-  número, escrito igual. Abra-o pela lista em vez de cadastrar outro. Números
-  escritos de outro jeito (com ou sem pontos) não são reconhecidos como iguais;
-  se mesmo assim houver dois cadastros, peça a exclusão do que sobrou a quem
-  administra o sistema.
+  número. Abra-o pela lista em vez de cadastrar outro.
+- **"O Diário de Justiça não respondeu."** O serviço do tribunal está fora ou
+  limitou as consultas. O sistema tenta de novo no dia seguinte, ou use
+  **Buscar publicações agora** mais tarde.
 
 <VejaTambem
   links={[

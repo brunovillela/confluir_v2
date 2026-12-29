@@ -1,5 +1,6 @@
 import "server-only"
 import { marcarSubstituida, ordemSegueCancelada, registrarEvento, SITUACAO_CANCELADA } from "@/lib/db/ordens-ciclo"
+import { descartarPublicacoes } from "@/lib/db/juridico-acompanhamento"
 import { inserirOrdemVerificada } from "@/lib/db/ordens-verificacao"
 import { avisarQuemPode, depoisDaResposta } from "@/lib/db/avisos"
 import { esquemaAusente } from "@/lib/db/comum"
@@ -488,7 +489,9 @@ const AVISO_SQL_PROCESSOS =
 const COLUNAS_PROCESSO =
   "id, numero_processo, tipo, coletivo, status_processo, finalizado, " +
   "data_abertura, parte_assessorada, outras_partes, observacoes, " +
-  "assessoria_id, responsavel_id, registrado_por_id, created_at, updated_at"
+  "assessoria_id, responsavel_id, registrado_por_id, created_at, updated_at, " +
+  "empregador_id, objeto, valor_causa, valor_obtido, orgao_julgador, classe, " +
+  "acompanhar_publicacoes, publicacoes_consultadas_em, publicacoes_erro"
 
 type LinhaProcessoBanco = {
   id: string
@@ -506,6 +509,17 @@ type LinhaProcessoBanco = {
   registrado_por_id: string | null
   created_at: string | null
   updated_at: string | null
+  /** Empregador envolvido na ação (empresa). */
+  empregador_id: string | null
+  objeto: string | null
+  valor_causa: number | null
+  valor_obtido: number | null
+  /** Da publicação mais recente no DJEN (lib/db/juridico-acompanhamento.ts). */
+  orgao_julgador: string | null
+  classe: string | null
+  acompanhar_publicacoes: boolean
+  publicacoes_consultadas_em: string | null
+  publicacoes_erro: string | null
 }
 
 export type FiliadoDoProcesso = { id: string; nome: string | null; cpf: string | null }
@@ -517,6 +531,8 @@ export type Processo = LinhaProcessoBanco & {
   registradoPor: string | null
   /** Nome do escritório responsável (empresa referida por assessoria_id). */
   escritorio: string | null
+  /** Nome do empregador (empresa referida por empregador_id). */
+  empregador: string | null
   filiados: FiliadoDoProcesso[]
 }
 
@@ -627,7 +643,7 @@ async function enriquecerProcessos(
     ),
     nomesDeEmpresas([
       ...new Set(
-        linhas.map((l) => l.assessoria_id).filter((v): v is string => !!v)
+        linhas.flatMap((l) => [l.assessoria_id, l.empregador_id]).filter((v): v is string => !!v)
       ),
     ]),
     filiadosPorProcesso(linhas.map((l) => l.id)),
@@ -640,6 +656,7 @@ async function enriquecerProcessos(
       ? (usuarios.get(l.registrado_por_id) ?? null)
       : null,
     escritorio: l.assessoria_id ? (escritorios.get(l.assessoria_id) ?? null) : null,
+    empregador: l.empregador_id ? (escritorios.get(l.empregador_id) ?? null) : null,
     filiados: filiados.get(l.id) ?? [],
   }))
 }
@@ -783,6 +800,11 @@ export type DadosProcesso = {
   observacoes: string | null
   assessoria_id: string | null
   responsavel_id: string | null
+  empregador_id: string | null
+  objeto: string | null
+  valor_causa: number | null
+  valor_obtido: number | null
+  acompanhar_publicacoes: boolean
   filiadoIds: string[]
 }
 
@@ -799,6 +821,11 @@ function camposProcesso(dados: DadosProcesso) {
     observacoes: dados.observacoes,
     assessoria_id: dados.assessoria_id,
     responsavel_id: dados.responsavel_id,
+    empregador_id: dados.empregador_id,
+    objeto: dados.objeto,
+    valor_causa: dados.valor_causa,
+    valor_obtido: dados.valor_obtido,
+    acompanhar_publicacoes: dados.acompanhar_publicacoes,
   }
 }
 
@@ -873,6 +900,12 @@ export async function atualizarProcesso(
   const repetido = await numeroProcessoRepetido(dados.numero_processo, id)
   if (repetido) return { erro: repetido }
   const admin = await createAdminClient()
+  const { data: antes } = await admin
+    .from("juridico_processos")
+    .select("numero_processo")
+    .eq("id", id)
+    .eq("emp_proprietaria_id", await tenantAtual())
+    .maybeSingle()
   // Escopo por tenant + confirma que a linha é deste tenant ANTES de mexer na
   // junção (juridico_processos_filiados é escopada pelo processo, não por emp).
   const { data: alteradas, error } = await admin
@@ -885,6 +918,12 @@ export async function atualizarProcesso(
     return { erro: esquemaAusente(error) ? AVISO_SQL_PROCESSOS : mensagemErro(error) }
   }
   if ((alteradas ?? []).length === 0) return { erro: "Processo não encontrado." }
+  // Só a pontuação mudou (máscara do CNJ): continua sendo o mesmo processo.
+  const nucleo = (n: string | null | undefined) => (n ?? "").replace(/[^\p{L}\d]/gu, "").toLowerCase()
+  if (nucleo(antes?.numero_processo) !== nucleo(dados.numero_processo)) {
+    const { erro } = await descartarPublicacoes(id)
+    if (erro) return { erro }
+  }
   return gravarFiliadosDoProcesso(id, dados.filiadoIds, { numero: dados.numero_processo, usuarioId })
 }
 

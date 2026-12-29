@@ -17,6 +17,7 @@ O Confluir é **operador** dos dados de cada entidade (controladora). Os serviç
 | **Cloudflare Turnstile** | IP e sinais do navegador nos formulários de acesso | EUA (rede global) | Sim | Confirmar DPA |
 | **Serviços de push** (Google, Apple, Mozilla) | Endereço da assinatura e mensagem **cifrada** | EUA | Só metadados | Não exige ação |
 | **Bubble** (legado) | Histórico anterior à migração; ainda grava hospedagem, portal e anuênio | EUA | Sim | **Desligar e eliminar** |
+| **CNJ** (Diário de Justiça Eletrônico Nacional) | Só o número do processo, para devolver as publicações, que são públicas | Brasil | Não | Não exige ação |
 | **gov.br / ITI** | O próprio titular assina o PDF no assinador do governo | Brasil | Não | Não exige ação |
 
 ## Detalhes por suboperador
@@ -42,6 +43,7 @@ O Confluir é **operador** dos dados de cada entidade (controladora). Os serviç
   - Redação: ofícios, atas, comunicados, aniversariantes, resumos, termos.
   - Documentos controlados: texto do rascunho e trechos das fontes que a entidade escolheu (estatuto, regimentos, acordos coletivos, deliberações livres e documentos em vigor), e páginas digitalizadas dessas fontes. Documento restrito, deliberação reservada ou restrita e pauta ou proposta de negociação não são enviados como fonte.
   - Frota: cupons de abastecimento.
+  - Jurídico: publicação judicial, só quando alguém pede a explicação. Nomes das partes e dos advogados vão trocados por códigos, sem CPF, CNPJ, OAB, e-mail e telefone; nome citado só no corpo do texto não é reconhecido.
   - Mensagens ao bot do Telegram.
 - **Onde:** EUA.
 - **Contrato:** DPA em <https://openai.com/policies/data-processing-addendum>. Pela política da API, os dados não treinam modelos por padrão. `store: false` impede guardar a resposta, mas a OpenAI pode reter entradas e saídas **por até 30 dias para monitorar abuso**, salvo com **retenção zero** (*Zero Data Retention*), que é aprovada por solicitação.

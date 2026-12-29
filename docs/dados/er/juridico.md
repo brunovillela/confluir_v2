@@ -18,12 +18,32 @@ erDiagram
     uuid sindicato_id FK
     uuid registrado_por_id FK
   }
+  juridico_processo_documentos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid processo_id FK
+    uuid enviado_por FK
+  }
+  juridico_processo_eventos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid processo_id FK
+    uuid publicacao_id FK
+    uuid concluido_por FK
+    uuid registrado_por FK
+  }
+  juridico_processo_publicacoes {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid processo_id FK
+  }
   juridico_processos {
     uuid id PK
     uuid assessoria_id FK
     uuid emp_proprietaria_id FK
     uuid responsavel_id FK
     uuid registrado_por_id FK
+    uuid empregador_id FK
   }
   juridico_processos_filiados {
     uuid processo_id PK,FK
@@ -42,7 +62,15 @@ erDiagram
   juridico_homologacoes }o--o| empresa : "sindicato_id"
   juridico_homologacoes }o--o| filiacoes : "filiado_id"
   juridico_homologacoes }o--o| usuarios : "registrado_por_id"
+  juridico_processo_documentos }o--o| usuarios : "enviado_por"
+  juridico_processo_documentos }o--|| juridico_processos : "processo_id,emp_proprietaria_id"
+  juridico_processo_eventos }o--o| juridico_processo_publicacoes : "publicacao_id"
+  juridico_processo_eventos }o--o| usuarios : "concluido_por"
+  juridico_processo_eventos }o--o| usuarios : "registrado_por"
+  juridico_processo_eventos }o--|| juridico_processos : "processo_id,emp_proprietaria_id"
+  juridico_processo_publicacoes }o--|| juridico_processos : "processo_id,emp_proprietaria_id"
   juridico_processos }o--o| empresa : "assessoria_id"
+  juridico_processos }o--o| empresa : "empregador_id"
   juridico_processos }o--o| usuarios : "registrado_por_id"
   juridico_processos }o--o| usuarios : "responsavel_id"
   juridico_processos_filiados }o--|| filiacoes : "filiado_id"

@@ -17,6 +17,7 @@ export const SUBOPERADORES = {
   cloudflare: { nome: "Cloudflare Turnstile", papel: "Verificação anti-robô nos formulários de acesso", local: "EUA (rede global)" },
   push: { nome: "Serviços de push dos navegadores (Google, Apple, Mozilla)", papel: "Entrega de notificações push", local: "EUA" },
   bubble: { nome: "Bubble (sistema legado)", papel: "Sistema anterior; ainda grava hospedagem/portal/anuênio até o desligamento", local: "EUA" },
+  cnj: { nome: "CNJ (Diário de Justiça Eletrônico Nacional)", papel: "Fonte pública das publicações dos processos; recebe só o número do processo", local: "Brasil" },
   govbr: { nome: "gov.br / ITI (ICP-Brasil)", papel: "Assinatura e validação de documentos", local: "Brasil" },
 }
 
@@ -143,13 +144,13 @@ export const PROCESSOS = [
     id: "P09",
     nome: "Jurídico",
     tabelas: /^juridico_/,
-    finalidade: "Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas.",
-    titulares: "Filiados e trabalhadores da base (inclusive não filiados nas homologações)",
+    finalidade: "Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas. Inclui as publicações do Diário de Justiça Eletrônico Nacional, buscadas pelo número do processo, os andamentos, audiências e prazos anotados pela equipe e os documentos do processo.",
+    titulares: "Filiados e trabalhadores da base (inclusive não filiados nas homologações); partes e advogados citados nas publicações",
     baseLegal: ["Art. 7º, VI e art. 11, II, d: exercício regular de direitos em processo judicial ou administrativo."],
-    compartilhamento: "Escritórios e advogados contratados; Poder Judiciário.",
-    suboperadores: BASE,
+    compartilhamento: "Escritórios e advogados contratados; Poder Judiciário (a busca das publicações envia só o número do processo).",
+    suboperadores: [...BASE, "email", "telegram", "openai", "cnj"],
     retencao: "Fim do processo + 5 anos. Códigos RT17 em retencao.md (proposta a validar).",
-    seguranca: "RLS por tenant.",
+    seguranca: "RLS por tenant; arquivos em bucket privado, com link que expira. A explicação por IA só sai a pedido, com os nomes das partes e dos advogados trocados por códigos e sem CPF, CNPJ, OAB, e-mail e telefone; nome citado só no corpo do texto não é reconhecido. Avisos levam só o número do processo.",
   },
   {
     id: "P10",

@@ -30,6 +30,8 @@ import { requirePermissao } from "@/lib/auth"
 import { listarFornecedores } from "@/lib/db/compras"
 import { fotosDosUsuarios } from "@/lib/db/fotos-usuarios"
 import { listarProcessos, type FiltrosProcesso } from "@/lib/db/juridico"
+import { listarFontesPagadoras } from "@/lib/db/fontes"
+import { resumoAcompanhamento } from "@/lib/db/juridico-acompanhamento"
 import { listarUsuariosAtivos } from "@/lib/db/veiculos"
 import { formatarData } from "@/lib/formato"
 import { lerPaginacao } from "@/lib/paginacao"
@@ -41,6 +43,7 @@ import {
   lerDirecao,
   lerOrdemProcesso,
   ORDENS_PROCESSO,
+  ROTULO_TIPO_EVENTO,
   STATUS_PROCESSO,
   statusProcessoValido,
   TIPOS_PROCESSO,
@@ -89,12 +92,14 @@ export default async function ProcessosPage({
     filiadoId: p.filiado ?? "",
   }
 
-  const [{ linhas, total, totalPaginas, pagina: paginaAtual, disponivel }, responsaveis, fornecedores] =
+  const [{ linhas, total, totalPaginas, pagina: paginaAtual, disponivel }, responsaveis, fornecedores, fontes, resumo] =
     await Promise.all([
       // Busca, ordenação e paginação no banco: a lista não para em 1.000.
       listarProcessos({ filtros, ordem, dir: direcao, pagina: { pagina, porPagina } }),
       listarUsuariosAtivos(),
       listarFornecedores(),
+      listarFontesPagadoras(),
+      resumoAcompanhamento(),
     ])
   const escritorios = fornecedores.map((f) => ({
     id: f.id,
@@ -174,8 +179,58 @@ export default async function ProcessosPage({
           buscaFiliadoEndpoint="/painel/juridico/processos/busca-filiado"
           responsaveis={responsaveis.map((u) => ({ id: u.id, nome: u.nome }))}
           escritorios={escritorios}
+          empregadores={fontes.map((f) => ({ id: f.id, rotulo: f.nome_fantasia ?? f.nome_razao ?? "(sem nome)" }))}
         />
       </GrupoColapsavel>
+
+      {resumo.compromissos.length + resumo.publicacoes.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardContent className="grid content-start gap-3">
+              <p className="text-sm font-medium">Audiências e prazos (30 dias)</p>
+              {resumo.compromissos.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Nenhum em aberto.</p>
+              ) : (
+                <ul className="grid gap-2">
+                  {resumo.compromissos.map((c) => (
+                    <li key={c.id} className="text-sm">
+                      <Link href={`/painel/juridico/processos/${c.processoId}`} className="font-medium hover:underline">
+                        {c.titulo}
+                      </Link>
+                      <span className="text-muted-foreground block text-xs tabular-nums">
+                        {ROTULO_TIPO_EVENTO[c.tipo]} · {formatarData(c.data)}
+                        {c.hora && ` às ${c.hora.slice(0, 5)}`} · {c.numero}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="grid content-start gap-3">
+              <p className="text-sm font-medium">Publicações dos últimos 7 dias</p>
+              {resumo.publicacoes.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Nenhuma.</p>
+              ) : (
+                <ul className="grid gap-2">
+                  {resumo.publicacoes.map((x) => (
+                    <li key={x.id} className="text-sm">
+                      <Link href={`/painel/juridico/processos/${x.processoId}`} className="font-medium hover:underline">
+                        {x.tipo ?? "Comunicação do tribunal"}
+                      </Link>
+                      <span className="text-muted-foreground block text-xs tabular-nums">
+                        {formatarData(x.data)} · {x.numero}
+                        {x.orgao && ` · ${x.orgao}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <Card>
         <CardContent>
@@ -278,7 +333,7 @@ export default async function ProcessosPage({
                   <TableBody>
                     {linhas.map((pr) => (
                       <TableRow key={pr.id}>
-                        <TableCell className="max-w-52">
+                        <TableCell className="min-w-48 max-w-64">
                           <Link
                             href={`/painel/juridico/processos/${pr.id}`}
                             className="text-primary font-medium tabular-nums hover:underline"
@@ -287,6 +342,9 @@ export default async function ProcessosPage({
                               {pr.numero_processo ?? "(sem número)"}
                             </span>
                           </Link>
+                          {pr.empregador && (
+                            <span className="text-muted-foreground line-clamp-1 text-xs">{pr.empregador}</span>
+                          )}
                         </TableCell>
                         <TableCell className="whitespace-nowrap tabular-nums">
                           {formatarData(pr.data_abertura)}
@@ -299,7 +357,7 @@ export default async function ProcessosPage({
                             {pr.coletivo ? "Coletivo" : "Individual"}
                           </Badge>
                         </TableCell>
-                        <TableCell className="max-w-56">
+                        <TableCell className="min-w-28 max-w-56">
                           {pr.filiados.length === 0 ? (
                             <span className="text-muted-foreground">—</span>
                           ) : (
@@ -314,7 +372,7 @@ export default async function ProcessosPage({
                             </span>
                           )}
                         </TableCell>
-                        <TableCell className="max-w-40">
+                        <TableCell className="min-w-44 max-w-56">
                           {pr.responsavel ? (
                             <PessoaNome
                               nome={pr.responsavel}

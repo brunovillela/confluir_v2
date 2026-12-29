@@ -25,6 +25,9 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 ### Jurídico
 
 - Homologações: os registros vindos do sistema anterior voltaram a mostrar o nome do trabalhador não-filiado e o empregador, que estavam em branco. A busca e a exportação também passam a encontrá-los.
+- Processos: as publicações do Diário de Justiça Eletrônico Nacional são buscadas todo dia pelo número do processo, e o responsável é avisado quando sai uma nova. A IA pode explicar cada uma em linguagem simples; a conferência é do advogado.
+- Processos: cada um tem agora uma linha do tempo com publicações, andamentos, audiências e prazos, e um lugar para os documentos. Audiências e prazos entram no resumo diário de vencimentos. A data do prazo é a que a equipe informar: o sistema não calcula prazo processual.
+- Processos: o cadastro ganhou empregador envolvido, o que se discute, valor da causa e valor obtido, também na busca e na exportação.
 
 ### Ferramentas
 

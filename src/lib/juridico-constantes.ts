@@ -149,6 +149,21 @@ export function lerOrdemProcesso(valor: string | undefined): OrdemProcesso {
     : "data"
 }
 
+// ── Linha do tempo do processo ──────────────────────────────────────────────
+
+export const TIPOS_EVENTO = ["andamento", "audiencia", "prazo"] as const
+export type TipoEvento = (typeof TIPOS_EVENTO)[number]
+
+export const ROTULO_TIPO_EVENTO: Record<TipoEvento, string> = {
+  andamento: "Andamento",
+  audiencia: "Audiência",
+  prazo: "Prazo",
+}
+
+export function tipoEventoValido(valor: string): valor is TipoEvento {
+  return (TIPOS_EVENTO as readonly string[]).includes(valor)
+}
+
 // ── Reembolsos de processo ───────────────────────────────────────────────────
 
 /**

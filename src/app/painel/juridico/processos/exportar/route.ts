@@ -72,6 +72,11 @@ export async function GET(request: NextRequest) {
       "Parte assessorada",
       "Parte(s) contrária(s)",
       "Observações",
+      "Empregador",
+      "O que se discute",
+      "Valor da causa",
+      "Valor obtido",
+      "Órgão julgador",
     ].join(";"),
     ...linhas.map((p) =>
       [
@@ -86,6 +91,11 @@ export async function GET(request: NextRequest) {
         p.parte_assessorada ?? "",
         (p.outras_partes ?? []).join(" | "),
         p.observacoes ?? "",
+        p.empregador ?? "",
+        p.objeto ?? "",
+        p.valor_causa == null ? "" : String(p.valor_causa).replace(".", ","),
+        p.valor_obtido == null ? "" : String(p.valor_obtido).replace(".", ","),
+        p.orgao_julgador ?? "",
       ]
         .map((v) => escapar(String(v)))
         .join(";")

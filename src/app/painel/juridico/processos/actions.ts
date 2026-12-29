@@ -10,6 +10,9 @@ import {
   criarProcesso,
   type DadosProcesso,
 } from "@/lib/db/juridico"
+import { buscarPublicacoesAgora } from "@/lib/db/juridico-acompanhamento"
+import { digitosCnj, normalizarNumeroProcesso } from "@/lib/djen"
+import { parseMoedaBR } from "@/lib/valores"
 import { statusProcessoValido, tipoProcessoValido } from "@/lib/juridico-constantes"
 
 const CHAVES: [string, string[]] = [
@@ -32,8 +35,19 @@ function revalidar(id?: string) {
 }
 
 function lerDados(formData: FormData): { dados?: DadosProcesso; erro?: string } {
-  const numero = texto(formData, "numero_processo")
-  if (!numero) return { erro: "Informe o número do processo." }
+  const numeroBruto = texto(formData, "numero_processo")
+  if (!numeroBruto) return { erro: "Informe o número do processo." }
+  const { numero, erro: erroNumero } = normalizarNumeroProcesso(numeroBruto)
+  if (!numero) return { erro: erroNumero ?? "Número do processo inválido." }
+
+  const valores: Record<"valor_causa" | "valor_obtido", number | null> = { valor_causa: null, valor_obtido: null }
+  for (const [campo, rotulo] of [["valor_causa", "Valor da causa"], ["valor_obtido", "Valor obtido"]] as const) {
+    const bruto = texto(formData, campo)
+    if (!bruto) continue
+    const v = parseMoedaBR(bruto)
+    if (v === null || v < 0) return { erro: `${rotulo}: informe um valor como 1.234,56.` }
+    valores[campo] = v
+  }
 
   const tipoBruto = texto(formData, "tipo")
   if (tipoBruto && !tipoProcessoValido(tipoBruto)) {
@@ -67,6 +81,10 @@ function lerDados(formData: FormData): { dados?: DadosProcesso; erro?: string } 
       observacoes: texto(formData, "observacoes") || null,
       assessoria_id: texto(formData, "assessoria_id") || null,
       responsavel_id: texto(formData, "responsavel_id") || null,
+      empregador_id: texto(formData, "empregador_id") || null,
+      objeto: texto(formData, "objeto") || null,
+      ...valores,
+      acompanhar_publicacoes: texto(formData, "acompanhar_publicacoes") === "sim",
       filiadoIds,
     },
   }
@@ -83,6 +101,12 @@ export async function criarProcessoAction(
 
   const criado = await criarProcesso(dados!, sessao.usuario.id)
   if (criado.erro) return { erro: criado.erro }
+
+  // Traz o histórico já na abertura. Se o diário não responder, o processo
+  // está salvo e a página dele mostra o aviso; a rotina diária tenta de novo.
+  if (dados!.acompanhar_publicacoes && digitosCnj(dados!.numero_processo)) {
+    await buscarPublicacoesAgora(criado.id!).catch((e) => console.error("[juridico] primeira busca:", e))
+  }
 
   revalidar(criado.id)
   redirect(`/painel/juridico/processos/${criado.id}?salvo=1`)

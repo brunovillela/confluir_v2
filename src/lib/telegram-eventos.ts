@@ -59,6 +59,8 @@ const PERMISSOES_VENCIMENTOS = [
   "saude_cat",
   "saude_atendimento",
   "saude_gestao",
+  "juridico_geral",
+  "juridico_gestao",
 ] as const
 
 export const EVENTOS_TELEGRAM = [
@@ -111,6 +113,8 @@ export const EVENTOS_TELEGRAM = [
   { chave: "pendencia_custeio", rotulo: "Custeio institucional submetido para autorização", grupo: "pendencia", acesso: { permissoes: ["custeio_institucional_autorizacao"] } },
   { chave: "pendencia_contabilidade", rotulo: "Movimento da folha enviado à contabilidade ou a enviar", grupo: "pendencia", acesso: { permissoes: ["pessoal_contabilidade", "pessoal_contabilidade_envio"] } },
   { chave: "pendencia_filiacao", rotulo: "Solicitação de filiação ou reembolso jurídico a avaliar", grupo: "pendencia", acesso: { permissoes: ["filiacao_gestao", "juridico_gestao", "juridico_geral"] } },
+  // Só a quantidade e o número do processo: o teor cita pessoas e fica no painel.
+  { chave: "juridico_publicacao", rotulo: "Publicação nova em processo do Jurídico (o responsável; sem responsável, quem cuida do Jurídico)", grupo: "notificacao", acesso: { permissoes: ["juridico_geral", "juridico_gestao", "juridico_homologacoes"] } },
   { chave: "pendencia_espacos", rotulo: "Pedido de uso de espaço", grupo: "pendencia", acesso: { permissoes: ["espacos", "espacos_gestao"] } },
   { chave: "pendencia_viagens", rotulo: "Pedido de viagem a atender", grupo: "pendencia", acesso: { permissoes: ["viagens_gestao"] } },
   { chave: "pendencia_dados_bancarios", rotulo: "Conta bancária incluída, alterada ou excluída por funcionário/diretor a confirmar", grupo: "pendencia", acesso: { permissoes: ["financeiro_pagamento"] } },

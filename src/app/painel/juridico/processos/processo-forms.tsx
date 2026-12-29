@@ -22,6 +22,7 @@ import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
 
 export type OpcaoResponsavel = { id: string; nome: string }
+export type OpcaoEmpregador = { id: string; rotulo: string }
 export type FiliadoInicial = { id: string; nome: string | null; cpf: string | null }
 
 /**
@@ -204,18 +205,28 @@ type ValoresIniciais = {
   observacoes: string | null
   assessoria_id: string | null
   responsavel_id: string | null
+  empregador_id: string | null
+  objeto: string | null
+  valor_causa: number | null
+  valor_obtido: number | null
+  acompanhar_publicacoes: boolean
   filiados: FiliadoInicial[]
 }
+
+const paraCampo = (v: number | null | undefined) =>
+  v == null ? "" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2 })
 
 function CamposProcesso({
   buscaFiliadoEndpoint,
   responsaveis,
   escritorios,
+  empregadores,
   inicial,
 }: {
   buscaFiliadoEndpoint: string
   responsaveis: OpcaoResponsavel[]
   escritorios: EmpresaOpcao[]
+  empregadores: OpcaoEmpregador[]
   inicial?: ValoresIniciais
 }) {
   return (
@@ -230,6 +241,16 @@ function CamposProcesso({
             defaultValue={inicial?.numero_processo ?? ""}
             placeholder="0000000-00.0000.0.00.0000"
           />
+          <label className="flex items-start gap-2 text-xs">
+            <input
+              type="checkbox"
+              name="acompanhar_publicacoes"
+              value="sim"
+              defaultChecked={inicial?.acompanhar_publicacoes ?? true}
+              className="mt-0.5"
+            />
+            Buscar todo dia as publicações deste número no Diário de Justiça e avisar o responsável
+          </label>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="data_abertura">Data de abertura</Label>
@@ -286,6 +307,39 @@ function CamposProcesso({
             <option value="nao">Individual</option>
             <option value="sim">Coletivo</option>
           </SelectNativo>
+        </div>
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="empregador_id">Empregador envolvido</Label>
+        <SelectNativo id="empregador_id" name="empregador_id" defaultValue={inicial?.empregador_id ?? ""}>
+          <option value="">Não informado</option>
+          {empregadores.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.rotulo}
+            </option>
+          ))}
+        </SelectNativo>
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="objeto">O que se discute</Label>
+        <Input
+          id="objeto"
+          name="objeto"
+          defaultValue={inicial?.objeto ?? ""}
+          placeholder="Ex.: horas extras, adicional de periculosidade, verbas rescisórias"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-1.5">
+          <Label htmlFor="valor_causa">Valor da causa (R$)</Label>
+          <Input id="valor_causa" name="valor_causa" inputMode="decimal" placeholder="0,00" defaultValue={paraCampo(inicial?.valor_causa)} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="valor_obtido">Valor obtido em acordo ou decisão (R$)</Label>
+          <Input id="valor_obtido" name="valor_obtido" inputMode="decimal" placeholder="0,00" defaultValue={paraCampo(inicial?.valor_obtido)} />
         </div>
       </div>
 
@@ -371,10 +425,12 @@ export function NovoProcessoForm({
   buscaFiliadoEndpoint,
   responsaveis,
   escritorios,
+  empregadores,
 }: {
   buscaFiliadoEndpoint: string
   responsaveis: OpcaoResponsavel[]
   escritorios: EmpresaOpcao[]
+  empregadores: OpcaoEmpregador[]
 }) {
   const [estado, formAction, pendente] = useActionState(criarProcessoAction, {})
   const envio1 = useEnvioFormulario(formAction, estado)
@@ -384,6 +440,7 @@ export function NovoProcessoForm({
         buscaFiliadoEndpoint={buscaFiliadoEndpoint}
         responsaveis={responsaveis}
         escritorios={escritorios}
+        empregadores={empregadores}
       />
       {estado.erro && (
         <Alert variant="destructive">
@@ -404,11 +461,13 @@ export function EditarProcessoForm({
   buscaFiliadoEndpoint,
   responsaveis,
   escritorios,
+  empregadores,
   inicial,
 }: {
   buscaFiliadoEndpoint: string
   responsaveis: OpcaoResponsavel[]
   escritorios: EmpresaOpcao[]
+  empregadores: OpcaoEmpregador[]
   inicial: ValoresIniciais
 }) {
   const [estado, formAction, pendente] = useActionState(
@@ -423,6 +482,7 @@ export function EditarProcessoForm({
         buscaFiliadoEndpoint={buscaFiliadoEndpoint}
         responsaveis={responsaveis}
         escritorios={escritorios}
+        empregadores={empregadores}
         inicial={inicial}
       />
       {estado.erro && (

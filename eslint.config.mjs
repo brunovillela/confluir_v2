@@ -32,6 +32,8 @@ const PODEM_USAR_SERVICE_ROLE = [
   "src/lib/db/veiculos-dedicados.ts",
   "src/lib/db/pendencias-lembrete.ts",
   "src/lib/db/vencimentos.ts",
+  // Publicações dos processos do Jurídico: roda no tick, em todas as entidades.
+  "src/lib/db/juridico-publicacoes-tick.ts",
   "src/lib/db/analitica.ts",
   "src/lib/db/resumo-semanal.ts",
   "src/lib/db/hospedagem-avaliacoes.ts",
