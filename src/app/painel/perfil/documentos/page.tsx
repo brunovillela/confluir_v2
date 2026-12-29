@@ -16,7 +16,10 @@ import { numeroRevisao, rotuloTipo } from "@/lib/documentos-constantes"
 import { formatarData } from "@/lib/formato"
 import { casaBusca } from "@/lib/texto"
 
+import { podePerguntar } from "@/lib/db/documentos-perguntas"
+
 import { LoteForm } from "./lote-form"
+import { PerguntaForm } from "./pergunta-form"
 
 export const metadata: Metadata = { title: "Documentos — Confluir" }
 
@@ -40,10 +43,11 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
   const usuarioId = String(sessao.usuario.id)
   const brutos = await searchParams
   const busca = (brutos.busca ?? "").trim()
-  const [todos, paraDecidir, ler] = await Promise.all([
+  const [todos, paraDecidir, ler, pergunta] = await Promise.all([
     documentosParaMeuPerfil(usuarioId),
     revisoesParaAprovar(usuarioId),
     leiturasPendentes(usuarioId),
+    podePerguntar(sessao),
   ])
   // O que só troca o código pode ir em lote; com um só, a decisão comum basta.
   const mecanicas = paraDecidir.flatMap(({ mecanica, ...r }) => (mecanica && r.hash ? [{ ...r, ...mecanica }] : []))
@@ -143,6 +147,18 @@ export default async function MeusDocumentosPage({ searchParams }: { searchParam
                 </li>
               ))}
             </ul>
+          </CardContent>
+        </Card>
+      )}
+
+      {pergunta && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Pergunte aos documentos</CardTitle>
+            <CardDescription>A resposta sai só dos documentos em vigor que você pode abrir</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <PerguntaForm />
           </CardContent>
         </Card>
       )}

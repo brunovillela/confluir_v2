@@ -167,6 +167,7 @@ export async function baseRelatorioFuncionarios(): Promise<BaseRelatorioFunciona
       .select("aluno_id, data_inicio, data_termino, treinamento:pessoal_treinamentos(treinamento)")
       .eq("emp_proprietaria_id", emp)
       .in("aluno_id", pessoas)
+      .eq("concluido", true)
       .order("data_termino", { ascending: false, nullsFirst: false }),
     // Só se há conta e o banco: agência, conta e Pix não saem daqui.
     admin

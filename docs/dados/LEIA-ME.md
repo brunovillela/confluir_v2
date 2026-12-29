@@ -2,7 +2,7 @@
 
 # Dicionário de dados do Confluir
 
-Gerado a partir do banco de produção (catálogo do Postgres + comentários). **548 tabelas** no schema `public`, **338** com dado pessoal (1762 colunas etiquetadas).
+Gerado a partir do banco de produção (catálogo do Postgres + comentários). **551 tabelas** no schema `public`, **340** com dado pessoal (1764 colunas etiquetadas).
 
 - Etiquetas LGPD: cada tabela termina o comentário com `[lgpd:<categorias>|titulares:<quem>]` e cada coluna com dado pessoal com `[lgpd:<categoria>]` (Onda A4).
 - Para mudar uma descrição ou classificação: migração com `comment on …` (`npm run db:nova`), aplicar, e `npm run db:dicionario`.
@@ -14,7 +14,7 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 
 | Categoria | Tabelas |
 |---|---|
-| identificação | 250 |
+| identificação | 252 |
 | **sensível: sindical** | 77 |
 | trabalhista | 70 |
 | financeiro | 53 |
@@ -30,11 +30,11 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 | Votações e assembleias | 34 | 15 | [dicionario/votacao.md](dicionario/votacao.md) | [er/votacao.md](er/votacao.md) |
 | Representação, acordos e negociações | 75 | 46 | [dicionario/representacao.md](dicionario/representacao.md) | [er/representacao.md](er/representacao.md) |
 | Diretoria e ofícios | 11 | 8 | [dicionario/diretoria.md](dicionario/diretoria.md) | [er/diretoria.md](er/diretoria.md) |
-| Pessoal (RH da entidade) | 90 | 63 | [dicionario/pessoal.md](dicionario/pessoal.md) | [er/pessoal.md](er/pessoal.md) |
+| Pessoal (RH da entidade) | 92 | 64 | [dicionario/pessoal.md](dicionario/pessoal.md) | [er/pessoal.md](er/pessoal.md) |
 | Saúde do trabalhador | 13 | 11 | [dicionario/saude.md](dicionario/saude.md) | [er/saude.md](er/saude.md) |
 | Jurídico | 5 | 4 | [dicionario/juridico.md](dicionario/juridico.md) | [er/juridico.md](er/juridico.md) |
 | Financeiro | 33 | 24 | [dicionario/financeiro.md](dicionario/financeiro.md) | [er/financeiro.md](er/financeiro.md) |
-| Compras, fornecedores e contratos | 43 | 25 | [dicionario/compras.md](dicionario/compras.md) | [er/compras.md](er/compras.md) |
+| Compras, fornecedores e contratos | 44 | 26 | [dicionario/compras.md](dicionario/compras.md) | [er/compras.md](er/compras.md) |
 | Institucional, diárias, viagens e patrimônio | 17 | 11 | [dicionario/institucional.md](dicionario/institucional.md) | [er/institucional.md](er/institucional.md) |
 | Hospedagem | 18 | 10 | [dicionario/hospedagem.md](dicionario/hospedagem.md) | [er/hospedagem.md](er/hospedagem.md) |
 | Cessão de espaços | 10 | 2 | [dicionario/cessao.md](dicionario/cessao.md) | [er/cessao.md](er/cessao.md) |

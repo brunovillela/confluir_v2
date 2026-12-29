@@ -161,8 +161,10 @@ erDiagram
   }
   fa_documentos {
     uuid id PK
+    uuid emp_proprietaria_id FK
     uuid criado_por FK
     uuid baixa_por FK
+    uuid treinamento_id FK
   }
   fa_documentos_acessos {
     uuid id PK
@@ -268,6 +270,12 @@ erDiagram
     uuid deliberacao_id FK
     uuid incluido_por FK
   }
+  fa_documentos_fontes_conferidas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid documento_id FK
+    uuid usuario_id FK
+  }
   fa_documentos_partes {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -372,6 +380,7 @@ erDiagram
   documento_assinaturas }o--o| usuarios : "enviado_por_id"
   fa_documentos }o--o| usuarios : "baixa_por"
   fa_documentos }o--o| usuarios : "criado_por"
+  fa_documentos }o--|| pessoal_treinamentos : "treinamento_id,emp_proprietaria_id"
   fa_documentos_acessos }o--o| usuarios : "criado_por"
   fa_documentos_acessos }o--o| usuarios : "usuario_id"
   fa_documentos_acessos }o--|| empresa_departamentos : "departamento_id,emp_proprietaria_id"
@@ -411,6 +420,8 @@ erDiagram
   fa_documentos_fontes }o--|| acordo_coletivo : "acordo_id,emp_proprietaria_id"
   fa_documentos_fontes }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_fontes }o--|| reuniao_deliberacao : "deliberacao_id,emp_proprietaria_id"
+  fa_documentos_fontes_conferidas }o--o| usuarios : "usuario_id"
+  fa_documentos_fontes_conferidas }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
   fa_documentos_partes }o--o| usuarios : "atualizado_por"
   fa_documentos_partes }o--|| fa_documentos_versao : "versao_id,emp_proprietaria_id"
   fa_documentos_substitutos }o--o| usuarios : "criado_por"

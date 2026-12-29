@@ -7,11 +7,21 @@ import { requireSessaoPainel } from "@/lib/auth"
 import type { EstadoForm } from "@/lib/contas"
 import { versaoParaAbrir } from "@/lib/db/documentos-acesso"
 import { confirmarLeitura } from "@/lib/db/documentos-ciencia"
+import { perguntarAoAcervo, type Resposta } from "@/lib/db/documentos-perguntas"
 import { aprovarEmLote, assinarRevisao, decidirRevisao, tornarObsoleto } from "@/lib/db/documentos-controlados"
 
 /** Quem aprova pode não ter a área Documentos: a decisão mora no Meu perfil. */
 
 const texto = (d: FormData, campo: string) => String(d.get(campo) ?? "").trim()
+
+/** Responde com os documentos em vigor que a pessoa pode abrir. Nada fica guardado. */
+export async function perguntarAction(
+  _prev: { resposta?: Resposta; erro?: string },
+  formData: FormData
+): Promise<{ resposta?: Resposta; erro?: string }> {
+  const sessao = await requireSessaoPainel()
+  return perguntarAoAcervo(texto(formData, "pergunta"), sessao)
+}
 
 function revalidar() {
   revalidatePath("/painel/perfil/documentos")

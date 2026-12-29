@@ -184,6 +184,7 @@ export function EditorRascunho({
   marcados,
   quemAprova,
   regrasHref,
+  treinamento = null,
   partes,
   citacoes,
   faltas,
@@ -203,6 +204,8 @@ export function EditorRascunho({
   quemAprova: string
   /** Procedimento norteador: a identificação e o texto travado vêm das regras. */
   regrasHref: string | null
+  /** Especificação: o título e as partes travadas vêm do cadastro do treinamento. */
+  treinamento?: { nome: string; href: string | null } | null
   partes: Parte[]
   citacoes: Citacao[]
   faltas: string[]
@@ -237,7 +240,20 @@ export function EditorRascunho({
       ) : (
         <Card>
           <CardContent>
-            <Cabecalho {...ids} {...{ titulo, numero, motivo, pedeMotivo, departamentos, marcados, quemAprova }} aoMudar={(a) => marcar("_", a)} />
+            {treinamento && (
+              <p className="text-muted-foreground mb-4 max-w-prose text-sm">
+                O título e as partes marcadas com &quot;Do treinamento&quot; vêm do cadastro em Pessoal → Treinamentos. Para mudá-los, altere{" "}
+                {treinamento.href ? (
+                  <Link href={treinamento.href} className="text-primary hover:underline">
+                    o cadastro do treinamento
+                  </Link>
+                ) : (
+                  "o cadastro do treinamento"
+                )}
+                ; o texto acompanha.
+              </p>
+            )}
+            <Cabecalho {...ids} tituloFixo={treinamento !== null} {...{ titulo, numero, motivo, pedeMotivo, departamentos, marcados, quemAprova }} aoMudar={(a) => marcar("_", a)} />
           </CardContent>
         </Card>
       )}
@@ -249,7 +265,7 @@ export function EditorRascunho({
                 <h2 className="font-semibold">
                   {i + 1}. {p.titulo}
                 </h2>
-                <Badge variant="outline">Das regras</Badge>
+                <Badge variant="outline">{treinamento ? "Do treinamento" : "Das regras"}</Badge>
               </div>
               <OficioCorpo corpo={p.texto} className="text-sm" />
             </CardContent>
@@ -298,6 +314,7 @@ function Cabecalho({
   departamentos,
   marcados,
   quemAprova,
+  tituloFixo,
   aoMudar,
 }: {
   documentoId: string
@@ -309,6 +326,7 @@ function Cabecalho({
   departamentos: Opcao[]
   marcados: string[]
   quemAprova: string
+  tituloFixo: boolean
   aoMudar: (alterada: boolean) => void
 }) {
   const [estado, formAction, pendente] = useSalvar(salvarCabecalhoAction, aoMudar)
@@ -322,7 +340,7 @@ function Cabecalho({
       <div className="grid gap-4 sm:grid-cols-[1fr_14rem]">
         <div className="grid gap-1.5">
           <Label htmlFor="titulo">Título *</Label>
-          <Input id="titulo" name="titulo" required maxLength={200} defaultValue={titulo} />
+          <Input id="titulo" name="titulo" required maxLength={200} defaultValue={titulo} key={titulo} readOnly={tituloFixo} />
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="numero">Número do documento</Label>

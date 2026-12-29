@@ -40,11 +40,7 @@ export default async function TreinamentosPage({
     funcionariosDaArea(),
   ])
   const ativos = new Set(funcionarios.filter((f) => f.ativo).map((f) => f.usuarioId))
-  // Certificado vencido conta só se não houver outro válido do mesmo treinamento.
-  const vencidosDe = (id: string) => {
-    const daPessoa = matriculas.filter((m) => m.alunoId === id)
-    return daPessoa.filter((m) => m.vencido && !daPessoa.some((o) => o.treinamentoId === m.treinamentoId && !o.vencido)).length
-  }
+  const vencidosDe = (id: string) => matriculas.filter((m) => m.alunoId === id && m.vencido).length
   const comVencido = [...ativos].filter((id) => vencidosDe(id) > 0).length
   const pendentes = [...ativos].reduce((s, id) => s + (matrizDe.get(id)?.pendentes ?? 0), 0)
 
@@ -58,12 +54,12 @@ export default async function TreinamentosPage({
           </Link>
         </Button>
         <h1 className="text-2xl font-semibold tracking-tight">Treinamentos</h1>
-        <p className="text-muted-foreground mt-1 text-xs">Catálogo, alunos, certificados e a trilha de cada funcionário</p>
+        <p className="text-muted-foreground mt-1 text-xs">Catálogo, turmas, certificados e a trilha de cada funcionário</p>
       </div>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TileIndicador rotulo="Treinamentos no catálogo" valor={String(treinamentos.length)} href="/painel/pessoal/treinamentos?aba=catalogo" />
-        <TileIndicador rotulo="Matrículas" valor={String(matriculas.length)} nota="em todo o histórico" />
+        <TileIndicador rotulo="Treinamentos feitos" valor={String(matriculas.length)} nota="em todo o histórico" />
         <TileIndicador
           rotulo="Ativos com certificado vencido"
           valor={String(comVencido)}
@@ -144,7 +140,7 @@ function AbaFuncionarios({
   return (
     <>
       <LembrarLista chave="treinamentos-funcionarios" url={urlAtual} />
-      {/* Também para o voltar da turma (treinamentos/[id]), aberta daqui ou do Catálogo. */}
+      {/* Também para o voltar do treinamento (treinamentos/[id]), aberta daqui ou do Catálogo. */}
       <LembrarLista chave="treinamentos-turma" url={urlAtual} />
       <FiltrosFuncionarios filtros={f} departamentos={departamentosDaLista(funcionarios)} />
       <TabelaFuncionarios
@@ -157,7 +153,7 @@ function AbaFuncionarios({
         colunas={[
           {
             chave: "concluidos",
-            rotulo: "Matrículas",
+            rotulo: "Feitos",
             className: "text-right tabular-nums",
             valor: (l) => porPessoa.get(l.usuarioId)?.length ?? "—",
           },

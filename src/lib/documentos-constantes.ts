@@ -152,6 +152,8 @@ export const ROTULO_EVENTO: Record<string, string> = {
   assinado: "Assinado em nome da entidade",
   numero_confirmado: "Número do documento confirmado",
   regras_atualizadas: "Rascunho atualizado pelas regras vigentes",
+  treinamento_atualizado: "Rascunho atualizado pelo cadastro do treinamento",
+  fonte_conferida: "Fonte alterada conferida: o documento está de acordo",
   ciencia_exigida: "Confirmação de leitura ligada",
   ciencia_dispensada: "Confirmação de leitura desligada",
   descartado: "Rascunho descartado",

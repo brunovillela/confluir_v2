@@ -2,7 +2,7 @@
 
 # Compras, fornecedores e contratos
 
-43 tabelas. Diagrama: [er/compras.md](../er/compras.md).
+44 tabelas. Diagrama: [er/compras.md](../er/compras.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -45,6 +45,7 @@
 | [fa_documentos_eventos](#fa_documentos_eventos) | identificação | Histórico de cada documento; só recebe acréscimo. |
 | [fa_documentos_fonte_paginas](#fa_documentos_fonte_paginas) | identificação | Texto lido do PDF de uma versão, por página, para a Base de informações. Só é usado depois de conferido. |
 | [fa_documentos_fontes](#fa_documentos_fontes) | identificação | Base de informações: documentos, acordos e deliberações que a gestão escolheu para o assistente de redação consultar. Só a ligação, sem cópi… |
+| [fa_documentos_fontes_conferidas](#fa_documentos_fontes_conferidas) | identificação | Mudança de fonte que uma pessoa conferiu e que não altera o documento. |
 | [fa_documentos_partes](#fa_documentos_partes) | — | Texto das revisões dos documentos controlados, por parte (Objetivo, Abrangência…). |
 | [fa_documentos_substitutos](#fa_documentos_substitutos) | identificação | Substituto de quem aprova documentos, por período. |
 | [fa_documentos_versao](#fa_documentos_versao) | — | Versões (arquivos) dos documentos comuns e revisões dos controlados. Uma vigente por documento. |
@@ -768,12 +769,15 @@ Documentos institucionais da entidade (estatuto, regimentos, normas), migrados d
 | `norteador` | boolean | não | `false` |  |  | Procedimento com as regras da gestão documental, gerado da configuração. Um ativo por entidade. |
 | `formulario_padrao` | text | sim |  |  |  | Chave do formulário padrão criado pelo sistema (ficha_presenca). Um de cada por entidade. |
 | `exige_ciencia` | boolean | não | `false` |  |  | Pede a confirmação de leitura deste documento, além dos tipos marcados nas regras. |
+| `treinamento_id` | uuid | sim |  |  |  | Treinamento de Pessoal de onde sai a especificação. |
+
+Chaves estrangeiras compostas: `treinamento_id, emp_proprietaria_id` → pessoal_treinamentos
 
 Únicas: `UNIQUE (bubble_id)`
 
 Checks: `fa_documentos_norteador_check` `CHECK (((NOT norteador) OR (controlado AND (tipo = 'procedimento'::text))))`; `fa_documentos_situacao_check` `CHECK ((situacao = ANY (ARRAY['ativo'::text, 'arquivado'::text, 'cancelado'::text, 'obsoleto'::text])))`; `fa_documentos_tipo_check` `CHECK (((controlado AND (tipo IS NOT NULL) AND (tipo = ANY (ARRAY['politica'::text, 'manual'::text, 'procedimento'::text, 'instrucao'::text, 'formulario'::text, 'especificacao_treinamento'::text]))) OR ((NOT controlado) AND (tipo IS NULL))))`
 
-Índices: `fa_documentos_bubble_id_key`, `fa_documentos_formulario_padrao_uidx`, `fa_documentos_id_emp_uidx`, `fa_documentos_norteador_uidx`, `fa_documentos_pkey`
+Índices: `fa_documentos_bubble_id_key`, `fa_documentos_formulario_padrao_uidx`, `fa_documentos_id_emp_uidx`, `fa_documentos_norteador_uidx`, `fa_documentos_pkey`, `fa_documentos_treinamento_uidx`
 
 ## fa_documentos_acessos
 
@@ -1033,6 +1037,8 @@ Em que cada parte da revisão se apoia. Congela com a revisão.
 | `deliberacao_id` | uuid | sim |  |  |  |  |
 | `incluido_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem salvou a parte com a referência; na lei ou norma, quem a conferiu. |
 | `created_at` | timestamp with time zone | não | `clock_timestamp()` |  |  |  |
+| `trecho` | text | sim |  |  |  | Qual trecho da fonte foi citado (página, cláusula, parte ou deliberação). |
+| `marca` | text | sim |  |  |  | Resumo do texto do trecho quando foi citado, para perceber que mudou. |
 
 Chaves estrangeiras compostas: `acordo_id, emp_proprietaria_id` → acordo_coletivo; `deliberacao_id, emp_proprietaria_id` → reuniao_deliberacao; `fonte_versao_id, emp_proprietaria_id` → fa_documentos_versao; `versao_id, parte_chave` → fa_documentos_partes; `versao_id, emp_proprietaria_id` → fa_documentos_versao
 
@@ -1186,6 +1192,30 @@ Chaves estrangeiras compostas: `acordo_id, emp_proprietaria_id` → acordo_colet
 Checks: `fa_documentos_fontes_tipo_check` `CHECK ((((tipo = ANY (ARRAY['estatuto'::text, 'regimento'::text, 'outro'::text])) AND (documento_id IS NOT NULL) AND (acordo_id IS NULL) AND (deliberacao_id IS NULL)) OR ((tipo = 'acordo'::text) AND (acordo_id IS NOT NULL) AND (documento_id IS NULL) AND (deliberacao_id IS NULL)) OR ((tipo = 'deliberacao'::text) AND (deliberacao_id IS NOT NULL) AND (documento_id IS NULL) AND (acordo_id IS NULL))))`
 
 Índices: `fa_documentos_fontes_acordo_uk`, `fa_documentos_fontes_deliberacao_uk`, `fa_documentos_fontes_documento_uk`, `fa_documentos_fontes_emp_idx`, `fa_documentos_fontes_pkey`
+
+## fa_documentos_fontes_conferidas
+
+Mudança de fonte que uma pessoa conferiu e que não altera o documento.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `trecho` | text | não |  |  |  |  |
+| `estado` | text | não |  |  |  | Como a fonte estava quando foi conferida; se mudar de novo, o aviso volta. |
+| `usuario_id` | uuid | sim |  | → usuarios (set null) | identificação | Quem conferiu. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `documento_id, emp_proprietaria_id` → fa_documentos
+
+Únicas: `UNIQUE (documento_id, trecho, estado)`
+
+Índices: `fa_documentos_fontes_conferidas_pkey`, `fa_documentos_fontes_conferidas_uk`
 
 ## fa_documentos_partes
 

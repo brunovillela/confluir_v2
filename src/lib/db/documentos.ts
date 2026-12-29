@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 
 import { hojeSP, lerEmLotes, lerEmLotesPorIds, nomesDosUsuarios, texto } from "@/lib/db/comum"
 import { documentosAutorizados, documentosAVerificar, documentosSemNumero, revisoesAbertas } from "@/lib/db/documentos-acesso"
+import { documentosComFonteAlterada } from "@/lib/db/documentos-fontes"
 import { SITUACOES_ABERTAS, valeDesde, type SituacaoDocumento, type SituacaoVersao } from "@/lib/documentos-constantes"
 import { mensagemErro } from "@/lib/erro-amigavel"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -46,7 +47,7 @@ export async function urlArquivoDocumento(
 
 // ── Listagem ────────────────────────────────────────────────────────────────
 
-export type AbaDocumentos = "vigentes" | "elaboracao" | "verificar" | "numero" | "aprovacao" | "arquivados"
+export type AbaDocumentos = "vigentes" | "elaboracao" | "verificar" | "fonte" | "numero" | "aprovacao" | "arquivados"
 
 export type DocumentoLinha = {
   id: string
@@ -94,7 +95,7 @@ export async function listarDocumentos(filtro: {
   const temRestrito = documentos.some((d) => d.restrito === true)
   const temBusca = Boolean(filtro.busca?.trim())
 
-  const [junction, { data: cats }, versoes, codigos, autorizados, abertas, semNumero, aVerificar] = await Promise.all([
+  const [junction, { data: cats }, versoes, codigos, autorizados, abertas, semNumero, aVerificar, comFonte] = await Promise.all([
     // Em fatias e paginado: o PostgREST corta em 1.000 linhas (a junção não
     // tem id — a ordem estável é o par documento/categoria).
     lerEmLotesPorIds<{ documento_id: string; categoria_id: string }>(documentos.map((d) => String(d.id)), (fatia, de, ate) =>
@@ -124,6 +125,7 @@ export async function listarDocumentos(filtro: {
     temRestrito ? revisoesAbertas(admin, emp) : Promise.resolve([]),
     aba === "numero" ? documentosSemNumero(admin, emp) : Promise.resolve(new Set<string>()),
     aba === "verificar" ? documentosAVerificar(admin, emp, filtro.usuarioId) : Promise.resolve(new Set<string>()),
+    aba === "fonte" ? documentosComFonteAlterada(admin, emp, filtro.usuarioId) : Promise.resolve(new Set<string>()),
   ])
 
   const paraDecidir = new Set(
@@ -171,6 +173,8 @@ export async function listarDocumentos(filtro: {
               ? semNumero.has(id)
             : aba === "verificar"
               ? aVerificar.has(id)
+            : aba === "fonte"
+              ? comFonte.has(id)
             : aba === "aprovacao"
               ? aberta?.situacao === "em_aprovacao" || aberta?.situacao === "aguardando_assinatura"
               : !controlado || Boolean(vigente))

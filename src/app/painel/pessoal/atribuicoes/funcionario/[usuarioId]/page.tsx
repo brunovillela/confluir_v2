@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { VoltarLista } from "@/components/voltar-lista"
 import { requirePermissao } from "@/lib/auth"
+import { documentosDasAtividades } from "@/lib/db/atividade-documentos"
 import { funcionarioDaArea } from "@/lib/db/pessoal-area"
 import { horarioDoDiaJornada } from "@/lib/pessoal-sst-constantes"
 import { jornadaDoFuncionario, matrizTreinamento, relatorioDeFuncionarios } from "@/lib/db/pessoal-sst"
@@ -39,6 +40,7 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
   ])
   if (!funcionario) notFound()
   const r = relatorio[0]
+  const documentos = await documentosDasAtividades((r?.atividades ?? []).map((a) => a.atividadeId))
   const jornada = jornadaVinculada?.dias ?? []
   const exigidos = matriz.find((m) => m.funcionarioId === usuarioId)
   const riscos = [...(r?.riscos ?? [])].sort((a, b) => ((b.piorResidual ?? b.pior)?.valor ?? 0) - ((a.piorResidual ?? a.pior)?.valor ?? 0))
@@ -188,6 +190,24 @@ export default async function SstFuncionarioPage({ params }: { params: Promise<{
                         <Link href={`/painel/pessoal/atribuicoes/atividades/${a.atividadeId}`} className="hover:underline">
                           {a.nome ?? "(sem nome)"}
                         </Link>
+                        {documentos
+                          .filter((d) => d.atividadeId === a.atividadeId)
+                          .map((d) => (
+                            <span key={d.id} className="text-muted-foreground block text-xs font-normal whitespace-normal">
+                              {d.versaoId ? (
+                                <a
+                                  href={`/painel/pessoal/atribuicoes/documentos/procedimento/${d.id}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="hover:underline"
+                                >
+                                  {d.nome}
+                                </a>
+                              ) : (
+                                d.nome
+                              )}
+                            </span>
+                          ))}
                       </TableCell>
                       <TableCell className="text-muted-foreground">{a.recorrencia ?? "—"}</TableCell>
                       <TableCell className="hidden md:table-cell">

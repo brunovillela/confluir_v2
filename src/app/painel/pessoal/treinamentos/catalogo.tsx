@@ -49,7 +49,11 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
       <LembrarLista chave="treinamentos-turma" url={naLista()} />
       {salvo === "1" && (
         <Alert variant="success">
-          <AlertDescription>Treinamento salvo.</AlertDescription>
+          <AlertDescription>
+            Treinamento salvo.
+            {brutos.especificacao === "1" && " O rascunho da especificação foi atualizado e precisa ser enviado para aprovação."}
+            {brutos.especificacao === "erro" && " A especificação não foi atualizada. Abra o treinamento para tentar de novo."}
+          </AlertDescription>
         </Alert>
       )}
       {excluido === "1" && (
@@ -63,7 +67,7 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
             <div className="grid gap-1.5">
               <CardTitle className="text-base">Catálogo</CardTitle>
-              <CardDescription>Treinamentos com alunos não podem ser excluídos.</CardDescription>
+              <CardDescription>Treinamentos com registros ou turmas não podem ser excluídos.</CardDescription>
             </div>
             {!formAberto && (
               <Button size="sm" asChild>
@@ -84,7 +88,7 @@ export async function CatalogoTreinamentos({ brutos }: { brutos: Record<string, 
                     <TableHead className="hidden sm:table-cell">
                       Validade
                     </TableHead>
-                    <TableHead className="text-right">Alunos</TableHead>
+                    <TableHead className="text-right">Vezes feito</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>

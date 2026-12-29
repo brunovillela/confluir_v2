@@ -17,12 +17,15 @@ import { requirePermissao } from "@/lib/auth"
 import { listarFornecedores } from "@/lib/db/compras"
 import { listarFuncionarios } from "@/lib/db/pessoal"
 import { buscarAtividade, obterLimiarRotina } from "@/lib/db/pessoal-sst"
+import { documentosDasAtividades } from "@/lib/db/atividade-documentos"
+import { opcoesDeProcedimento } from "@/lib/db/documentos"
 import { listarTreinamentos } from "@/lib/db/treinamentos"
 
 import { ExcluirAtividade } from "./excluir-atividade"
 import {
   BotaoAnalisarIA,
   BotaoAvaliarAtividade,
+  SecaoDocumentos,
   SecaoExecutores,
   SecaoFerramentas,
   SecaoMedidas,
@@ -47,11 +50,13 @@ export default async function AtividadePage({
   const atividade = await buscarAtividade(id)
   if (!atividade) notFound()
 
-  const [funcionarios, treinamentos, limiar, fornecedores] = await Promise.all([
+  const [funcionarios, treinamentos, limiar, fornecedores, documentos, procedimentos] = await Promise.all([
     listarFuncionarios({ situacao: "ativos" }),
     listarTreinamentos(),
     obterLimiarRotina(),
     listarFornecedores(),
+    documentosDasAtividades([id]),
+    opcoesDeProcedimento(),
   ])
 
   const opcoes = funcionarios.linhas.map((l) => ({
@@ -140,6 +145,18 @@ export default async function AtividadePage({
             atividadeId={id}
             ferramentas={atividade.ferramentas}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Documentos da atividade</CardTitle>
+          <CardDescription>
+            Procedimentos, manuais e instruções que dizem como fazer. O link abre sempre a versão vigente.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SecaoDocumentos atividadeId={id} documentos={documentos} opcoes={procedimentos} />
         </CardContent>
       </Card>
 

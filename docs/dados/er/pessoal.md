@@ -26,6 +26,12 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid sindicato_id FK
   }
+  pessoal_atividade_documentos {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid atividade_id FK
+    uuid documento_id FK
+  }
   pessoal_atividade_medidas_seguranca {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -520,6 +526,12 @@ erDiagram
     uuid emp_proprietaria_id FK
     uuid aluno_id FK
     uuid treinamento_id FK
+    uuid turma_id FK
+  }
+  pessoal_treinamentos_turmas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid treinamento_id FK
   }
   pessoal_uso_justificativas {
     uuid id PK
@@ -552,6 +564,8 @@ erDiagram
   pessoal_anuenio }o--o| pessoal_anuenio_base : "proximo_nivel_id"
   pessoal_anuenio }o--o| usuarios : "funcionario_id"
   pessoal_anuenio_base }o--o| empresa : "sindicato_id"
+  pessoal_atividade_documentos }o--|| fa_documentos : "documento_id,emp_proprietaria_id"
+  pessoal_atividade_documentos }o--|| pessoal_atividades : "atividade_id,emp_proprietaria_id"
   pessoal_atividade_medidas_seguranca }o--o| pessoal_atividades : "atividade_id"
   pessoal_atividade_medidas_seguranca }o--o| pessoal_atividades_riscos : "risco_id"
   pessoal_atividade_medidas_seguranca }o--o| pessoal_treinamentos : "treinamento_id"
@@ -728,7 +742,9 @@ erDiagram
   pessoal_telegram_arquivos }o--|| usuarios : "usuario_id"
   pessoal_telegram_diarias }o--|| usuarios : "usuario_id"
   pessoal_treinamentos_alunos }o--o| pessoal_treinamentos : "treinamento_id"
+  pessoal_treinamentos_alunos }o--o| pessoal_treinamentos_turmas : "turma_id,emp_proprietaria_id"
   pessoal_treinamentos_alunos }o--o| usuarios : "aluno_id"
+  pessoal_treinamentos_turmas }o--|| pessoal_treinamentos : "treinamento_id,emp_proprietaria_id"
   pessoal_uso_justificativas }o--|| usuarios : "usuario_id"
   pessoal_uso_painel }o--|| usuarios : "usuario_id"
   pessoal_uso_vistos }o--o| usuarios : "visto_por"

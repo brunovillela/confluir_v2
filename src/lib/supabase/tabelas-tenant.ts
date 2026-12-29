@@ -292,6 +292,8 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   "pessoal_tabelas_salariais",
   "pessoal_treinamentos",
   "pessoal_treinamentos_alunos",
+  "pessoal_treinamentos_turmas",
+  "pessoal_atividade_documentos",
   "projeto",
   "registro_sindical",
   "reuniao_ata",

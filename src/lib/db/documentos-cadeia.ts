@@ -7,6 +7,7 @@ import { departamentosDasVersoes } from "@/lib/db/documentos-acesso"
 import { sugerirParte } from "@/lib/db/documentos-assistente"
 import { citacoesPelasChaves } from "@/lib/db/documentos-base"
 import { controleAtivo, obterRevisao } from "@/lib/db/documentos-controlados"
+import { preencherRascunho } from "@/lib/db/documentos-especificacao"
 import { departamentosAtivos, regrasEmVigor } from "@/lib/db/documentos-regras"
 import { ALCANCE_DA_CADEIA } from "@/lib/documentos-base"
 import { numeroRevisao, SITUACOES_ABERTAS, type TipoControlado } from "@/lib/documentos-constantes"
@@ -187,6 +188,11 @@ export async function rodarCadeia(ate: number): Promise<ResultadoDaCadeia> {
       ctx ??= await montarContexto()
       if (!ctx) throw new Error("A entidade ainda não tem regras em vigor.")
       if (!item.pronta) item = { ...(await aplicarRegras(item, ctx)), reserva: item.reserva }
+      // Na especificação de treinamento, a parte que entrou vem do cadastro, e não da IA.
+      if (item.versaoId && item.estado !== "nao_atingido") {
+        const cadastro = await preencherRascunho(item.documentoId, null)
+        if (cadastro.erro) throw new Error(cadastro.erro)
+      }
       if (item.estado === "pendente") ({ aviso, erro, interrompido } = await escreverPartesNovas(item, ate))
     } catch (e) {
       console.error(`documentos: revisão em cadeia, item ${item.id}:`, e)

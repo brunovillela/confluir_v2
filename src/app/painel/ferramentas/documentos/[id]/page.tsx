@@ -32,6 +32,10 @@ import {
   procedimentoDaRevisao,
   recusaDeEditar,
 } from "@/lib/db/documentos-controlados"
+import { treinamentoDaEspecificacao } from "@/lib/db/documentos-especificacao"
+import { fontesAlteradas, type FonteAlterada } from "@/lib/db/documentos-fontes"
+import { createAdminClient } from "@/lib/supabase/admin"
+import { tenantAtual } from "@/lib/tenant"
 import { documentosARevisar } from "@/lib/db/documentos-regras"
 import { numeroRevisao, ROTULO_EVENTO, ROTULO_SITUACAO_DOCUMENTO, rotuloTipo, valeDesde } from "@/lib/documentos-constantes"
 import { formatarData, formatarDataHora } from "@/lib/formato"
@@ -39,6 +43,8 @@ import { podeAcessar } from "@/lib/permissoes"
 
 import {
   abrirRevisaoAction,
+  conferirFonteAction,
+  acompanharTreinamentoAction,
   arquivarDocumentoAction,
   definirExibicaoAction,
   mudarVersaoAction,
@@ -157,13 +163,15 @@ export default async function DocumentoPage({
   const programada = doc.versoes.find((v) => v.situacao === "programada")
   const anteriores = doc.versoes.filter((v) => v !== vigente && v !== aberta && v !== programada)
   const usuarioId = String(sessao.usuario.id)
-  const [tarefas, historico, quem, revisar, leitura, procedimento] = await Promise.all([
+  const [tarefas, historico, quem, revisar, leitura, procedimento, mudancas, treinamento] = await Promise.all([
     tarefasDoProcedimento(id),
     historicoDoDocumento(id),
     aberta ? aprovadorDaRevisao(id) : null,
     doc.controlado && !doc.norteador && ativo && vigente ? documentosARevisar(id).then((r) => r[0] ?? null) : null,
     doc.controlado && ativo && vigente && (edita || gestao) ? quadroDeLeitura(id) : null,
     doc.controlado && !doc.norteador && vigente ? procedimentoDaRevisao(vigente.id) : null,
+    doc.controlado && ativo && escreve ? createAdminClient().then(async (c) => fontesAlteradas(c, await tenantAtual(), id)) : [],
+    doc.tipo === "especificacao_treinamento" ? treinamentoDaEspecificacao(id) : null,
   ])
   const minhaVez =
     aberta?.situacao === "em_aprovacao"
@@ -249,6 +257,33 @@ export default async function DocumentoPage({
       )}
 
       {recusa && edita && ativo && !doc.norteador && <p className="text-muted-foreground text-sm">{recusa}</p>}
+
+      {treinamento && (
+        <Card>
+          <CardContent className="grid justify-items-start gap-2 text-sm">
+            <p>
+              O conteúdo vem de Pessoal → Treinamentos:{" "}
+              {podeAcessar(sessao.permissoes, "pessoal_gestao") ? (
+                <Link href={`/painel/pessoal/treinamentos/${treinamento.id}`} className="text-primary font-medium hover:underline">
+                  {treinamento.nome}
+                </Link>
+              ) : (
+                <span className="font-medium">{treinamento.nome}</span>
+              )}
+            </p>
+            {treinamento.desatualizada && <p className="text-warning-fg">O treinamento mudou, e este documento ainda não acompanhou.</p>}
+            {treinamento.desatualizada && escreve && (
+              <AcaoDocumento
+                acao={acompanharTreinamentoAction}
+                campos={{ documento_id: id }}
+                rotulo={aberta ? "Atualizar pelo treinamento" : "Abrir revisão pelo treinamento"}
+              />
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {mudancas.length > 0 && <FontesAlteradas documentoId={id} mudancas={mudancas} />}
 
       {aberta && ativo && (
         <Card>
@@ -504,6 +539,38 @@ export default async function DocumentoPage({
         </GrupoColapsavel>
       )}
     </>
+  )
+}
+
+/** Fontes citadas que mudaram: conferir ou rever o texto. */
+function FontesAlteradas({ documentoId, mudancas }: { documentoId: string; mudancas: FonteAlterada[] }) {
+  return (
+    <Card>
+      <CardContent className="grid gap-3">
+        <div>
+          <h2 className="font-semibold">Fonte alterada</h2>
+          <p className="text-muted-foreground text-sm">
+            Leia a fonte e compare com este documento. Se o texto não vale mais, corrija a parte numa revisão. Depois, confirme aqui que o documento está de acordo.
+          </p>
+        </div>
+        <ul className="divide-y text-sm">
+          {mudancas.map((m) => (
+            <li key={m.trecho} className="flex flex-wrap items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+              <span className="min-w-0">
+                <span className="block font-medium">{m.rotulo}</span>
+                <span className="text-muted-foreground">{m.motivo}</span>
+              </span>
+              <AcaoDocumento
+                acao={conferirFonteAction}
+                campos={{ documento_id: documentoId, trecho: m.trecho, estado: m.estado }}
+                rotulo="Conferi: está de acordo com a fonte"
+                icone={<Check />}
+              />
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   )
 }
 

@@ -12,13 +12,14 @@ import { acessoAoDocumento } from "@/lib/db/documentos-acesso"
 import { rascunhoDaCadeia } from "@/lib/db/documentos-cadeia"
 import { aprovadorDaRevisao, departamentosParaDocumento, obterRevisao } from "@/lib/db/documentos-controlados"
 import { recusaDeEditar } from "@/lib/db/documentos-controlados"
+import { treinamentoDaEspecificacao } from "@/lib/db/documentos-especificacao"
 import { regrasEmVigor, resumoDaMudanca, regrasDaRevisao } from "@/lib/db/documentos-regras"
 import { impedimentosDoEnvio, numeroRevisao, ROTULO_PAPEL, rotuloTipo, type TipoControlado } from "@/lib/documentos-constantes"
 import { partesPelasRegras, quemAprovaEmTexto, REGRAS_PADRAO } from "@/lib/documentos-regras"
 import { podeAcessar } from "@/lib/permissoes"
 import { ResumoMudanca } from "@/components/documentos/resumo-mudanca"
 
-import { atualizarPelasRegrasAction, descartarRascunhoAction } from "../../actions"
+import { acompanharTreinamentoAction, atualizarPelasRegrasAction, descartarRascunhoAction } from "../../actions"
 import { EditorRascunho } from "../../controlado-forms"
 
 export const metadata: Metadata = { title: "Rascunho do documento — Confluir" }
@@ -42,6 +43,7 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
     rascunhoDaCadeia(aberta.id),
   ])
   if (!r) notFound()
+  const treinamento = r.tipo === "especificacao_treinamento" ? await treinamentoDaEspecificacao(id) : null
   const regras = vigor?.regras ?? REGRAS_PADRAO
   const antigas = !r.norteador && vigor !== null && r.configId !== vigor.configId
   const proprias = r.norteador ? await regrasDaRevisao(r.configId) : null
@@ -60,6 +62,7 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
       if (!p.omitida && !usadas.has(p.chave))
         faltas.push(`${p.titulo}: a entidade não usa mais esta parte. Passe o texto para outra e marque como não aplicável.`)
   }
+  if (treinamento?.desatualizada) faltas.unshift("Atualize o rascunho pelo cadastro do treinamento.")
   const novas = r.partes.filter((p) => cadeia?.novas.includes(p.chave)).map((p) => p.titulo)
   const a = quem?.aprovador
   const devolucao = r.decisoes[0]?.decisao === "devolvida" ? r.decisoes[0] : null
@@ -147,6 +150,19 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
           </AlertDescription>
         </Alert>
       )}
+      {treinamento?.desatualizada && !antigas && (
+        <Alert variant="warning">
+          <AlertDescription className="grid gap-2">
+            <span>O treinamento mudou em Pessoal, e este rascunho ainda não acompanhou. Salve o que estiver aberto antes de atualizar.</span>
+            <AcaoDocumento
+              acao={acompanharTreinamentoAction}
+              campos={{ documento_id: id }}
+              rotulo="Atualizar o rascunho"
+              icone={<RefreshCw />}
+            />
+          </AlertDescription>
+        </Alert>
+      )}
       {resumo && <ResumoMudanca resumo={resumo} />}
       <p className="text-muted-foreground text-sm">
         Se faltar um dado, escreva [PREENCHER: o que falta] no lugar. O envio para aprovação fica bloqueado enquanto houver um.
@@ -160,6 +176,12 @@ export default async function RascunhoPage({ params }: { params: Promise<{ id: s
         numero={{ valor: r.sequencia, codigo: r.codigo, editavel: gestao || regras.codigo.confirma === "autor" }}
         quemAprova={quemAprovaEmTexto(regras)}
         regrasHref={r.norteador ? "/painel/ferramentas/documentos/regras?etapa=conferencia" : null}
+        treinamento={
+          treinamento && {
+            nome: treinamento.nome,
+            href: podeAcessar(sessao.permissoes, "pessoal_gestao") ? `/painel/pessoal/treinamentos/${treinamento.id}` : null,
+          }
+        }
         motivo={r.motivo}
         pedeMotivo={!nova}
         departamentos={departamentos}

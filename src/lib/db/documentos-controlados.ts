@@ -76,7 +76,7 @@ export type ParteRevisao = {
   ordem: number
   texto: string | null
   omitida: boolean
-  /** Sai das regras: não se edita aqui. */
+  /** Escrita pelo sistema (regras ou treinamento): não se edita aqui. */
   travada: boolean
   /** Carimbo da última gravação, para não passar por cima do que outra pessoa salvou. */
   carimbo: string
@@ -386,6 +386,14 @@ export async function recusaDeEditar(documentoId: string, usuarioId: string, p: 
   return deptos.length ? recusaDeElaborar(usuarioId, deptos) : null
 }
 
+/** A especificação de treinamento acompanha o cadastro em Pessoal. Se falhar, a página do documento avisa que o texto está diferente. */
+async function acompanharCadastro(tipo: string, documentoId: string, usuarioId: string | null) {
+  if (tipo !== "especificacao_treinamento") return
+  const { preencherRascunho } = await import("@/lib/db/documentos-especificacao")
+  const { erro } = await preencherRascunho(documentoId, usuarioId)
+  if (erro) console.error("documentos: especificação não preenchida pelo treinamento:", documentoId, erro)
+}
+
 const SEM_REGRAS = "Antes de criar documentos controlados, a entidade precisa aprovar o procedimento com as regras."
 
 export async function criarControlado(
@@ -438,6 +446,7 @@ export async function abrirRevisao(documentoId: string, motivo: string, usuarioI
     p_numero: r.numero,
     p_partes: r.partes,
   })
+  if (!erro) await acompanharCadastro(base.tipo, documentoId, usuarioId)
   return { erro }
 }
 
@@ -455,6 +464,7 @@ export async function atualizarPelasRegras(documentoId: string, usuarioId: strin
     p_numero: r.numero,
     p_partes: r.partes,
   })
+  if (!erro) await acompanharCadastro(base.tipo, documentoId, usuarioId)
   return { erro }
 }
 
@@ -531,7 +541,8 @@ export async function salvarCabecalho(
   const { erro } = await rpc("fa_documento_salvar_cabecalho", {
     p_versao: versaoId,
     p_usuario: usuarioId,
-    p_titulo: d.titulo,
+    // O título da especificação é o nome do treinamento.
+    p_titulo: base.tipo === "especificacao_treinamento" ? base.titulo : d.titulo,
     p_codigo: c.codigo ?? "",
     p_motivo: d.motivo,
     p_departamentos: departamentos,
@@ -589,6 +600,11 @@ export async function enviarParaAprovacao(versaoId: string, hash: string, usuari
   if (r.norteador) {
     const { erro } = await conferirProcedimento(r.partes, usuarioId)
     if (erro) return { erro }
+  }
+  if (r.tipo === "especificacao_treinamento") {
+    const { treinamentoDaEspecificacao } = await import("@/lib/db/documentos-especificacao")
+    if ((await treinamentoDaEspecificacao(r.documentoId))?.desatualizada)
+      return { erro: "O treinamento mudou em Pessoal. Atualize o rascunho antes de enviar." }
   }
   const faltas = impedimentosDoEnvio({ codigo: r.codigo, departamentos: r.departamentos.map((d) => d.id), partes: r.partes })
   if (faltas.length) return { erro: faltas[0] }

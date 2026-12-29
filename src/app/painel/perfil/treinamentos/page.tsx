@@ -22,7 +22,7 @@ import {
 import { requireSessaoPainel } from "@/lib/auth"
 import { exigirFuncionario } from "@/lib/db/perfil"
 import { urlArquivoPessoal } from "@/lib/db/pessoal"
-import { meusTreinamentos } from "@/lib/db/treinamentos"
+import { meusTreinamentos, minhasTurmas } from "@/lib/db/treinamentos"
 import { formatarData } from "@/lib/formato"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
@@ -34,7 +34,7 @@ export default async function MeusTreinamentosPage() {
   const sessao = await requireSessaoPainel()
   // Área de funcionário: diretor e demais usuários sem vínculo com o sindicato voltam ao perfil.
   await exigirFuncionario(sessao.usuario.id as string)
-  const treinamentos = await meusTreinamentos(sessao.usuario.id)
+  const [treinamentos, turmas] = await Promise.all([meusTreinamentos(sessao.usuario.id), minhasTurmas(sessao.usuario.id)])
   const urls = new Map<string, string | null>()
   for (const t of treinamentos) {
     urls.set(t.id, await urlArquivoPessoal(t.certificado_url))
@@ -56,6 +56,33 @@ export default async function MeusTreinamentosPage() {
         <TileIndicador rotulo="Certificados vencidos" valor={String(treinamentos.filter((t) => t.vencido).length)} />
       </section>
 
+      {turmas.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Próximas turmas</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y text-sm">
+              {turmas.map((t) => (
+                <li key={t.id} className="py-2 first:pt-0 last:pb-0">
+                  <p className="font-medium">{t.treinamento}</p>
+                  <p className="text-muted-foreground">
+                    {[
+                      `${formatarData(t.inicio)}${t.termino && t.termino !== t.inicio ? ` a ${formatarData(t.termino)}` : ""}`,
+                      t.horario,
+                      t.local,
+                      t.instrutor && `com ${t.instrutor}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -63,8 +90,7 @@ export default async function MeusTreinamentosPage() {
             <GraduationCap className="text-muted-foreground size-4" />
           </div>
           <CardDescription>
-            {treinamentos.length} treinamento
-            {treinamentos.length === 1 ? "" : "s"} com certificado
+            {treinamentos.length === 1 ? "1 treinamento feito" : `${treinamentos.length} treinamentos feitos`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -117,7 +143,7 @@ export default async function MeusTreinamentosPage() {
                             </Badge>
                           ) : (
                             <span className="text-muted-foreground">
-                              {formatarData(t.valido_ate)}
+                              {t.renovado ? `Venceu ${formatarData(t.valido_ate)}, já refeito` : formatarData(t.valido_ate)}
                             </span>
                           )
                         ) : (

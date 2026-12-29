@@ -7,6 +7,7 @@ import { requirePermissao } from "@/lib/auth"
 import { type EstadoForm } from "@/lib/contas"
 import { hojeSP, lerEmLotes } from "@/lib/db/comum"
 import { analisarSST, sugerirPlanoCargos } from "@/lib/db/pessoal-sst-ia"
+import { desvincularDocumento, vincularDocumento } from "@/lib/db/atividade-documentos"
 import { buscarAtividade } from "@/lib/db/pessoal-sst"
 import { DIAS_SEMANA } from "@/lib/pessoal-sst-constantes"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -603,6 +604,25 @@ export async function excluirFerramenta(
   if (error) return { erro: `Não foi possível excluir: ${mensagemErro(error)}` }
   if (atividadeId) revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
   return { ok: "Ferramenta removida." }
+}
+
+// Documentos ------------------------------------------------------------------
+
+export async function vincularDocumentoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  await exigir()
+  const atividadeId = txt(fd, "atividade_id") ?? ""
+  const { erro } = await vincularDocumento(atividadeId, txt(fd, "documento_id") ?? "")
+  if (erro) return { erro }
+  revalidatePath(`/painel/pessoal/atribuicoes/atividades/${atividadeId}`)
+  return { ok: "Documento vinculado." }
+}
+
+export async function desvincularDocumentoAction(_prev: EstadoForm, fd: FormData): Promise<EstadoForm> {
+  await exigir()
+  const { erro } = await desvincularDocumento(txt(fd, "id") ?? "")
+  if (erro) return { erro }
+  revalidatePath(`/painel/pessoal/atribuicoes/atividades/${txt(fd, "atividade_id")}`)
+  return { ok: "Documento retirado." }
 }
 
 // Perigos ---------------------------------------------------------------------

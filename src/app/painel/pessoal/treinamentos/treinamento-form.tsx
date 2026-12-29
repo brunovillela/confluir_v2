@@ -45,7 +45,7 @@ export function TreinamentoForm({
   )
   const envio2 = useEnvioFormulario(excluirAction, estadoExcluir, {
     antes: (e) => {
-        confirmarEnvio(e, "Excluir este treinamento? Só é possível excluir treinamentos sem alunos.")
+        confirmarEnvio(e, "Excluir este treinamento? Só é possível excluir treinamentos sem registros, turmas nem especificação.")
       },
   })
 

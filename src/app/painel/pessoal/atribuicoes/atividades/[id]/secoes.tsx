@@ -30,6 +30,7 @@ import {
   adicionarPerigo,
   adicionarRisco,
   analisarAtividadeComIA,
+  desvincularDocumentoAction,
   excluirExecutor,
   excluirFerramenta,
   excluirMedida,
@@ -38,6 +39,7 @@ import {
   marcarAtividadeAvaliada,
   revalidarExecutor,
   salvarExecutor,
+  vincularDocumentoAction,
 } from "../../actions"
 import { useEnvioFormulario } from "@/hooks/use-envio-formulario"
 import { SelectNativo } from "@/components/ui/select-nativo"
@@ -358,6 +360,74 @@ export function SecaoFerramentas({
           Adicionar
         </Button>
       </form>
+    </div>
+  )
+}
+
+// ── Documentos ───────────────────────────────────────────────────────────────
+
+export function SecaoDocumentos({
+  atividadeId,
+  documentos,
+  opcoes,
+}: {
+  atividadeId: string
+  documentos: { id: string; nome: string; versaoId: string | null }[]
+  opcoes: { id: string; nome: string }[]
+}) {
+  const [estado, action, pend] = useActionState(vincularDocumentoAction, {})
+  const envio = useEnvioFormulario(action, estado)
+  return (
+    <div className="grid gap-3">
+      {estado.erro && (
+        <Alert variant="destructive">
+          <AlertDescription>{estado.erro}</AlertDescription>
+        </Alert>
+      )}
+      {documentos.length > 0 && (
+        <ul className="divide-y rounded-lg border">
+          {documentos.map((d) => (
+            <li key={d.id} className="flex items-center gap-2 px-3 py-2 text-sm">
+              <span className="flex-1">
+                {d.versaoId ? (
+                  <a
+                    href={`/painel/pessoal/atribuicoes/documentos/procedimento/${d.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    {d.nome}
+                  </a>
+                ) : (
+                  d.nome
+                )}
+              </span>
+              <BotaoExcluir action={desvincularDocumentoAction} hidden={{ id: d.id, atividade_id: atividadeId }} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {opcoes.length > 0 ? (
+        <form action={action} {...envio} className="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="atividade_id" value={atividadeId} />
+          <SelectNativo name="documento_id" aria-label="Documento" required defaultValue="" className="min-w-0 flex-1">
+            <option value="" disabled>
+              Escolha o documento
+            </option>
+            {opcoes.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.nome}
+              </option>
+            ))}
+          </SelectNativo>
+          <Button type="submit" variant="secondary" disabled={pend}>
+            {pend && <Loader2 className="animate-spin" />}
+            Vincular
+          </Button>
+        </form>
+      ) : (
+        documentos.length === 0 && <p className="text-muted-foreground text-sm">Nenhum documento em uso para vincular.</p>
+      )}
     </div>
   )
 }

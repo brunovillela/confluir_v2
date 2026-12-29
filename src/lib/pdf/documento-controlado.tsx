@@ -12,7 +12,7 @@ import { COR } from "./tema"
 
 const CM = 28.35
 
-const s = StyleSheet.create({
+export const estilosDocumento = StyleSheet.create({
   page: { paddingTop: CM * 3.6, paddingHorizontal: CM * 1.4, paddingBottom: CM * 1.8, fontSize: 10.5, fontFamily: "Helvetica", color: COR.texto },
   cabecalho: {
     position: "absolute",
@@ -53,6 +53,8 @@ const s = StyleSheet.create({
   },
 })
 
+const s = estilosDocumento
+
 export type DadosDocumentoPDF = {
   entidade: string | null
   logo: string | null
@@ -75,6 +77,36 @@ export type DadosDocumentoPDF = {
   geradoEm: string
 }
 
+/** Cabeçalho repetido em toda página. Sem `dados`, a caixa do código não aparece. */
+export function CabecalhoDocumento(d: { entidade: string | null; logo: string | null; titulo: string; tipo: string | null; dados: (string | null)[] | null }) {
+  return (
+    <View style={s.cabecalho} fixed>
+      {d.logo ? (
+        <View style={s.caixaLogo}>
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- Image do @react-pdf não aceita alt */}
+          <Image src={d.logo} style={s.logo} />
+        </View>
+      ) : null}
+      <View style={s.caixaTitulo}>
+        {d.entidade ? <Text style={s.entidade}>{d.entidade}</Text> : null}
+        <Text style={s.titulo}>{d.titulo}</Text>
+        {d.tipo ? <Text style={s.tipo}>{d.tipo}</Text> : null}
+      </View>
+      {d.dados ? (
+        <View style={s.caixaDados}>
+          {d.dados
+            .filter((x): x is string => Boolean(x))
+            .map((x, i) => (
+              <Text key={i} style={i === 0 ? [s.dado, s.forte] : s.dado}>
+                {x}
+              </Text>
+            ))}
+        </View>
+      ) : null}
+    </View>
+  )
+}
+
 export function DocumentoControladoPDF({ d }: { d: DadosDocumentoPDF }) {
   return (
     <Document title={[d.codigo, d.titulo].filter(Boolean).join(" · ")}>
@@ -84,25 +116,13 @@ export function DocumentoControladoPDF({ d }: { d: DadosDocumentoPDF }) {
             {d.marca}
           </Text>
         ) : null}
-        <View style={s.cabecalho} fixed>
-          {d.logo ? (
-            <View style={s.caixaLogo}>
-              {/* eslint-disable-next-line jsx-a11y/alt-text -- Image do @react-pdf não aceita alt */}
-              <Image src={d.logo} style={s.logo} />
-            </View>
-          ) : null}
-          <View style={s.caixaTitulo}>
-            {d.entidade ? <Text style={s.entidade}>{d.entidade}</Text> : null}
-            <Text style={s.titulo}>{d.titulo}</Text>
-            <Text style={s.tipo}>{d.tipo}</Text>
-          </View>
-          <View style={s.caixaDados}>
-            <Text style={[s.dado, s.forte]}>{d.codigo ?? "Sem código"}</Text>
-            <Text style={s.dado}>Revisão {d.revisao}</Text>
-            <Text style={s.dado}>{d.situacao}</Text>
-            {d.vigenteDesde ? <Text>Desde {d.vigenteDesde}</Text> : null}
-          </View>
-        </View>
+        <CabecalhoDocumento
+          entidade={d.entidade}
+          logo={d.logo}
+          titulo={d.titulo}
+          tipo={d.tipo}
+          dados={[d.codigo ?? "Sem código", `Revisão ${d.revisao}`, d.situacao, d.vigenteDesde ? `Desde ${d.vigenteDesde}` : null]}
+        />
 
         <Text style={{ fontSize: 8.5, color: COR.apoio }}>
           {d.departamentos === null

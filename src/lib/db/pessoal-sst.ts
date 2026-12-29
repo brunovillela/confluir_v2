@@ -757,6 +757,7 @@ export async function matrizTreinamento(): Promise<LinhaMatriz[]> {
           admin
             .from("pessoal_treinamentos_alunos")
             .select("aluno_id, treinamento_id, data_termino")
+            .eq("concluido", true)
             .order("id")
             .range(de, ate)
       ),

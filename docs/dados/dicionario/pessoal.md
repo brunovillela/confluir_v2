@@ -2,7 +2,7 @@
 
 # Pessoal (RH da entidade)
 
-90 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
+92 tabelas. Diagrama: [er/pessoal.md](../er/pessoal.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
@@ -10,6 +10,7 @@
 | [pes_atestados_medicos](#pes_atestados_medicos) | **sensível: saúde**, identificação, trabalhista | Atestado médico de um funcionário da entidade (período, dias, CID, arquivo, acompanhamento de familiar). Migrado do Bubble; gravado na ficha… |
 | [pessoal_anuenio](#pessoal_anuenio) | financeiro, trabalhista | Lançamento de anuênio de um funcionário: degrau atual e próximo na tabela de anuênios, com as datas de avanço (automático no aniversário de … |
 | [pessoal_anuenio_base](#pessoal_anuenio_base) | — | Tabela de degraus do anuênio: anos de casa (nivel, 0 a 30) e alíquota sobre o salário básico. Espelho do Bubble; cadastrada em Pessoal > Anu… |
+| [pessoal_atividade_documentos](#pessoal_atividade_documentos) | — | Documentos que orientam uma atividade das atribuições. |
 | [pessoal_atividade_medidas_seguranca](#pessoal_atividade_medidas_seguranca) | — | Espelho de "Pessoal - Atividade medidas segurança" do Bubble |
 | [pessoal_atividades](#pessoal_atividades) | trabalhista | Atividade (atribuição) executada na entidade, base do inventário de SST: descrição, presença e avaliação; filhas guardam executores, ferrame… |
 | [pessoal_atividades_executores](#pessoal_atividades_executores) | trabalhista | Quem executa uma atividade (funcionário ou fornecedor), com recorrência e tempo dedicado. Espelho do Bubble; editada em Pessoal > Atribuiçõe… |
@@ -91,6 +92,7 @@
 | [pessoal_telegram_diarias](#pessoal_telegram_diarias) | identificação | Pedido de diária em andamento no bot do Telegram (/diaria): o passo da conversa e as respostas até ali; apagada ao confirmar ou cancelar e e… |
 | [pessoal_treinamentos](#pessoal_treinamentos) | — | Catálogo de treinamentos (carga horária e validade em meses) usado em SST. Herdado do Bubble; cadastrado em Pessoal > Treinamentos. |
 | [pessoal_treinamentos_alunos](#pessoal_treinamentos_alunos) | trabalhista | Participação de um funcionário num treinamento (datas e certificado), usada no controle de vencimentos. Espelho do Bubble; gravada em Pessoa… |
+| [pessoal_treinamentos_turmas](#pessoal_treinamentos_turmas) | identificação | Turmas dos treinamentos: datas, local, instrutor e situação. |
 | [pessoal_uso_justificativas](#pessoal_uso_justificativas) | trabalhista | Motivo que o funcionário informa para o uso do painel fora do expediente num dia (urgência, combinado com a chefia, plantão, compensação, ou… |
 | [pessoal_uso_painel](#pessoal_uso_painel) | identificação | Blocos contínuos de uso do painel por funcionário com jornada vinculada (sinal por minuto com a aba visível e em uso). Base do relatório de … |
 | [pessoal_uso_vistos](#pessoal_uso_vistos) | trabalhista | Uso do painel fora do expediente que a gestão do Pessoal marcou como visto, por funcionário e mês, com o retrato do que foi visto (22/12/202… |
@@ -205,6 +207,28 @@ Tabela de degraus do anuênio: anos de casa (nivel, 0 a 30) e alíquota sobre o 
 
 Índices: `pessoal_anuenio_base_bubble_id_key`, `pessoal_anuenio_base_pkey`
 
+## pessoal_atividade_documentos
+
+Documentos que orientam uma atividade das atribuições.
+
+- **LGPD:** nenhum dado pessoal
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `atividade_id` | uuid | não |  |  |  |  |
+| `documento_id` | uuid | não |  |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `atividade_id, emp_proprietaria_id` → pessoal_atividades; `documento_id, emp_proprietaria_id` → fa_documentos
+
+Únicas: `UNIQUE (atividade_id, documento_id)`
+
+Índices: `pessoal_atividade_documentos_documento_idx`, `pessoal_atividade_documentos_pkey`, `pessoal_atividade_documentos_uk`
+
 ## pessoal_atividade_medidas_seguranca
 
 Espelho de "Pessoal - Atividade medidas segurança" do Bubble
@@ -264,7 +288,7 @@ Atividade (atribuição) executada na entidade, base do inventário de SST: desc
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `idx_pessoal_atividades_emp`, `pessoal_atividades_bubble_id_key`, `pessoal_atividades_pkey`
+Índices: `idx_pessoal_atividades_emp`, `pessoal_atividades_bubble_id_key`, `pessoal_atividades_id_emp_uidx`, `pessoal_atividades_pkey`
 
 ## pessoal_atividades_executores
 
@@ -2400,10 +2424,15 @@ Catálogo de treinamentos (carga horária e validade em meses) usado em SST. Her
 | `emp_proprietaria_id` | uuid | sim |  | → empresa |  |  |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim | `now()` |  |  |  |
+| `publico_alvo` | text | sim |  |  |  | Para quem é o treinamento. Vai para a especificação de treinamento. |
+| `objetivos` | text | sim |  |  |  | O que a pessoa deve saber fazer ao final. |
+| `conteudo` | text | sim |  |  |  | Conteúdo programático. |
+| `metodologia` | text | sim |  |  |  | Como o treinamento é dado. |
+| `avaliacao` | text | sim |  |  |  | Como a pessoa é avaliada e o que precisa para receber o certificado. |
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `pessoal_treinamentos_bubble_id_key`, `pessoal_treinamentos_pkey`
+Índices: `pessoal_treinamentos_bubble_id_key`, `pessoal_treinamentos_id_emp_uidx`, `pessoal_treinamentos_pkey`
 
 ## pessoal_treinamentos_alunos
 
@@ -2411,13 +2440,13 @@ Participação de um funcionário num treinamento (datas e certificado), usada n
 
 - **LGPD:** trabalhista · titulares: funcionários
 - **RLS:** ligado · policies: `tenant_isolation`
-- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `turma_aluno_preparar` → `pessoal_turma_aluno_preparar`
 
 | Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
 |---|---|---|---|---|---|---|
 | 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
 | `bubble_id` | text | sim |  |  |  |  |
-| `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` | → empresa |  |  |
+| `emp_proprietaria_id` | uuid | sim |  | → empresa |  |  |
 | `data_inicio` | date | sim |  |  | trabalhista |  |
 | `data_termino` | date | sim |  |  | trabalhista |  |
 | `certificado_url` | text | sim |  |  | trabalhista | URL do arquivo no Bubble CDN -- TODO: migrar para Supabase Storage |
@@ -2425,10 +2454,42 @@ Participação de um funcionário num treinamento (datas e certificado), usada n
 | `treinamento_id` | uuid | sim |  | → pessoal_treinamentos |  |  |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `updated_at` | timestamp with time zone | sim | `now()` |  |  |  |
+| `turma_id` | uuid | sim |  |  |  | Turma do registro; vazio = registro avulso. |
+| `concluido` | boolean | não | `true` |  |  | Fez o treinamento. Na turma, só depois de encerrada e com a presença marcada. |
+
+Chaves estrangeiras compostas: `turma_id, emp_proprietaria_id` → pessoal_treinamentos_turmas
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `pessoal_treinamentos_alunos_bubble_id_key`, `pessoal_treinamentos_alunos_pkey`
+Índices: `pessoal_treinamentos_alunos_bubble_id_key`, `pessoal_treinamentos_alunos_pkey`, `pessoal_treinamentos_alunos_turma_uidx`
+
+## pessoal_treinamentos_turmas
+
+Turmas dos treinamentos: datas, local, instrutor e situação.
+
+- **LGPD:** identificação · titulares: usuarios
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`, `turma_datas` → `pessoal_turma_datas`, `turma_proteger` → `pessoal_turma_proteger`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `treinamento_id` | uuid | não |  |  |  |  |
+| `data_inicio` | date | não |  |  |  |  |
+| `data_termino` | date | sim |  |  |  |  |
+| `horario` | text | sim |  |  |  |  |
+| `local` | text | sim |  |  |  |  |
+| `instrutor` | text | sim |  |  | identificação | Nome de quem dá o treinamento (texto livre). |
+| `situacao` | text | não | `'prevista'::text` |  |  |  |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+| `updated_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `treinamento_id, emp_proprietaria_id` → pessoal_treinamentos
+
+Checks: `pessoal_treinamentos_turmas_datas_check` `CHECK (((data_termino IS NULL) OR (data_termino >= data_inicio)))`; `pessoal_treinamentos_turmas_situacao_check` `CHECK ((situacao = ANY (ARRAY['prevista'::text, 'realizada'::text, 'cancelada'::text])))`
+
+Índices: `pessoal_treinamentos_turmas_id_emp_uidx`, `pessoal_treinamentos_turmas_pkey`, `pessoal_treinamentos_turmas_treinamento_idx`
 
 ## pessoal_uso_justificativas
 

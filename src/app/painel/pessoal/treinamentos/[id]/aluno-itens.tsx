@@ -51,8 +51,8 @@ export function AlunoTreinamentoForm({
       <CardHeader>
         <CardTitle className="text-base">
           {aluno
-            ? `Editar aluno — ${aluno.alunoNome ?? "(sem nome)"}`
-            : "Adicionar aluno"}
+            ? `Editar registro — ${aluno.alunoNome ?? "(sem nome)"}`
+            : "Registrar treinamento já feito"}
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -149,7 +149,7 @@ export function AlunoTreinamentoForm({
             )}
             <Button type="submit" disabled={pendente}>
               {pendente && <Loader2 className="animate-spin" />}
-              {aluno ? "Salvar aluno" : "Adicionar aluno"}
+              {aluno ? "Salvar registro" : "Adicionar registro"}
             </Button>
           </div>
         </form>
@@ -171,7 +171,7 @@ export function ExcluirAlunoBotao({
   )
   const envio2 = useEnvioFormulario(formAction, estado, {
     antes: (e) => {
-      confirmarEnvio(e, "Excluir este aluno do treinamento?")},
+      confirmarEnvio(e, "Excluir este registro de treinamento?")},
   })
 
   return (

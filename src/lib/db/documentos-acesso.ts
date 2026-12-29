@@ -243,19 +243,35 @@ export async function documentosAVerificar(client: SupabaseClient, emp: string, 
   )
   if (itens.length === 0) return new Set()
   const um = (v: unknown) => (Array.isArray(v) ? v[0] : v) as Linha | null
+  return quePossoElaborar(
+    client,
+    emp,
+    usuarioId,
+    itens.map((i) => ({ documentoId: String(i.documento_id), versaoId: String(i.versao_id), restrito: um(i.documento)?.restrito === true }))
+  )
+}
+
+/** Dos documentos da lista, os que a pessoa abre e que a regra da entidade deixa ela elaborar. */
+export async function quePossoElaborar(
+  client: SupabaseClient,
+  emp: string,
+  usuarioId: string,
+  itens: { documentoId: string; versaoId: string; restrito: boolean }[]
+): Promise<Set<string>> {
+  if (itens.length === 0) return new Set()
   const { data: config, error } = await client.from("fa_documentos_config").select("regras").eq("emp_proprietaria_id", emp).eq("situacao", "vigente").maybeSingle()
   if (error) throw error
   const porDepartamento = lerRegras(config?.regras).elabora === "departamento"
   const [autorizados, meus, deptos] = await Promise.all([
-    itens.some((i) => um(i.documento)?.restrito === true) ? documentosAutorizados(usuarioId, { client, emp }) : new Set<string>(),
+    itens.some((i) => i.restrito) ? documentosAutorizados(usuarioId, { client, emp }) : new Set<string>(),
     porDepartamento ? departamentosDaPessoa(usuarioId, { client, emp }) : Promise.resolve<string[]>([]),
-    porDepartamento ? departamentosDasVersoes(client, itens.map((i) => String(i.versao_id))) : new Map<string, string[]>(),
+    porDepartamento ? departamentosDasVersoes(client, itens.map((i) => i.versaoId)) : new Map<string, string[]>(),
   ])
   return new Set(
     itens
-      .filter((i) => um(i.documento)?.restrito !== true || autorizados.has(String(i.documento_id)))
-      .filter((i) => !porDepartamento || (deptos.get(String(i.versao_id)) ?? []).some((d) => meus.includes(d)))
-      .map((i) => String(i.documento_id))
+      .filter((i) => !i.restrito || autorizados.has(i.documentoId))
+      .filter((i) => !porDepartamento || (deptos.get(i.versaoId) ?? []).some((d) => meus.includes(d)))
+      .map((i) => i.documentoId)
   )
 }
 

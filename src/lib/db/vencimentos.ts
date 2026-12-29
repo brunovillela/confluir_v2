@@ -480,7 +480,7 @@ async function treinamentos(f: Fonte): Promise<ItemVencimento[]> {
     f.svc.from("pessoal_treinamentos").select("id, treinamento, vencimento_meses").eq("emp_proprietaria_id", f.tenantId).not("vencimento_meses", "is", null),
     // PostgREST corta em 1.000 linhas — matrículas em lotes (erro → vazio, como antes).
     lerEmLotes<{ id: string; aluno_id: unknown; treinamento_id: unknown; data_termino: unknown }>((de, ate) =>
-      f.svc.from("pessoal_treinamentos_alunos").select("id, aluno_id, treinamento_id, data_termino").eq("emp_proprietaria_id", f.tenantId).not("data_termino", "is", null).order("id").range(de, ate)
+      f.svc.from("pessoal_treinamentos_alunos").select("id, aluno_id, treinamento_id, data_termino").eq("emp_proprietaria_id", f.tenantId).eq("concluido", true).not("data_termino", "is", null).order("id").range(de, ate)
     ).catch(() => []),
   ])
   const porCurso = new Map((cursos ?? []).map((c) => [String(c.id), c]))

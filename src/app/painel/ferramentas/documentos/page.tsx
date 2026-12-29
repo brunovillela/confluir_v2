@@ -26,6 +26,8 @@ export const metadata: Metadata = { title: "Documentos — Confluir" }
 type Params = { busca?: string; categoria?: string; tipo?: string; departamento?: string; aba?: string }
 
 const BASE = "/painel/ferramentas/documentos"
+/** Os que se redigem aqui e a especificação, criada em Pessoal › Treinamentos. */
+const TIPOS_DO_FILTRO: string[] = [...TIPOS_REDIGIDOS, "especificacao_treinamento"]
 
 export default async function DocumentosPage({ searchParams }: { searchParams: Promise<Params> }) {
   const sessao = await requirePermissao("ferramentas_documentos", ["ferramentas_documentos_edicao", "ferramentas_documentos_gestao"])
@@ -37,7 +39,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
   const [categorias, controlados] = await Promise.all([listarCategoriasDocumentos(), controleAtivo()])
   const [departamentos, config] = controlados ? await Promise.all([departamentosParaDocumento(), obterConfiguracao()]) : [[], null]
   const categoriaId = categorias.some((c) => c.id === brutos.categoria) ? brutos.categoria! : ""
-  const tipo = controlados && [...(TIPOS_REDIGIDOS as string[]), "comum"].includes(brutos.tipo ?? "") ? brutos.tipo! : ""
+  const tipo = controlados && [...TIPOS_DO_FILTRO, "comum"].includes(brutos.tipo ?? "") ? brutos.tipo! : ""
   const departamentoId = departamentos.some((d) => d.id === brutos.departamento) ? brutos.departamento! : ""
 
   const abas: { chave: AbaDocumentos; rotulo: string }[] = [
@@ -45,7 +47,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
     ...(controlados
       ? [
           { chave: "elaboracao" as const, rotulo: "Em elaboração" },
-          ...(edita && config?.vigente ? [{ chave: "verificar" as const, rotulo: "A verificar" }] : []),
+          ...(edita && config?.vigente ? [{ chave: "verificar" as const, rotulo: "A verificar" }, { chave: "fonte" as const, rotulo: "Fonte alterada" }] : []),
           // Fila da gestão (Caixa de entrada), quando a regra deixa o número com ela.
           ...(gestao && config?.vigente?.regras.codigo.confirma === "gestao" ? [{ chave: "numero" as const, rotulo: "Aguardando número" }] : []),
           { chave: "aprovacao" as const, rotulo: "Aguardando aprovação" },
@@ -143,6 +145,12 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
         </p>
       )}
 
+      {aba === "fonte" && (
+        <p className="text-muted-foreground text-sm">
+          Uma fonte citada nestes documentos mudou ou saiu de vigor. Abra cada um e diga se o texto continua valendo ou precisa de revisão.
+        </p>
+      )}
+
       <form className="flex flex-wrap items-center gap-2" action={BASE}>
         {aba !== "vigentes" && <input type="hidden" name="aba" value={aba} />}
         <Input
@@ -165,7 +173,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
           <>
             <SelectNativo name="tipo" aria-label="Tipo" defaultValue={tipo} className="w-auto max-w-52 truncate">
               <option value="">Todos os tipos</option>
-              {TIPOS_REDIGIDOS.map((t) => (
+              {TIPOS_DO_FILTRO.map((t) => (
                 <option key={t} value={t}>
                   {rotuloTipo(t)}
                 </option>

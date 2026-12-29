@@ -3,11 +3,11 @@
   pessoa nesta área e, dela, cada registro. Veja [como cada área se organiza](/painel/ajuda/pessoal) (seção "Como cada área se organiza").
 </Aviso>
 
-<Print src="pessoal/treinamentos-area.png" alt="Área de Treinamentos: os indicadores (treinamentos no catálogo, matrículas, ativos com certificado vencido e exigidos pendentes) e as abas Funcionários e Catálogo." legenda="A área: indicadores e a trilha de cada funcionário." />
+<Print src="pessoal/treinamentos-area.png" alt="Área de Treinamentos: os indicadores (treinamentos no catálogo, treinamentos feitos, ativos com certificado vencido e exigidos pendentes) e as abas Funcionários e Catálogo." legenda="A área: indicadores e a trilha de cada funcionário." />
 
 <Print src="pessoal/treinamentos-funcionario.png" alt="Página da funcionária em Treinamentos: treinamentos feitos, carga horária, certificados vencidos, exigidos pendentes e a lista dos cursos com período e validade." legenda="Nível 2: a trilha de treinamentos de uma pessoa." />
 
-<Print src="pessoal/treinamentos-registro.png" alt="A turma de um treinamento aberta a partir da trilha da funcionária: o cabeçalho dela e, abaixo, a turma com os alunos com período, validade e certificado, e o formulário Adicionar aluno." legenda="Nível 3: a turma do treinamento; aberta pela trilha da pessoa, mantém o cabeçalho dela." />
+<Print src="pessoal/treinamentos-registro.png" alt="A página de um treinamento aberta a partir da trilha da funcionária: o cabeçalho dela e, abaixo, as turmas e a lista Quem já fez, com período, validade e certificado." legenda="Nível 3: o treinamento, com as turmas e quem já fez; aberto pela trilha da pessoa, mantém o cabeçalho dela." />
 
 <Print src="pessoal/perfil-treinamentos.png" alt="Meus treinamentos: treinamentos feitos, carga horária e certificados vencidos, acima da lista com período e validade." legenda="O que o funcionário vê: Meu perfil → Treinamentos (só consulta)." />
 
@@ -19,7 +19,7 @@ certificados — com controle de validade.
 ## Onde fica
 
 Em **Pessoal → Treinamentos**. No alto, os quadros **Treinamentos no
-catálogo**, **Matrículas**, **Ativos com certificado vencido** e, quando a
+catálogo**, **Treinamentos feitos**, **Ativos com certificado vencido** e, quando a
 entidade usa a matriz de treinamento, **Exigidos pendentes** (o clique ordena a
 lista por quem tem mais pendências). Há duas abas: **Funcionários** (a trilha
 de cada pessoa) e **Catálogo** (os cursos).
@@ -41,26 +41,75 @@ de cada pessoa) e **Catálogo** (os cursos).
 | **Carga horária (h)** | Número de horas. Ex.: 8. |
 | **Validade (meses)** | Número inteiro. Em branco, o certificado **não expira**. |
 
-A lista do catálogo mostra **Treinamento**, **Carga**, a validade e quantos
-**Alunos** cada um teve.
+A lista do catálogo mostra **Treinamento**, **Carga**, a validade e em **Vezes
+feito** quantas participações já houve.
 
-## Registrar quem fez
+Na página do treinamento, **Conteúdo do treinamento** guarda o público-alvo, os
+objetivos, o conteúdo programático, a metodologia e a avaliação.
+
+## Organizar uma turma
+
+<PassoAPasso>
+  <Passo titulo="Criar a turma">
+    Na página do treinamento, abra **Nova turma**, informe o **Início *** e, se quiser, o término, o horário, o local e quem conduz. Clique em **Criar turma**.
+  </Passo>
+  <Passo titulo="Incluir os participantes">
+    Em **Incluir participantes**, marque os funcionários e clique em **Incluir marcados**. Se a turma ainda vai acontecer, cada um recebe um aviso e a vê em **Meu perfil → Treinamentos**.
+  </Passo>
+  <Passo titulo="Imprimir a ficha de presença">
+    O botão **Ficha de presença** abre o PDF com os dados da turma, os nomes e o espaço para assinar.
+  </Passo>
+  <Passo titulo="Registrar a presença">
+    A partir do último dia, abra **Registrar presença e encerrar**, desmarque quem faltou e clique em **Encerrar turma**. O treinamento passa a contar para quem participou.
+  </Passo>
+  <Passo titulo="Anexar os certificados">
+    Na turma encerrada, use **Anexar certificado** na linha de cada pessoa.
+  </Passo>
+</PassoAPasso>
+
+<Print src="pessoal/treinamentos-turma.png" alt="A página de uma turma encerrada: data, horário, local e quem conduziu, os botões Ficha de presença e Reabrir turma e a lista de participantes, com quem concluiu, quem faltou e os certificados." legenda="A turma depois da presença registrada." />
+
+- **Mudou a data?** Edite a turma: quem está nela é avisado da data nova.
+- **Não vai acontecer?** Use **Cancelar turma**. Ela fica no histórico e não conta como feita.
+- **Encerrou com erro?** **Reabrir turma** volta a deixá-la prevista, para corrigir a presença.
+- **Excluir turma** só aparece quando não há participantes.
+
+## Registrar um treinamento já feito
+
+Para um curso feito fora de uma turma, como o de outra instituição:
 
 <PassoAPasso>
   <Passo titulo="Abrir o treinamento">
     No **Catálogo**, clique no nome do treinamento.
   </Passo>
-  <Passo titulo="Adicionar o aluno">
-    Abra **Adicionar aluno** e preencha **Funcionário ***, **Início *** e **Término**. Em **Certificado (PDF/JPG/PNG, opcional)**, anexe o certificado (PDF, JPG, PNG ou WebP, até 5 MB). Clique em **Adicionar aluno**.
+  <Passo titulo="Preencher o registro">
+    Em **Registrar treinamento já feito**, preencha **Funcionário ***, **Início *** e **Término**. Em **Certificado (PDF/JPG/PNG, opcional)**, anexe o certificado (PDF, JPG, PNG ou WebP, até 5 MB). Clique em **Adicionar registro**.
   </Passo>
   <Passo titulo="Conferir a validade">
-    A lista de **Alunos** mostra **Funcionário**, **Período**, **Válido até** e **Certificado**.
+    A lista **Quem já fez** mostra **Funcionário**, **Período**, **Válido até** e **Certificado**.
   </Passo>
 </PassoAPasso>
 
-Cada funcionário entra uma vez por treinamento. Para uma reciclagem, edite a
-linha do aluno com as datas novas e o certificado novo: o anexo **substitui o
-atual**.
+## Reciclagem
+
+A mesma pessoa pode fazer o treinamento outra vez: inclua-a numa turma nova ou
+faça outro registro, com as datas novas. O registro anterior fica no histórico
+como **já refeito** e deixa de contar como vencido.
+
+## Especificação do treinamento
+
+Nas entidades que usam [documentos controlados](/painel/ajuda/ferramentas/documentos),
+quem cria documentos pode gerar a **especificação** na página do treinamento:
+escolha os departamentos e clique em **Criar especificação**. O texto vem deste
+cadastro. O que estiver em branco aparece como [PREENCHER: ...] e impede o envio
+para aprovação.
+
+Quando o cadastro muda, o rascunho acompanha. Se a especificação já está em
+vigor, o sistema abre uma revisão nova, que alguém confere e envia para
+aprovação.
+
+A **Ficha de presença** segue o formulário aprovado em Documentos, com o código e
+a revisão dele. Sem formulário aprovado, sai uma lista simples.
 
 <Aviso tipo="nota" titulo="Como a validade é contada">
   **Válido até** é o **término** mais a validade do catálogo, em meses. Sem
@@ -83,25 +132,25 @@ atividades** cruza o que as atividades dela pedem em
 | **Falta fazer** | A atividade exige e não há registro. |
 | **Sem treinamento no catálogo** | A atividade exige um treinamento que não foi cadastrado no catálogo. Cadastre-o. |
 
-<Print src="pessoal/treinamentos.png" alt="Treinamentos na aba Catálogo: nome, carga horária, validade e número de alunos." legenda="A aba Catálogo: os cursos e a contagem de alunos." />
+<Print src="pessoal/treinamentos.png" alt="Treinamentos na aba Catálogo: nome, carga horária, validade e quantas vezes foi feito." legenda="A aba Catálogo: os cursos e quantas vezes cada um foi feito." />
 
 ## Excluir
 
-- **Excluir este aluno do treinamento?**: a lixeira na linha do aluno apaga o
-  registro do aluno, sem volta.
-- **Excluir** o treinamento só funciona sem alunos. A tela pergunta "Excluir
-  este treinamento? Só é possível excluir treinamentos sem alunos."
+- A lixeira na linha de **Quem já fez** apaga aquele registro, sem volta. O
+  registro que veio de uma turma se corrige na turma, em **Ver turma**.
+- **Excluir** o treinamento só funciona sem registros, sem turmas e sem
+  especificação em Documentos.
 
 ## Erros comuns
 
 - **"O certificado nunca vence."** O treinamento está sem **Validade (meses)** no
-  catálogo, ou o aluno está sem **Término**.
-- **"O aluno não aparece no treinamento."** Ele precisa ser adicionado dentro do
-  treinamento, em **Adicionar aluno**.
-- **"Este funcionário já está neste treinamento."** Edite a linha dele em vez de
-  adicionar de novo.
+  catálogo, ou o registro está sem **Término**.
+- **"A pessoa está na turma, mas o treinamento não conta."** Falta encerrar a
+  turma com a presença dela marcada.
+- **"Este funcionário já tem um registro deste treinamento com o mesmo início."**
+  Edite a linha dele em vez de registrar de novo.
 - **"O término não pode ser antes do início."** Confira as datas.
-- **"O treinamento tem N alunos — exclua os alunos antes."** Exclua os alunos ou
+- **"O treinamento tem N registros de participação."** Exclua os registros ou
   mantenha o treinamento no catálogo.
 - **"Validade em meses deve ser um inteiro (em branco = não expira)."** Use só
   números inteiros, como 12 ou 24.

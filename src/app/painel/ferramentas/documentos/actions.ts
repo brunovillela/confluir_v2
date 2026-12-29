@@ -25,6 +25,8 @@ import {
 import { acessoAoDocumento, versaoDoDocumento } from "@/lib/db/documentos-acesso"
 import { alcanceDe } from "@/lib/db/documentos-base"
 import type { AlcanceDasFontes } from "@/lib/documentos-base"
+import { acompanharTreinamento, treinamentoDaEspecificacao } from "@/lib/db/documentos-especificacao"
+import { conferirFonte } from "@/lib/db/documentos-fontes"
 import { sugerirParte, type SugestaoDaParte } from "@/lib/db/documentos-assistente"
 import {
   abrirRevisao,
@@ -336,6 +338,28 @@ export async function sugerirParteAction(dados: {
     alcance,
     usuarioId,
   })
+}
+
+/** Leva o cadastro do treinamento à especificação (rascunho ou revisão nova). */
+export async function acompanharTreinamentoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const { id, usuarioId, erro: recusa } = await editorDo(formData)
+  if (recusa) return { erro: recusa }
+  const treinamento = await treinamentoDaEspecificacao(id)
+  if (!treinamento) return { erro: "Treinamento não encontrado." }
+  const { erro } = await acompanharTreinamento(treinamento.id, usuarioId)
+  if (erro) return { erro }
+  revalidar(id)
+  return { ok: "Documento atualizado." }
+}
+
+/** A fonte mudou, mas o texto do documento continua valendo. */
+export async function conferirFonteAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const { id, usuarioId, erro: recusa } = await editorDo(formData)
+  if (recusa) return { erro: recusa }
+  const { erro } = await conferirFonte(id, texto(formData, "trecho"), texto(formData, "estado"), usuarioId)
+  if (erro) return { erro }
+  revalidar(id)
+  return { ok: "Fonte conferida." }
 }
 
 export async function enviarRevisaoAction(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {

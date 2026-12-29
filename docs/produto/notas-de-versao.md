@@ -4,6 +4,20 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 29/12/2026 — Treinamentos: turmas com ficha de presença e reciclagem; Atribuições: documentos da atividade
+
+### Meu perfil
+
+- Treinamentos: o quadro Próximas turmas mostra data, horário e local dos treinamentos em que você está inscrito.
+
+### Pessoal
+
+- Treinamentos: agora há turmas. Marque as datas, o local e quem conduz, inclua vários funcionários de uma vez, imprima a ficha de presença e, no fim, registre quem participou. O treinamento só conta para quem estava presente, e quem entra numa turma futura é avisado.
+- Treinamentos: a mesma pessoa pode fazer o mesmo treinamento mais de uma vez. Na reciclagem, o registro anterior fica no histórico e deixa de contar como vencido.
+- Treinamentos: o cadastro ganhou público-alvo, objetivos, conteúdo programático, metodologia e avaliação.
+- Treinamentos: cursos antigos que não apareciam no catálogo voltaram, com quem os fez. Se algum certificado deles estiver vencido, o aviso de vencimento passa a aparecer.
+- Atribuições e SST: cada atividade pode ter os documentos que dizem como fazê-la. Eles aparecem também na página do funcionário que a executa, sempre na versão vigente.
+
 ## 28/12/2026 — Aquisição: cancelar o lançamento de compra do setor; Painel: a tarefa pendente abre a demanda; Demandas: situação automática e modelo no formulário; Documentos: versão vigente, arquivamento e consulta em Meu perfil
 
 ### Geral

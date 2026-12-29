@@ -6,10 +6,11 @@ import { hojeSP, lerEmLotes, texto } from "@/lib/db/comum"
 import { matrizTreinamento, type LinhaMatriz } from "@/lib/db/pessoal-sst"
 import { listarTreinamentos, somarMeses } from "@/lib/db/treinamentos"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { vencidosRenovados } from "@/lib/treinamentos"
 
 /**
  * Base da área Treinamentos no padrão de 3 níveis (lib/pessoal-area.ts): as
- * matrículas de todos os funcionários (com a validade do certificado) e, se a
+ * treinamentos feitos de todos os funcionários (com a validade do certificado) e, se a
  * entidade usa Atribuições e SST, os treinamentos EXIGIDOS de cada um (matriz).
  */
 export type Matricula = {
@@ -22,7 +23,10 @@ export type Matricula = {
   termino: string | null
   certificado: string | null
   validoAte: string | null
+  /** Venceu e a pessoa não refez. */
   vencido: boolean
+  /** Venceu, mas a pessoa já refez. */
+  renovado: boolean
 }
 
 export const carregarBaseTreinamentos = cache(async () => {
@@ -36,6 +40,7 @@ export const carregarBaseTreinamentos = cache(async () => {
     admin
       .from("pessoal_treinamentos_alunos")
       .select("id, aluno_id, treinamento_id, data_inicio, data_termino, certificado_url")
+      .eq("concluido", true)
       .order("id")
       .range(de, ate)
   )
@@ -58,8 +63,11 @@ export const carregarBaseTreinamentos = cache(async () => {
       certificado: texto(b.certificado_url),
       validoAte,
       vencido: Boolean(validoAte && validoAte < hoje),
+      renovado: false,
     })
   }
+  const renovados = vencidosRenovados(matriculas.map((m) => ({ ...m, chave: `${m.alunoId}:${m.treinamentoId}` })))
+  for (const m of matriculas) if (renovados.has(m.id)) Object.assign(m, { vencido: false, renovado: true })
   matriculas.sort((a, b) => (b.inicio ?? "").localeCompare(a.inicio ?? ""))
   const matrizDe = new Map(matriz.map((l) => [l.funcionarioId, l]))
   return { treinamentos, matriculas, matrizDe, usaMatriz: matriz.length > 0 }

@@ -10,6 +10,7 @@ import { alcadaDoUsuario } from "@/lib/db/compras"
 import { hojeSP } from "@/lib/db/comum"
 import { contarCadeiaParada, contarParaAprovar, documentosAVerificar, documentosSemNumero } from "@/lib/db/documentos-acesso"
 import { leiturasPendentes } from "@/lib/db/documentos-ciencia"
+import { documentosComFonteAlterada } from "@/lib/db/documentos-fontes"
 import { contagemPendenciasDesconto, exclusoesNaoCumpridas } from "@/lib/db/desconto-comunicacoes"
 import { contagemDiasParaConferir } from "@/lib/db/ponto-marcacoes"
 import { funcionariosSemJornada } from "@/lib/db/jornada-pendentes"
@@ -1230,6 +1231,27 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
           (d) => d.size,
           (e) => {
             console.error("pendências: documentos a verificar", e)
+            return null
+          }
+        ),
+    })
+  }
+
+  // A fonte que sustenta o texto mudou ou saiu de vigor.
+  if (amb.usuarioId && pode("ferramentas_documentos_edicao")) {
+    const uid = amb.usuarioId
+    fontes.push({
+      chave: "documentos_fonte",
+      titulo: "Documentos com fonte alterada",
+      descricao: "Um estatuto, acordo ou documento citado mudou: confira se o texto continua valendo",
+      href: "/painel/ferramentas/documentos?aba=fonte",
+      tabela: "fa_documentos_versao",
+      montar: head,
+      contarCom: () =>
+        documentosComFonteAlterada(client, emp, uid).then(
+          (d) => d.size,
+          (e) => {
+            console.error("pendências: documentos com fonte alterada", e)
             return null
           }
         ),

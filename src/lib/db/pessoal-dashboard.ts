@@ -5,6 +5,7 @@ import { tenantAtual } from "@/lib/tenant"
 import { listarFuncionarios } from "@/lib/db/pessoal"
 import { somarMeses } from "@/lib/db/treinamentos"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { vencidosRenovados } from "@/lib/treinamentos"
 
 /**
  * Painel do módulo Pessoal — contagens leves (count head) por área, para os
@@ -200,11 +201,12 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
       .from("pessoal_treinamentos")
       .select("id, vencimento_meses"),
     // PostgREST corta em 1.000 linhas — lê em lotes (erro tolerado como antes).
-    lerEmLotes<{ treinamento_id: string | null; data_termino: string | null }>(
+    lerEmLotes<{ id: string; aluno_id: string | null; treinamento_id: string | null; data_termino: string | null }>(
       (de, ate) =>
         admin
           .from("pessoal_treinamentos_alunos")
-          .select("treinamento_id, data_termino")
+          .select("id, aluno_id, treinamento_id, data_termino")
+          .eq("concluido", true)
           .not("data_termino", "is", null)
           .order("id")
           .range(de, ate)
@@ -246,15 +248,13 @@ export async function resumoPessoal(): Promise<ResumoPessoal> {
   const validadePorTreinamento = new Map(
     (treinamentos.data ?? []).map((t) => [t.id, t.vencimento_meses])
   )
-  let certificadosVencidos = 0
-  for (const a of alunos) {
-    const meses = a.treinamento_id
-      ? validadePorTreinamento.get(a.treinamento_id)
-      : null
-    if (a.data_termino && meses && somarMeses(a.data_termino, meses) < hoje) {
-      certificadosVencidos++
-    }
-  }
+  // Quem refez o treinamento conta uma vez, pelo registro mais recente.
+  const registros = alunos.map((a) => {
+    const meses = a.treinamento_id ? validadePorTreinamento.get(a.treinamento_id) : null
+    const validoAte = a.data_termino && meses ? somarMeses(a.data_termino, meses) : null
+    return { id: a.id, chave: `${a.aluno_id}:${a.treinamento_id}`, validoAte, vencido: Boolean(validoAte && validoAte < hoje) }
+  })
+  const certificadosVencidos = registros.filter((r) => r.vencido).length - vencidosRenovados(registros).size
 
   // Coluna `recusado` de supabase/faltas-justificadas.sql: sem ela, null.
   const faltasRes = await admin

@@ -106,7 +106,7 @@ export default async function TreinamentosFuncionarioPage({ params }: { params: 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Treinamentos feitos</CardTitle>
-          <CardDescription>Do mais recente ao mais antigo. Clique no treinamento para abrir a turma.</CardDescription>
+          <CardDescription>Do mais recente ao mais antigo. Clique no treinamento para abri-lo.</CardDescription>
         </CardHeader>
         {daPessoa.length > 0 && (
           <CardContent>
@@ -136,6 +136,7 @@ export default async function TreinamentosFuncionarioPage({ params }: { params: 
                         {m.validoAte ? (
                           <>
                             {formatarData(m.validoAte)} {m.vencido && <Badge variant="warning">Vencido</Badge>}
+                            {m.renovado && <span className="text-muted-foreground text-xs">já refeito</span>}
                           </>
                         ) : (
                           <span className="text-muted-foreground">não expira</span>

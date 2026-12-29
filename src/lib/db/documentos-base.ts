@@ -1,5 +1,7 @@
 import "server-only"
 
+import { createHash } from "node:crypto"
+
 import { PDFDocument } from "pdf-lib"
 
 import { ROTULO_TIPO_REUNIAO, type TipoReuniao } from "@/lib/atas-constantes"
@@ -579,7 +581,7 @@ export async function conferirPaginas(
 // ── O que o assistente consulta ──────────────────────────────────────────────
 
 /** Só o que pode ser usado agora e a pessoa pode ver: a Base e os controlados em vigor e abertos à área. */
-export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { documentoId: string }): Promise<TrechoFonte[]> {
+export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { documentoId: string } | null): Promise<TrechoFonte[]> {
   const admin = await createAdminClient()
   const emp = await tenantAtual()
   const abertos = alcance.soPublico
@@ -592,7 +594,7 @@ export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { do
       )
     : null
   const usaveis = (await carregarFontes()).filter(
-    (f) => f.impedimento === null && alcancaFonte(f.tipo, alcance) && (!abertos || (f.documentoId !== null && abertos.has(f.documentoId)))
+    (f) => f.impedimento === null && alcancaFonte(f.tipo, alcance) && (!abertos || f.documentoId === null || abertos.has(f.documentoId))
   )
   const versoes = usaveis.flatMap((f) => (f.versaoId ? [f.versaoId] : []))
   const acordos = usaveis.flatMap((f) => (f.acordoId ? [f.acordoId] : []))
@@ -632,7 +634,7 @@ export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { do
         .eq("versao.documento.controlado", true)
         .eq("versao.documento.restrito", false)
         .eq("versao.documento.situacao", "ativo")
-        .neq("versao.documento.id", exceto.documentoId)
+        .neq("versao.documento.id", exceto?.documentoId ?? "00000000-0000-0000-0000-000000000000")
         .order("id")
         .range(de, ate)
     ),
@@ -673,7 +675,10 @@ export async function trechosDisponiveis(alcance: AlcanceDasFontes, exceto: { do
   return trechos
 }
 
-export type NovaCitacao = { tipo: TipoCitacao; rotulo: string } & Ponteiro
+/** Resumo do trecho no dia em que foi citado: se mudar, o documento que o cita é avisado (documentos-fontes.ts). */
+export const marcaDoTexto = (t: string) => createHash("md5").update(t.trim()).digest("hex")
+
+export type NovaCitacao = { tipo: TipoCitacao; rotulo: string; trecho: string; marca: string } & Ponteiro
 
 /** As referências pedidas pela tela, refeitas aqui: a chave vem do navegador; o rótulo e a ligação, não. */
 export async function citacoesPelasChaves(
@@ -687,7 +692,7 @@ export async function citacoesPelasChaves(
   const achadas = pedidas.flatMap((c) => porChave.get(c) ?? [])
   if (achadas.length < pedidas.length)
     return { citacoes: [], erro: "Uma das fontes usadas saiu da Base ou mudou. Retire a referência dela e confira o texto antes de salvar." }
-  return { citacoes: achadas.map((t) => ({ tipo: t.tipo, rotulo: t.rotulo, ...t.ponteiro })) }
+  return { citacoes: achadas.map((t) => ({ tipo: t.tipo, rotulo: t.rotulo, trecho: t.chave, marca: marcaDoTexto(t.texto), ...t.ponteiro })) }
 }
 
 export type Citacao = { id: string; parte: string; tipo: TipoCitacao; rotulo: string; quem: string | null }
