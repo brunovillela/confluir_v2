@@ -4,7 +4,7 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
-## 29/12/2026 — Documentos: envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença
+## 29/12/2026 — Documentos: políticas, manuais e procedimentos controlados, envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença
 
 ### Meu perfil
 
@@ -20,6 +20,8 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 ### Ferramentas
 
+- Documentos controlados (novo): políticas, manuais, procedimentos, instruções e formulários passam a ter código, revisão e aprovação. Quem cuida da área começa em Documentos → Regras: são 10 etapas curtas, e o sistema escreve o procedimento com as regras da entidade. Depois que ele é aprovado, aparece o botão Novo documento controlado. Alvarás, estatuto e certidões continuam como estavam, sem código nem aprovação.
+- Documentos → Base de informações (novo): quem cuida da área escolhe os textos que a IA pode usar ao sugerir a redação de um documento controlado. A IA só sugere: quem escreve e aprova são as pessoas.
 - Documentos → Enviar vários: guarde até 50 PDFs de uma vez. A IA lê cada um e sugere título, categoria e vigência; você confere antes de guardar. A renovação de um documento que já existe pode entrar como versão nova dele.
 - Documentos → Guarda e descarte: cada categoria pode ter um prazo de guarda para as versões antigas e os documentos arquivados. Vencido o prazo, quem cuida da área decide se o arquivo é apagado, e fica um termo com a lista, o motivo e quem autorizou. Sem prazo definido, nada vence.
 
