@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FileSignature, Gavel, ListChecks, Scale, Send } from "lucide-react";
+import { ChartColumn, FileSignature, Gavel, ListChecks, Scale, Send } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GRADE_INDICADORES, TileIndicador } from "@/components/graficos/tile";
@@ -81,6 +81,13 @@ export default async function JuridicoPage() {
                   : `${enc.total.toLocaleString("pt-BR")} ${enc.total === 1 ? "registro" : "registros"}`
             }
             href="/painel/juridico/encaminhamentos"
+          />
+          <CardArea
+            icone={ChartColumn}
+            titulo="Painel político"
+            descricao="Rescisões, irregularidades e ações por empregador"
+            indicador="Por período"
+            href="/painel/juridico/politico"
           />
         </div>
       </div>

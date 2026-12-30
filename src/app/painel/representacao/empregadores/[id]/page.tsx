@@ -42,6 +42,7 @@ import { cn } from "@/lib/utils"
 
 import { AbaAcordos, AbaOposicoes, AbaReunioes, AbaVotacoes } from "./abas"
 import { AbaArrecadacao } from "./aba-arrecadacao"
+import { AbaJuridico } from "./aba-juridico"
 import { DescontoEmFolha } from "./desconto-folha"
 import { AdicionarDocumento, BotaoExcluirDocumento } from "./empregador-docs-forms"
 import { ABAS_EMPREGADOR, lerAbaEmpregador, type AbaEmpregador, type Params } from "./filtros"
@@ -114,6 +115,7 @@ export default async function FontePage({
 
   const permitidas = ABAS_EMPREGADOR.filter((a) => !a.permissao || podeAcessar(sessao.permissoes, a.permissao)).map((a) => a.chave)
   const aba: AbaEmpregador = lerAbaEmpregador(sp.aba, permitidas)
+  const veJuridico = podeAcessar(sessao.permissoes, "juridico_geral", ["juridico_gestao", "juridico_homologacoes"])
   const ve = (a: AbaEmpregador) => permitidas.includes(a)
 
   const [stats, reunioes, acordos, votacoes, oposicoes] = await Promise.all([
@@ -139,6 +141,7 @@ export default async function FontePage({
     oposicoes: cartas,
     reunioes: reunioes.reunioes,
     setoriais: reunioes.setoriais,
+    juridico: null,
     arrecadacao: null,
   }
 
@@ -291,6 +294,7 @@ export default async function FontePage({
         {aba === "oposicoes" && <AbaOposicoes ctx={{ empresaId: id, aba, params: sp }} />}
         {aba === "reunioes" && <AbaReunioes ctx={{ empresaId: id, aba, params: sp }} tipo="empregador" podeEditar={podeEditar} />}
         {aba === "setoriais" && <AbaReunioes ctx={{ empresaId: id, aba, params: sp }} tipo="setorial" podeEditar={podeEditar} />}
+        {aba === "juridico" && <AbaJuridico empresaId={id} params={sp} veJuridico={veJuridico} />}
         {aba === "arrecadacao" && (
           <div className="grid gap-4">
             <DescontoEmFolha empresaId={id} nome={nome} />

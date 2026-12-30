@@ -354,8 +354,12 @@ Processos judiciais acompanhados pela assessoria jurídica da entidade: número,
 | `publicacoes_tentativa_em` | timestamp with time zone | sim |  |  | nenhum | Última tentativa de consulta ao DJEN. |
 | `publicacoes_consultadas_em` | timestamp with time zone | sim |  |  | nenhum | Última consulta ao DJEN que deu certo; vazio = nunca. |
 | `publicacoes_erro` | text | sim |  |  | nenhum | Por que a última consulta falhou; vazio = deu certo. |
+| `trabalhadores_alcancados` | integer | sim |  |  |  | Quantos trabalhadores a ação alcança, informado pela equipe. Vazio: o painel usa a quantidade de filiados ligados. |
+| `data_resultado` | date | sim |  |  |  | Data do acordo ou da decisão que deu o valor obtido. O painel político soma o valor pelo período desta data. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `juridico_processos_alcancados_check` `CHECK ((trabalhadores_alcancados > 0))`
 
 Índices: `juridico_processos_assessoria_idx`, `juridico_processos_bubble_id_key`, `juridico_processos_emp_idx`, `juridico_processos_empregador_idx`, `juridico_processos_id_emp_uidx`, `juridico_processos_pkey`, `juridico_processos_responsavel_idx`, `juridico_processos_status_idx`, `juridico_processos_tipo_idx`
 

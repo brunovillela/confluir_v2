@@ -524,7 +524,7 @@ const COLUNAS_PROCESSO =
   "id, numero_processo, tipo, coletivo, status_processo, finalizado, " +
   "data_abertura, parte_assessorada, outras_partes, observacoes, " +
   "assessoria_id, responsavel_id, registrado_por_id, created_at, updated_at, " +
-  "empregador_id, objeto, valor_causa, valor_obtido, orgao_julgador, classe, " +
+  "empregador_id, objeto, valor_causa, valor_obtido, data_resultado, trabalhadores_alcancados, orgao_julgador, classe, " +
   "acompanhar_publicacoes, publicacoes_consultadas_em, publicacoes_erro"
 
 type LinhaProcessoBanco = {
@@ -548,6 +548,10 @@ type LinhaProcessoBanco = {
   objeto: string | null
   valor_causa: number | null
   valor_obtido: number | null
+  /** Quando saiu o valor obtido (acordo ou decisão). */
+  data_resultado: string | null
+  /** Informado pela equipe; vazio, o painel conta os filiados ligados. */
+  trabalhadores_alcancados: number | null
   /** Da publicação mais recente no DJEN (lib/db/juridico-acompanhamento.ts). */
   orgao_julgador: string | null
   classe: string | null
@@ -838,6 +842,8 @@ export type DadosProcesso = {
   objeto: string | null
   valor_causa: number | null
   valor_obtido: number | null
+  data_resultado: string | null
+  trabalhadores_alcancados: number | null
   acompanhar_publicacoes: boolean
   filiadoIds: string[]
 }
@@ -859,6 +865,8 @@ function camposProcesso(dados: DadosProcesso) {
     objeto: dados.objeto,
     valor_causa: dados.valor_causa,
     valor_obtido: dados.valor_obtido,
+    data_resultado: dados.data_resultado,
+    trabalhadores_alcancados: dados.trabalhadores_alcancados,
     acompanhar_publicacoes: dados.acompanhar_publicacoes,
   }
 }

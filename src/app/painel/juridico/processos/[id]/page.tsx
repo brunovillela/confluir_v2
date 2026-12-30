@@ -138,6 +138,10 @@ export default async function ProcessoPage({
             <Dado rotulo="O que se discute" valor={pr.objeto ?? "—"} />
             <Dado rotulo="Valor da causa" valor={pr.valor_causa == null ? "—" : formatarMoeda(pr.valor_causa)} />
             <Dado rotulo="Valor obtido" valor={pr.valor_obtido == null ? "—" : formatarMoeda(pr.valor_obtido)} />
+            {pr.data_resultado && <Dado rotulo="Data do acordo ou da decisão" valor={formatarData(pr.data_resultado)} />}
+            {pr.trabalhadores_alcancados !== null && (
+              <Dado rotulo="Trabalhadores alcançados" valor={pr.trabalhadores_alcancados.toLocaleString("pt-BR")} />
+            )}
             {pr.orgao_julgador && <Dado rotulo="Órgão julgador" valor={pr.orgao_julgador} />}
             {pr.classe && <Dado rotulo="Classe" valor={pr.classe} />}
             <Dado rotulo="Área do direito" valor={pr.tipo ?? "—"} />
@@ -301,6 +305,8 @@ export default async function ProcessoPage({
             objeto: pr.objeto,
             valor_causa: pr.valor_causa,
             valor_obtido: pr.valor_obtido,
+            data_resultado: pr.data_resultado,
+            trabalhadores_alcancados: pr.trabalhadores_alcancados,
             acompanhar_publicacoes: pr.acompanhar_publicacoes,
             filiados: pr.filiados.map((f) => ({
               id: f.id,

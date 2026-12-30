@@ -47,6 +47,7 @@ export const RECURSOS_EXPORTACAO = {
   viagens: { rotulo: "Viagens", categorias: ["identificacao"] },
   juridico_processos: { rotulo: "Processos jurídicos", categorias: ["identificacao", "trabalhista"] },
   juridico_encaminhamentos: { rotulo: "Encaminhamentos a escritórios", categorias: ["identificacao", "sindical", "trabalhista"] },
+  juridico_painel: { rotulo: "Painel político do Jurídico", categorias: ["trabalhista"] },
   juridico_homologacoes: { rotulo: "Homologações", categorias: ["identificacao", "trabalhista"] },
   patrimonio: { rotulo: "Patrimônio", categorias: ["identificacao"] },
   oposicao: { rotulo: "Oposições à contribuição", categorias: ["identificacao", "cpf", "sindical", "trabalhista"] },

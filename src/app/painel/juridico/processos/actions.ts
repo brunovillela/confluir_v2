@@ -10,6 +10,7 @@ import {
   criarProcesso,
   type DadosProcesso,
 } from "@/lib/db/juridico"
+import { hojeSP } from "@/lib/db/comum"
 import { buscarPublicacoesAgora } from "@/lib/db/juridico-acompanhamento"
 import { digitosCnj, normalizarNumeroProcesso } from "@/lib/djen"
 import { parseMoedaBR } from "@/lib/valores"
@@ -31,6 +32,7 @@ function dataISO(valor: string): string | null {
 function revalidar(id?: string) {
   revalidatePath("/painel/juridico")
   revalidatePath("/painel/juridico/processos")
+  revalidatePath("/painel/juridico/politico")
   if (id) revalidatePath(`/painel/juridico/processos/${id}`)
 }
 
@@ -47,6 +49,15 @@ function lerDados(formData: FormData): { dados?: DadosProcesso; erro?: string } 
     const v = parseMoedaBR(bruto)
     if (v === null || v < 0) return { erro: `${rotulo}: informe um valor como 1.234,56.` }
     valores[campo] = v
+  }
+
+  const dataResultado = texto(formData, "data_resultado")
+  if (dataResultado && !dataISO(dataResultado)) return { erro: "Data do acordo ou da decisão inválida." }
+  if (dataResultado > hojeSP()) return { erro: "A data do acordo ou da decisão não pode ser futura." }
+
+  const alcancadosBruto = texto(formData, "trabalhadores_alcancados").replace(/\./g, "")
+  if (alcancadosBruto && !/^[1-9]\d{0,6}$/.test(alcancadosBruto)) {
+    return { erro: "Trabalhadores alcançados: informe um número inteiro, como 350." }
   }
 
   const tipoBruto = texto(formData, "tipo")
@@ -84,6 +95,8 @@ function lerDados(formData: FormData): { dados?: DadosProcesso; erro?: string } 
       empregador_id: texto(formData, "empregador_id") || null,
       objeto: texto(formData, "objeto") || null,
       ...valores,
+      data_resultado: dataResultado || null,
+      trabalhadores_alcancados: alcancadosBruto ? Number(alcancadosBruto) : null,
       acompanhar_publicacoes: texto(formData, "acompanhar_publicacoes") === "sim",
       filiadoIds,
     },

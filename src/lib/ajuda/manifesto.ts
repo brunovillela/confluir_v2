@@ -730,6 +730,11 @@ export const AREAS_AJUDA: AreaAjuda[] = [
         resumo: "Autorização da pessoa, carta ao escritório, retornos e resultado",
       },
       {
+        slug: "politico",
+        titulo: "Painel político",
+        resumo: "Rescisões, irregularidades e ações por período e empregador",
+      },
+      {
         slug: "reembolsos",
         titulo: "Reembolsos",
         resumo: "Despesas do escritório em duas etapas de aprovação",

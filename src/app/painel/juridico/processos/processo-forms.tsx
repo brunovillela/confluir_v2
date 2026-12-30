@@ -209,6 +209,8 @@ type ValoresIniciais = {
   objeto: string | null
   valor_causa: number | null
   valor_obtido: number | null
+  data_resultado: string | null
+  trabalhadores_alcancados: number | null
   acompanhar_publicacoes: boolean
   filiados: FiliadoInicial[]
 }
@@ -340,6 +342,20 @@ function CamposProcesso({
         <div className="grid gap-1.5">
           <Label htmlFor="valor_obtido">Valor obtido em acordo ou decisão (R$)</Label>
           <Input id="valor_obtido" name="valor_obtido" inputMode="decimal" placeholder="0,00" defaultValue={paraCampo(inicial?.valor_obtido)} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="data_resultado">Data do acordo ou da decisão</Label>
+          <Input id="data_resultado" name="data_resultado" type="date" defaultValue={inicial?.data_resultado ?? ""} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="trabalhadores_alcancados">Trabalhadores alcançados</Label>
+          <Input
+            id="trabalhadores_alcancados"
+            name="trabalhadores_alcancados"
+            inputMode="numeric"
+            placeholder="Em ação coletiva"
+            defaultValue={inicial?.trabalhadores_alcancados ?? ""}
+          />
         </div>
       </div>
 

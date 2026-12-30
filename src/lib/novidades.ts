@@ -69,6 +69,9 @@ export const NOVIDADES: Novidade[] = [
     itens: [
       { modulo: "Jurídico", texto: "Homologações: cada uma registra o resultado, as ressalvas, as verbas (no termo e devidas) e as irregularidades, com o valor recuperado. O sistema mostra o prazo de dez dias do pagamento e os dias de atraso." },
       { modulo: "Jurídico", texto: "Homologações → Encaminhar a um escritório: abre o encaminhamento já preenchido com a pessoa, o empregador, as irregularidades em aberto e as ressalvas." },
+      { modulo: "Jurídico", texto: "Painel político (novo): rescisões, irregularidades, encaminhamentos e processos somados por período e por empregador, só em números. Avisa quando as rescisões de uma empresa aumentam e exporta para o Excel." },
+      { modulo: "Jurídico", texto: "Processos: informe a data do acordo ou da decisão e quantos trabalhadores a ação alcança. Os dois entram no painel político." },
+      { modulo: "Representação Sindical", texto: "Empregadores → aba Jurídico (nova): o resumo jurídico da empresa nos últimos 12 meses, para preparar a negociação." },
       { modulo: "Filiados", texto: "Desfiliações por homologação: reúne quem teve a rescisão homologada e ainda está com o vínculo aberto na empresa. A entidade escolhe se a homologação não mexe na filiação, propõe a desfiliação ou desfilia ao salvar. De partida, ela só propõe." },
     ],
   },

@@ -77,6 +77,8 @@ export async function GET(request: NextRequest) {
       "Valor da causa",
       "Valor obtido",
       "Órgão julgador",
+      "Data do acordo ou da decisão",
+      "Trabalhadores alcançados",
     ].join(";"),
     ...linhas.map((p) =>
       [
@@ -96,6 +98,8 @@ export async function GET(request: NextRequest) {
         p.valor_causa == null ? "" : String(p.valor_causa).replace(".", ","),
         p.valor_obtido == null ? "" : String(p.valor_obtido).replace(".", ","),
         p.orgao_julgador ?? "",
+        p.data_resultado ? formatarData(p.data_resultado) : "",
+        p.trabalhadores_alcancados ?? "",
       ]
         .map((v) => escapar(String(v)))
         .join(";")

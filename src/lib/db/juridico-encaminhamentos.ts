@@ -886,6 +886,8 @@ export async function ligarProcesso(id: string, numero: string, usuarioId: strin
         objeto: e.assunto,
         valor_causa: null,
         valor_obtido: null,
+        data_resultado: null,
+        trabalhadores_alcancados: null,
         acompanhar_publicacoes: true,
         filiadoIds: e.pessoa_tipo === "filiado" && e.filiado_id ? [e.filiado_id] : [],
       },

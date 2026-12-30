@@ -10,10 +10,16 @@ O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga
 
 - Desfiliações por homologação: reúne quem teve a rescisão homologada e ainda está com o vínculo aberto na empresa. A entidade escolhe se a homologação não mexe na filiação, propõe a desfiliação ou desfilia ao salvar. De partida, ela só propõe.
 
+### Representação Sindical
+
+- Empregadores → aba Jurídico (nova): o resumo jurídico da empresa nos últimos 12 meses, para preparar a negociação.
+
 ### Jurídico
 
 - Homologações: cada uma registra o resultado, as ressalvas, as verbas (no termo e devidas) e as irregularidades, com o valor recuperado. O sistema mostra o prazo de dez dias do pagamento e os dias de atraso.
 - Homologações → Encaminhar a um escritório: abre o encaminhamento já preenchido com a pessoa, o empregador, as irregularidades em aberto e as ressalvas.
+- Painel político (novo): rescisões, irregularidades, encaminhamentos e processos somados por período e por empregador, só em números. Avisa quando as rescisões de uma empresa aumentam e exporta para o Excel.
+- Processos: informe a data do acordo ou da decisão e quantos trabalhadores a ação alcança. Os dois entram no painel político.
 
 ## 29/12/2026 — Documentos: políticas, manuais e procedimentos controlados, envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença
 
