@@ -53,7 +53,10 @@ const AVISO_SQL =
 const COLUNAS =
   "id, data, data_demissao, motivo, fonte_pg_id, filiado_id, " +
   "trabalhador_nome, trabalhador_cpf, parecer_url, " +
-  "observacoes, registrado_por_id, created_at, updated_at"
+  "observacoes, registrado_por_id, created_at, updated_at, bubble_id, " +
+  "resultado, ressalvas, data_pagamento, data_entrega_documentos, " +
+  "desfiliacao_situacao, desfiliacao_modo, desfiliacao_data, desfiliacao_obs, " +
+  "desfiliacao_decidida_em, desfiliacao_decidida_por, desfiliacao_desfeita_em"
 
 // ── Tipos ────────────────────────────────────────────────────────────────
 
@@ -71,6 +74,18 @@ type LinhaBanco = {
   registrado_por_id: string | null
   created_at: string | null
   updated_at: string | null
+  bubble_id: string | null
+  resultado: string | null
+  ressalvas: string | null
+  data_pagamento: string | null
+  data_entrega_documentos: string | null
+  desfiliacao_situacao: "efetivada" | "dispensada" | null
+  desfiliacao_modo: "confirmacao" | "automatica" | null
+  desfiliacao_data: string | null
+  desfiliacao_obs: string | null
+  desfiliacao_decidida_em: string | null
+  desfiliacao_decidida_por: string | null
+  desfiliacao_desfeita_em: string | null
 }
 
 export type Homologacao = LinhaBanco & {
@@ -84,6 +99,8 @@ export type Homologacao = LinhaBanco & {
   empregador: string | null
   /** Nome do usuário que registrou. */
   registradoPor: string | null
+  /** Quem decidiu sobre a desfiliação. */
+  desfiliacaoPor: string | null
 }
 
 export type FiltrosHomologacao = {
@@ -92,6 +109,8 @@ export type FiltrosHomologacao = {
   motivo?: string
   filiacao?: FiltroFiliacao
   fonteId?: string
+  /** Uma das chaves de FILTROS_SITUACAO. */
+  situacao?: string
 }
 
 // ── Resolução de nomes ─────────────────────────────────────────────────────
@@ -138,7 +157,7 @@ async function enriquecer(linhas: LinhaBanco[]): Promise<Homologacao[]> {
   const [filiacoes, empresas, usuarios] = await Promise.all([
     dadosDeFiliacoes(linhas.map((l) => l.filiado_id ?? "")),
     nomesDeEmpresas([...new Set(linhas.map((l) => l.fonte_pg_id).filter((v): v is string => !!v))]),
-    nomesDeUsuarios(linhas.map((l) => l.registrado_por_id ?? "")),
+    nomesDeUsuarios(linhas.flatMap((l) => [l.registrado_por_id ?? "", l.desfiliacao_decidida_por ?? ""])),
   ])
 
   return linhas.map((l) => {
@@ -152,6 +171,7 @@ async function enriquecer(linhas: LinhaBanco[]): Promise<Homologacao[]> {
       registradoPor: l.registrado_por_id
         ? (usuarios.get(l.registrado_por_id) ?? null)
         : null,
+      desfiliacaoPor: usuarios.get(l.desfiliacao_decidida_por ?? "") ?? null,
     }
   })
 }
@@ -215,6 +235,7 @@ async function paginaHomologacoes(
     p_motivo: filtros.motivo || null,
     p_fonte: filtros.fonteId && UUID.test(filtros.fonteId) ? filtros.fonteId : null,
     p_filiacao: filtros.filiacao ?? "todos",
+    p_situacao: filtros.situacao || null,
     p_ordem: ordem,
     p_dir: dir,
     p_limite: limite,
@@ -304,6 +325,11 @@ async function contagensJuridico(): Promise<{ grupo: string; chave: string; tota
   return ((data ?? []) as { grupo: string; chave: string; total: number }[]).map((c) => ({ ...c, total: Number(c.total) }))
 }
 
+/** As homologações destes ids, na ordem dos ids. */
+export async function homologacoesPorIds(ids: string[]): Promise<Homologacao[]> {
+  return enriquecer(await linhasPorIds<LinhaBanco>("juridico_homologacoes", COLUNAS, ids))
+}
+
 /** Anos que têm homologação, do mais recente ao mais antigo (filtro da lista). */
 export async function anosDasHomologacoes(): Promise<string[]> {
   return (await contagensJuridico())
@@ -387,6 +413,10 @@ export type DadosHomologacao = {
   trabalhador_nome: string | null
   trabalhador_cpf: string | null
   observacoes: string | null
+  resultado: string | null
+  ressalvas: string | null
+  data_pagamento: string | null
+  data_entrega_documentos: string | null
 }
 
 /**
@@ -408,6 +438,10 @@ function normalizar(dados: DadosHomologacao) {
     trabalhador_nome: temFiliado ? null : dados.trabalhador_nome,
     trabalhador_cpf: temFiliado ? null : dados.trabalhador_cpf,
     observacoes: dados.observacoes,
+    resultado: dados.resultado,
+    ressalvas: dados.ressalvas,
+    data_pagamento: dados.data_pagamento,
+    data_entrega_documentos: dados.data_entrega_documentos,
   }
 }
 

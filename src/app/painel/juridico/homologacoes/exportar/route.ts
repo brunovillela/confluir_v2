@@ -13,8 +13,11 @@ import {
   lerOrdem,
   motivoValido,
 } from "@/lib/juridico-constantes"
+import { filtroSituacaoValido, prazoRescisao, rotuloResultado } from "@/lib/juridico-homologacao"
 import { registrarExportacao } from "@/lib/exportacoes"
 import { podeAcessar } from "@/lib/permissoes"
+
+const formatarOuVazio = (d: string | null | undefined) => (d ? formatarData(d) : "")
 
 /**
  * Exporta a listagem de homologações com os filtros e a ordenação atuais.
@@ -42,6 +45,7 @@ export async function GET(request: NextRequest) {
       ? (sp.get("filiacao") as FiltrosHomologacao["filiacao"])
       : "todos",
     fonteId: sp.get("fonte") ?? "",
+    situacao: filtroSituacaoValido(sp.get("situacao") ?? "") ? (sp.get("situacao") as string) : "",
   }
 
   const linhas = await listarHomologacoesParaExportar(
@@ -63,6 +67,12 @@ export async function GET(request: NextRequest) {
       "Vínculo",
       "Empregador",
       "Motivo",
+      "Resultado",
+      "Ressalvas",
+      "Prazo do pagamento",
+      "Verbas pagas em",
+      "Documentos entregues em",
+      "Desfiliação",
       "Parecer",
       "Observações",
     ].join(";"),
@@ -75,6 +85,12 @@ export async function GET(request: NextRequest) {
         h.filiado ? "Filiado" : "Não-filiado",
         h.empregador ?? "",
         h.motivo ?? "",
+        rotuloResultado(h.resultado) ?? "",
+        h.ressalvas ?? "",
+        formatarOuVazio(prazoRescisao(h)?.limite),
+        formatarOuVazio(h.data_pagamento),
+        formatarOuVazio(h.data_entrega_documentos),
+        formatarOuVazio(h.desfiliacao_data),
         h.parecer_url ? "Sim" : "Não",
         h.observacoes ?? "",
       ]

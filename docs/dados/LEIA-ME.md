@@ -2,7 +2,7 @@
 
 # Dicionário de dados do Confluir
 
-Gerado a partir do banco de produção (catálogo do Postgres + comentários). **563 tabelas** no schema `public`, **349** com dado pessoal (1820 colunas etiquetadas).
+Gerado a partir do banco de produção (catálogo do Postgres + comentários). **565 tabelas** no schema `public`, **351** com dado pessoal (1845 colunas etiquetadas).
 
 - Etiquetas LGPD: cada tabela termina o comentário com `[lgpd:<categorias>|titulares:<quem>]` e cada coluna com dado pessoal com `[lgpd:<categoria>]` (Onda A4).
 - Para mudar uma descrição ou classificação: migração com `comment on …` (`npm run db:nova`), aplicar, e `npm run db:dicionario`.
@@ -16,8 +16,8 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 |---|---|
 | identificação | 259 |
 | **sensível: sindical** | 78 |
-| trabalhista | 75 |
-| financeiro | 53 |
+| trabalhista | 77 |
+| financeiro | 55 |
 | **credencial (nunca exportar)** | 22 |
 | **sensível: saúde** | 19 |
 
@@ -32,7 +32,7 @@ Gerado a partir do banco de produção (catálogo do Postgres + comentários). *
 | Diretoria e ofícios | 11 | 8 | [dicionario/diretoria.md](dicionario/diretoria.md) | [er/diretoria.md](er/diretoria.md) |
 | Pessoal (RH da entidade) | 92 | 64 | [dicionario/pessoal.md](dicionario/pessoal.md) | [er/pessoal.md](er/pessoal.md) |
 | Saúde do trabalhador | 13 | 11 | [dicionario/saude.md](dicionario/saude.md) | [er/saude.md](er/saude.md) |
-| Jurídico | 10 | 9 | [dicionario/juridico.md](dicionario/juridico.md) | [er/juridico.md](er/juridico.md) |
+| Jurídico | 12 | 11 | [dicionario/juridico.md](dicionario/juridico.md) | [er/juridico.md](er/juridico.md) |
 | Financeiro | 33 | 24 | [dicionario/financeiro.md](dicionario/financeiro.md) | [er/financeiro.md](er/financeiro.md) |
 | Compras, fornecedores e contratos | 49 | 29 | [dicionario/compras.md](dicionario/compras.md) | [er/compras.md](er/compras.md) |
 | Institucional, diárias, viagens e patrimônio | 17 | 11 | [dicionario/institucional.md](dicionario/institucional.md) | [er/institucional.md](er/institucional.md) |

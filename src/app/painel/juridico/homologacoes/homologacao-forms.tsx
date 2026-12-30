@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { MOTIVOS_RESCISAO } from "@/lib/juridico-constantes"
+import { RESULTADOS } from "@/lib/juridico-homologacao"
 
 import {
   atualizarHomologacaoAction,
@@ -31,6 +32,10 @@ type ValoresIniciais = {
   trabalhador_nome: string | null
   trabalhador_cpf: string | null
   temParecer: boolean
+  resultado: string | null
+  ressalvas: string | null
+  data_pagamento: string | null
+  data_entrega_documentos: string | null
 }
 
 /** Campos partilhados entre criação e edição. */
@@ -47,6 +52,7 @@ function CamposHomologacao({
   const [naoFiliado, setNaoFiliado] = useState(
     inicial ? !inicial.filiadoInicial : false
   )
+  const [resultado, setResultado] = useState(inicial?.resultado ?? "")
 
   return (
     <div className="grid gap-4">
@@ -69,6 +75,15 @@ function CamposHomologacao({
             type="date"
             defaultValue={inicial?.data_demissao ?? ""}
           />
+          <p className="text-muted-foreground text-xs">Último dia do contrato. O prazo do pagamento conta daqui.</p>
+        </div>
+        <div className="grid content-start gap-1.5">
+          <Label htmlFor="data_pagamento">Verbas pagas em</Label>
+          <Input id="data_pagamento" name="data_pagamento" type="date" defaultValue={inicial?.data_pagamento ?? ""} />
+        </div>
+        <div className="grid content-start gap-1.5">
+          <Label htmlFor="data_entrega_documentos">Documentos entregues em</Label>
+          <Input id="data_entrega_documentos" name="data_entrega_documentos" type="date" defaultValue={inicial?.data_entrega_documentos ?? ""} />
         </div>
       </div>
 
@@ -162,6 +177,31 @@ function CamposHomologacao({
           </div>
         )}
       </fieldset>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="resultado">Resultado</Label>
+        <SelectNativo id="resultado" name="resultado" value={resultado} onChange={(e) => setResultado(e.target.value)}>
+          <option value="">Não informado</option>
+          {RESULTADOS.map((r) => (
+            <option key={r.valor} value={r.valor}>
+              {r.rotulo}
+            </option>
+          ))}
+        </SelectNativo>
+      </div>
+      {(resultado === "com_ressalvas" || resultado === "recusada") && (
+        <div className="grid gap-1.5">
+          <Label htmlFor="ressalvas">{resultado === "recusada" ? "Por que não foi homologada" : "Ressalvas *"}</Label>
+          <Textarea
+            id="ressalvas"
+            name="ressalvas"
+            rows={3}
+            maxLength={8000}
+            required={resultado === "com_ressalvas"}
+            defaultValue={inicial?.ressalvas ?? ""}
+          />
+        </div>
+      )}
 
       <div className="grid gap-1.5">
         <Label htmlFor="observacoes">Observações</Label>

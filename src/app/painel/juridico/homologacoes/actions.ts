@@ -16,6 +16,8 @@ import {
 import { anotarNoProntuario } from "@/lib/db/prontuario"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { motivoValido } from "@/lib/juridico-constantes"
+import { aplicarRegraAutomatica } from "@/lib/db/juridico-homologacao"
+import { resultadoValido } from "@/lib/juridico-homologacao"
 
 const CHAVES: [string, string[]] = [
   "juridico_homologacoes",
@@ -31,6 +33,7 @@ function dataISO(valor: string): string | null {
 }
 
 function revalidar(id?: string) {
+  revalidatePath("/painel/filiados/homologacoes")
   revalidatePath("/painel/juridico")
   revalidatePath("/painel/juridico/homologacoes")
   if (id) revalidatePath(`/painel/juridico/homologacoes/${id}`)
@@ -65,6 +68,11 @@ function lerDados(
     }
   }
 
+  const resultado = texto(formData, "resultado") || null
+  if (resultado && !resultadoValido(resultado)) return { erro: "Resultado inválido." }
+  const ressalvas = resultado === "com_ressalvas" || resultado === "recusada" ? texto(formData, "ressalvas").slice(0, 8000) || null : null
+  if (resultado === "com_ressalvas" && !ressalvas) return { erro: "Escreva quais foram as ressalvas." }
+
   return {
     dados: {
       data,
@@ -75,6 +83,10 @@ function lerDados(
       trabalhador_nome: trabalhadorNome,
       trabalhador_cpf: trabalhadorCpf,
       observacoes: texto(formData, "observacoes") || null,
+      resultado,
+      ressalvas,
+      data_pagamento: dataISO(texto(formData, "data_pagamento")),
+      data_entrega_documentos: dataISO(texto(formData, "data_entrega_documentos")),
     },
   }
 }
@@ -144,9 +156,10 @@ export async function criarHomologacaoAction(
   // A homologação já foi gravada: se o parecer não subiu, vai para a página
   // dela (com o aviso) em vez de voltar ao formulário — reenviar duplicaria.
   const up = await subirParecer(formData, criada.id!)
+  const regra = await aplicarRegraAutomatica(criada.id!, sessao.usuario.id)
   revalidar(criada.id)
   redirect(
-    `/painel/juridico/homologacoes/${criada.id}?${up.erro ? "parecer=falhou" : "salvo=1"}`
+    `/painel/juridico/homologacoes/${criada.id}?${up.erro ? "parecer=falhou" : "salvo=1"}${regra ? `&desfiliacao=${regra}` : ""}`
   )
 }
 
@@ -163,17 +176,25 @@ export async function atualizarHomologacaoAction(
   if (erro) return { erro }
 
   const antes = await obterHomologacao(id)
+  if (!antes) return { erro: "Homologação não encontrada." }
+  // A desfiliação já feita se apoia nestes três dados.
+  if (
+    antes.desfiliacao_situacao === "efetivada" &&
+    (antes.filiado_id !== dados!.filiado_id || antes.fonte_pg_id !== dados!.fonte_pg_id || antes.data_demissao !== dados!.data_demissao)
+  ) {
+    return { erro: "Esta homologação já encerrou um vínculo. Para trocar o trabalhador, o empregador ou a data da demissão, desfaça a desfiliação antes." }
+  }
   const atualizada = await atualizarHomologacao(id, dados!)
   if (atualizada.erro) return { erro: atualizada.erro }
   // Só quando o filiado passou a ser este (correção do trabalhador): quem já
   // tinha a nota não ganha outra a cada edição.
-  if (dados!.filiado_id && antes?.filiado_id !== dados!.filiado_id) {
+  if (dados!.filiado_id && antes.filiado_id !== dados!.filiado_id) {
     await anotarHomologacao(id, dados!, sessao.usuario.id, "ligada a este filiado")
   }
 
   const up = await subirParecer(formData, id)
-  if (up.erro) return { erro: up.erro }
-
+  const regra = await aplicarRegraAutomatica(id, sessao.usuario.id)
   revalidar(id)
-  redirect(`/painel/juridico/homologacoes/${id}?salvo=1`)
+  if (up.erro) return { erro: up.erro }
+  redirect(`/painel/juridico/homologacoes/${id}?salvo=1${regra ? `&desfiliacao=${regra}` : ""}`)
 }

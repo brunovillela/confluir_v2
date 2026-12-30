@@ -33,6 +33,7 @@ import { DIAS_AVISO_PRAZO, nivelSigilo, sigilosVisiveis, somarDias } from "@/lib
 import { podeAcessar, type Permissoes } from "@/lib/permissoes"
 import { separarPorResponsavel } from "@/lib/caixa-filas"
 import { filasAcompanhadas, lerResponsaveis } from "@/lib/db/caixa-responsaveis"
+import { contarPropostas } from "@/lib/db/juridico-homologacao"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { comLimiteDeLeitura, comTeto } from "@/lib/supabase/leitura-limitada"
 import { tenantAtual } from "@/lib/tenant"
@@ -562,6 +563,16 @@ async function todasAsPendencias(amb: AmbientePendencias): Promise<Pendencia[]> 
       href: "/painel/filiados/pedidos-portal",
       tabela: "filiacao_solicitacoes_portal",
       montar: (q) => head(q).eq("situacao", "pendente"),
+    })
+    // Rescisão homologada no Jurídico com o vínculo ainda aberto (30/12/2026).
+    fontes.push({
+      chave: "homologacao_desfiliacao",
+      titulo: "Desfiliações por homologação",
+      descricao: "Filiados com a rescisão homologada e o vínculo com a empresa ainda aberto",
+      href: "/painel/filiados/homologacoes",
+      tabela: "juridico_homologacoes",
+      montar: (q) => head(q),
+      contarCom: () => contarPropostas({ client, emp }).catch(() => null),
     })
   }
 

@@ -65,6 +65,7 @@ const ROTULOS_SEGMENTO: Record<string, string> = {
   recorrentes: "Recorrentes sem contrato",
   "plano-saude": "Plano de saúde",
   notificacoes: "Notificações",
+  homologacoes: "Homologações",
   "divergencias-votacao": "Divergências das votações",
 }
 

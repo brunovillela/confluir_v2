@@ -28,6 +28,18 @@ erDiagram
     uuid processo_id FK
     uuid autorizacao_registrada_por FK
   }
+  juridico_homologacao_irregularidades {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid homologacao_id FK
+    uuid registrada_por FK
+    uuid resolvida_por FK
+  }
+  juridico_homologacao_verbas {
+    uuid id PK
+    uuid emp_proprietaria_id FK
+    uuid homologacao_id FK
+  }
   juridico_homologacoes {
     uuid id PK
     uuid emp_proprietaria_id FK
@@ -35,6 +47,8 @@ erDiagram
     uuid fonte_pg_id FK
     uuid sindicato_id FK
     uuid registrado_por_id FK
+    uuid desfiliacao_vinculo_id FK
+    uuid desfiliacao_decidida_por FK
   }
   juridico_processo_documentos {
     uuid id PK
@@ -86,10 +100,16 @@ erDiagram
   juridico_encaminhamentos }o--o| usuarios : "responsavel_id"
   juridico_encaminhamentos }o--|| juridico_processos : "processo_id,emp_proprietaria_id"
   juridico_encaminhamentos }o--|| portal_atendimentos : "atendimento_id,emp_proprietaria_id"
+  juridico_homologacao_irregularidades }o--o| usuarios : "registrada_por"
+  juridico_homologacao_irregularidades }o--o| usuarios : "resolvida_por"
+  juridico_homologacao_irregularidades }o--|| juridico_homologacoes : "homologacao_id,emp_proprietaria_id"
+  juridico_homologacao_verbas }o--|| juridico_homologacoes : "homologacao_id,emp_proprietaria_id"
   juridico_homologacoes }o--o| empresa : "fonte_pg_id"
   juridico_homologacoes }o--o| empresa : "sindicato_id"
   juridico_homologacoes }o--o| filiacoes : "filiado_id"
+  juridico_homologacoes }o--o| usuarios : "desfiliacao_decidida_por"
   juridico_homologacoes }o--o| usuarios : "registrado_por_id"
+  juridico_homologacoes }o--|| filiacao_vinculos : "desfiliacao_vinculo_id,emp_proprietaria_id"
   juridico_processo_documentos }o--o| usuarios : "enviado_por"
   juridico_processo_documentos }o--|| juridico_processos : "processo_id,emp_proprietaria_id"
   juridico_processo_eventos }o--o| juridico_processo_publicacoes : "publicacao_id"

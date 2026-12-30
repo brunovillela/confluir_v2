@@ -59,6 +59,7 @@ const EXTRAS: Record<string, string> = {
   "/painel/filiados/receitas/controle": "/painel/ajuda/filiados/controle-envio",
   "/painel/filiados/duplicidades": "/painel/ajuda/filiados/duplicidades",
   "/painel/filiados/saude-cadastros/atualizar": "/painel/ajuda/filiados/atualizar-por-lista",
+  "/painel/filiados/homologacoes": "/painel/ajuda/filiados/perfil#desfiliacoes-por-homologacao",
   "/painel/filiados/termos": "/painel/ajuda/filiados/termos",
   "/painel/filiados/acompanhamento": "/painel/ajuda/filiados/acompanhamento",
   "/painel/representacao/filiacao-coletiva": "/painel/ajuda/representacao/filiacao-coletiva",

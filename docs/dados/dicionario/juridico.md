@@ -2,13 +2,15 @@
 
 # Jurídico
 
-10 tabelas. Diagrama: [er/juridico.md](../er/juridico.md).
+12 tabelas. Diagrama: [er/juridico.md](../er/juridico.md).
 
 | Tabela | Dado pessoal | Descrição |
 |---|---|---|
 | [juridico_configuracoes](#juridico_configuracoes) | — | Configuração do jurídico, uma linha por tenant: centro de custo padrão das ordens de reembolso. |
 | [juridico_encaminhamento_eventos](#juridico_encaminhamento_eventos) | trabalhista | Histórico do encaminhamento: o que o sistema fez, as anotações da equipe e os retornos do escritório. |
 | [juridico_encaminhamentos](#juridico_encaminhamentos) | identificação, trabalhista, **sensível: sindical** | Pessoas encaminhadas a escritórios de advocacia, com a autorização para compartilhar os dados e o desfecho. |
+| [juridico_homologacao_irregularidades](#juridico_homologacao_irregularidades) | trabalhista, financeiro | Irregularidades encontradas na rescisão e o que foi feito delas. |
+| [juridico_homologacao_verbas](#juridico_homologacao_verbas) | trabalhista, financeiro | Verbas da rescisão: o valor no termo e o valor devido apurado. |
 | [juridico_homologacoes](#juridico_homologacoes) | identificação, trabalhista, **sensível: sindical** | Homologações de rescisão acompanhadas pelo Jurídico, de filiados ou não filiados: data, demissão, motivo e parecer. Espelho de Jurídico - Ho… |
 | [juridico_processo_documentos](#juridico_processo_documentos) | identificação, trabalhista | Arquivos do processo (petições, sentenças, acordos). |
 | [juridico_processo_eventos](#juridico_processo_eventos) | trabalhista | Andamentos, audiências e prazos do processo, anotados pela equipe. |
@@ -32,8 +34,11 @@ Configuração do jurídico, uma linha por tenant: centro de custo padrão das o
 | `centro_custo_id` | uuid | sim |  | → centros_de_custo |  |  |
 | `created_at` | timestamp with time zone | sim | `now()` |  |  |  |
 | `emp_proprietaria_id` | uuid | não |  |  |  |  |
+| `homologacao_desfiliacao` | text | não | `'confirmacao'::text` |  | nenhum | O que a homologação de filiado faz com a filiação: desligada, confirmacao (propõe) ou automatica. |
 
 Únicas: `UNIQUE (bubble_id)`
+
+Checks: `juridico_configuracoes_homologacao_desfiliacao_check` `CHECK ((homologacao_desfiliacao = ANY (ARRAY['desligada'::text, 'confirmacao'::text, 'automatica'::text])))`
 
 Índices: `juridico_configuracoes_bubble_id_key`, `juridico_configuracoes_pkey`, `uq_juridico_configuracoes_emp`
 
@@ -116,6 +121,62 @@ Checks: `juridico_encaminhamentos_autorizado_check` `CHECK (((situacao = ANY (AR
 
 Índices: `juridico_encaminhamentos_atendimento_idx`, `juridico_encaminhamentos_autorizacao_token_key`, `juridico_encaminhamentos_emp_idx`, `juridico_encaminhamentos_empregador_idx`, `juridico_encaminhamentos_escritorio_idx`, `juridico_encaminhamentos_filiado_idx`, `juridico_encaminhamentos_id_emp_uidx`, `juridico_encaminhamentos_pkey`, `juridico_encaminhamentos_processo_idx`, `juridico_encaminhamentos_retorno_idx`
 
+## juridico_homologacao_irregularidades
+
+Irregularidades encontradas na rescisão e o que foi feito delas.
+
+- **LGPD:** trabalhista, financeiro · titulares: trabalhadores com rescisão homologada
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `homologacao_id` | uuid | não |  |  |  |  |
+| `tipo` | text | não |  |  | trabalhista | Chave da lista de irregularidades do sistema. |
+| `detalhe` | text | sim |  |  | trabalhista | Texto livre sobre a irregularidade. |
+| `valor_estimado` | numeric(14,2) | sim |  |  | financeiro | Quanto o trabalhador deixou de receber, estimado. |
+| `situacao` | text | não | `'aberta'::text` |  |  |  |
+| `valor_recuperado` | numeric(14,2) | sim |  |  | financeiro | Quanto foi pago depois. |
+| `resolucao` | text | sim |  |  | trabalhista | Como terminou. |
+| `resolvida_em` | date | sim |  |  |  |  |
+| `registrada_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem registrou. |
+| `resolvida_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem encerrou. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `homologacao_id, emp_proprietaria_id` → juridico_homologacoes
+
+Checks: `juridico_homologacao_irregularidades_situacao_check` `CHECK ((situacao = ANY (ARRAY['aberta'::text, 'resolvida'::text, 'sem_solucao'::text])))`; `juridico_homologacao_irregularidades_valores_check` `CHECK (((COALESCE(valor_estimado, (0)::numeric) >= (0)::numeric) AND (COALESCE(valor_recuperado, (0)::numeric) >= (0)::numeric)))`
+
+Índices: `juridico_homologacao_irregularidades_emp_idx`, `juridico_homologacao_irregularidades_homologacao_idx`, `juridico_homologacao_irregularidades_pkey`, `juridico_homologacao_irregularidades_registrada_idx`, `juridico_homologacao_irregularidades_resolvida_idx`
+
+## juridico_homologacao_verbas
+
+Verbas da rescisão: o valor no termo e o valor devido apurado.
+
+- **LGPD:** trabalhista, financeiro · titulares: trabalhadores com rescisão homologada
+- **RLS:** ligado · policies: `tenant_isolation`
+- **Triggers:** `set_emp_from_jwt` → `set_emp_from_jwt`
+
+| Coluna | Tipo | Nulo | Padrão | Referência | LGPD | Descrição |
+|---|---|---|---|---|---|---|
+| 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
+| `homologacao_id` | uuid | não |  |  |  |  |
+| `ordem` | integer | não | `0` |  |  |  |
+| `verba` | text | não |  |  | trabalhista | Chave da lista de verbas do sistema. |
+| `descricao` | text | sim |  |  | trabalhista | Complemento, obrigatório em "outra". |
+| `valor_termo` | numeric(14,2) | sim |  |  | financeiro | Valor que consta no termo de rescisão. |
+| `valor_devido` | numeric(14,2) | sim |  |  | financeiro | Valor que a entidade apurou como devido. |
+| `created_at` | timestamp with time zone | não | `now()` |  |  |  |
+
+Chaves estrangeiras compostas: `homologacao_id, emp_proprietaria_id` → juridico_homologacoes
+
+Checks: `juridico_homologacao_verbas_valores_check` `CHECK (((COALESCE(valor_termo, (0)::numeric) >= (0)::numeric) AND (COALESCE(valor_devido, (0)::numeric) >= (0)::numeric)))`
+
+Índices: `juridico_homologacao_verbas_emp_idx`, `juridico_homologacao_verbas_homologacao_idx`, `juridico_homologacao_verbas_pkey`
+
 ## juridico_homologacoes
 
 Homologações de rescisão acompanhadas pelo Jurídico, de filiados ou não filiados: data, demissão, motivo e parecer. Espelho de Jurídico - Homologações do Bubble.
@@ -128,7 +189,7 @@ Homologações de rescisão acompanhadas pelo Jurídico, de filiados ou não fil
 |---|---|---|---|---|---|---|
 | 🔑 `id` | uuid | não | `gen_random_uuid()` |  |  |  |
 | `bubble_id` | text | sim |  |  |  |  |
-| `emp_proprietaria_id` | uuid | sim | `'c763cb99-edfd-4840-8453-ed3fcb66d4a1'::uuid` | → empresa |  |  |
+| `emp_proprietaria_id` | uuid | não |  | → empresa |  |  |
 | `data` | date | sim |  |  |  |  |
 | `data_demissao` | date | sim |  |  | trabalhista |  |
 | `motivo` | text | sim |  |  | trabalhista |  |
@@ -143,10 +204,27 @@ Homologações de rescisão acompanhadas pelo Jurídico, de filiados ou não fil
 | `trabalhador_cpf` | text | sim |  |  | identificação | CPF (só dígitos) do trabalhador não-filiado. Idem: legado sem CPF. |
 | `observacoes` | text | sim |  |  | trabalhista |  |
 | `registrado_por_id` | uuid | sim |  | → usuarios |  | Usuário do painel que cadastrou a homologação. Nulo no legado. |
+| `resultado` | text | sim |  |  | trabalhista | homologada, com_ressalvas ou recusada; vazio = não informado (registros antigos). |
+| `ressalvas` | text | sim |  |  | trabalhista | O que foi ressalvado no termo ou, na recusada, por que não homologou. |
+| `data_pagamento` | date | sim |  |  | trabalhista | Dia em que as verbas foram pagas. |
+| `data_entrega_documentos` | date | sim |  |  | trabalhista | Dia em que os documentos da rescisão foram entregues. |
+| `desfiliacao_situacao` | text | sim |  |  | **sensível: sindical** | efetivada ou dispensada; vazio = ninguém decidiu. |
+| `desfiliacao_modo` | text | sim |  |  | nenhum | confirmacao (alguém confirmou) ou automatica (regra da entidade). |
+| `desfiliacao_vinculo_id` | uuid | sim |  |  | **sensível: sindical** | Vínculo encerrado por esta homologação. |
+| `desfiliacao_data` | date | sim |  |  | **sensível: sindical** | Data de desfiliação gravada no vínculo. |
+| `desfiliacao_obs` | text | sim |  |  | **sensível: sindical** | Por que a desfiliação foi dispensada, ou observação de quem confirmou. |
+| `desfiliacao_antes` | jsonb | sim |  |  | **sensível: sindical** | Como estavam o vínculo e a condição, para desfazer. |
+| `desfiliacao_decidida_em` | timestamp with time zone | sim |  |  | nenhum | Quando a desfiliação foi decidida. |
+| `desfiliacao_decidida_por` | uuid | sim |  | → usuarios (set null) | identificação | Quem decidiu (na automática, quem registrou a homologação). |
+| `desfiliacao_desfeita_em` | timestamp with time zone | sim |  |  | nenhum | Quando a desfiliação foi desfeita; com data, a regra automática não age de novo. |
+
+Chaves estrangeiras compostas: `desfiliacao_vinculo_id, emp_proprietaria_id` → filiacao_vinculos
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `juridico_homologacoes_bubble_id_key`, `juridico_homologacoes_data_idx`, `juridico_homologacoes_filiado_idx`, `juridico_homologacoes_fonte_idx`, `juridico_homologacoes_motivo_idx`, `juridico_homologacoes_pkey`
+Checks: `juridico_homologacoes_desfiliacao_check` `CHECK ((desfiliacao_situacao = ANY (ARRAY['efetivada'::text, 'dispensada'::text])))`; `juridico_homologacoes_desfiliacao_modo_check` `CHECK ((desfiliacao_modo = ANY (ARRAY['confirmacao'::text, 'automatica'::text])))`; `juridico_homologacoes_ressalvas_check` `CHECK (((resultado IS DISTINCT FROM 'com_ressalvas'::text) OR (ressalvas IS NOT NULL)))`; `juridico_homologacoes_resultado_check` `CHECK ((resultado = ANY (ARRAY['homologada'::text, 'com_ressalvas'::text, 'recusada'::text])))`
+
+Índices: `juridico_homologacoes_bubble_id_key`, `juridico_homologacoes_data_idx`, `juridico_homologacoes_desfiliacao_por_idx`, `juridico_homologacoes_desfiliacao_vinculo_idx`, `juridico_homologacoes_filiado_idx`, `juridico_homologacoes_fonte_idx`, `juridico_homologacoes_id_emp_uidx`, `juridico_homologacoes_motivo_idx`, `juridico_homologacoes_pkey`
 
 ## juridico_processo_documentos
 

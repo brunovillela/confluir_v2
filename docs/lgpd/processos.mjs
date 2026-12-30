@@ -144,7 +144,7 @@ export const PROCESSOS = [
     id: "P09",
     nome: "Jurídico",
     tabelas: /^juridico_/,
-    finalidade: "Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas. Inclui as publicações do Diário de Justiça Eletrônico Nacional, buscadas pelo número do processo, os andamentos, audiências e prazos anotados pela equipe e os documentos do processo. Inclui o encaminhamento de pessoas a escritórios de advocacia (`juridico_encaminhamentos`): quem, para qual escritório, o assunto, o relato, a autorização da pessoa e o resultado.",
+    finalidade: "Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas. Inclui as publicações do Diário de Justiça Eletrônico Nacional, buscadas pelo número do processo, os andamentos, audiências e prazos anotados pela equipe e os documentos do processo. Inclui o encaminhamento de pessoas a escritórios de advocacia (`juridico_encaminhamentos`): quem, para qual escritório, o assunto, o relato, a autorização da pessoa e o resultado. Nas homologações, registra as verbas, as irregularidades, as ressalvas e as datas do pagamento e, conforme a opção da entidade, propõe ou faz o encerramento do vínculo do filiado com a empresa.",
     titulares: "Filiados, dependentes (inclusive menores) e trabalhadores da base (inclusive não filiados nas homologações e nos encaminhamentos); partes e advogados citados nas publicações",
     baseLegal: [
       "Art. 7º, VI e art. 11, II, d: exercício regular de direitos em processo judicial ou administrativo.",

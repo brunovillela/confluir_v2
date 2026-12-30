@@ -23,7 +23,7 @@
 | P06 | [Representação, reuniões e agenda](#p06) | 9 | identificação, **sensível: filiação/posição sindical**, trabalhista | sim |
 | P07 | [Diretoria, mandatos e ofícios](#p07) | 8 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
 | P08 | [Saúde do trabalhador (CAT, atendimentos, CIPA)](#p08) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, trabalhista | sim |
-| P09 | [Jurídico](#p09) | 9 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
+| P09 | [Jurídico](#p09) | 11 | identificação, **sensível: filiação/posição sindical**, financeiro, trabalhista | sim |
 | P10 | [Pessoal: RH dos funcionários da entidade](#p10) | 65 | identificação, **sensível: saúde**, financeiro, trabalhista | sim |
 | P11 | [Financeiro, compras, fornecedores e contratos](#p11) | 40 | identificação, financeiro, trabalhista, credencial (segredo de acesso, nunca exportar) | sim |
 | P12 | [Institucional: custeios, viagens, linhas e patrimônio](#p12) | 11 | identificação, **sensível: filiação/posição sindical**, **sensível: saúde**, financeiro, trabalhista | sim |
@@ -396,7 +396,7 @@
 <a id="p09"></a>
 ## P09. Jurídico
 
-**Finalidade.** Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas. Inclui as publicações do Diário de Justiça Eletrônico Nacional, buscadas pelo número do processo, os andamentos, audiências e prazos anotados pela equipe e os documentos do processo. Inclui o encaminhamento de pessoas a escritórios de advocacia (`juridico_encaminhamentos`): quem, para qual escritório, o assunto, o relato, a autorização da pessoa e o resultado.
+**Finalidade.** Acompanhar processos judiciais e homologações de rescisão em favor dos representados e reembolsar custas. Inclui as publicações do Diário de Justiça Eletrônico Nacional, buscadas pelo número do processo, os andamentos, audiências e prazos anotados pela equipe e os documentos do processo. Inclui o encaminhamento de pessoas a escritórios de advocacia (`juridico_encaminhamentos`): quem, para qual escritório, o assunto, o relato, a autorização da pessoa e o resultado. Nas homologações, registra as verbas, as irregularidades, as ressalvas e as datas do pagamento e, conforme a opção da entidade, propõe ou faz o encerramento do vínculo do filiado com a empresa.
 
 **Titulares.** Filiados, dependentes (inclusive menores) e trabalhadores da base (inclusive não filiados nas homologações e nos encaminhamentos); partes e advogados citados nas publicações.
 
@@ -417,13 +417,15 @@
 
 **Medidas de segurança.** RLS por tenant; arquivos em bucket privado, com link que expira. A explicação por IA só sai a pedido, com os nomes das partes e dos advogados trocados por códigos e sem CPF, CNPJ, OAB, e-mail e telefone; nome citado só no corpo do texto não é reconhecido. Avisos levam só o número do processo. No encaminhamento, o banco recusa o envio sem autorização; o link expira em 7 dias, pede o CPF e bloqueia depois de 5 erros; mudar o que a pessoa leu derruba a autorização; os avisos à equipe não levam nome nem assunto.
 
-<details><summary>Tabelas (9) e colunas com dado pessoal</summary>
+<details><summary>Tabelas (11) e colunas com dado pessoal</summary>
 
 | Tabela | Categorias | Colunas com dado pessoal |
 |---|---|---|
 | [juridico_encaminhamento_eventos](../dados/dicionario/juridico.md#juridico_encaminhamento_eventos) | trabalhista | `texto` (identificacao), `registrado_por` (identificacao) |
 | [juridico_encaminhamentos](../dados/dicionario/juridico.md#juridico_encaminhamentos) | identificacao, sens. sindical, trabalhista | `pessoa_tipo` (sens. sindical), `filiado_id` (sens. sindical), `pessoa_nome` (identificacao), `pessoa_cpf` (identificacao), `pessoa_email` (identificacao), `pessoa_telefone` (identificacao), `parentesco` (identificacao), `escritorio_id` (nenhum), `empregador_id` (trabalhista), `area` (nenhum), `assunto` (trabalhista), `relato` (trabalhista), `desfecho` (trabalhista), `desfecho_obs` (trabalhista), `responsavel_id` (identificacao), `registrado_por` (identificacao), `autorizacao_token` (credencial), `autorizacao_texto` (identificacao), `autorizacao_registrada_por` (identificacao) |
-| [juridico_homologacoes](../dados/dicionario/juridico.md#juridico_homologacoes) | identificacao, sens. sindical, trabalhista | `data_demissao` (trabalhista), `motivo` (trabalhista), `parecer_url` (trabalhista), `trabalhador_nao_filiado` (identificacao), `filiado_id` (sens. sindical), `trabalhador_nome` (identificacao), `trabalhador_cpf` (identificacao), `observacoes` (trabalhista) |
+| [juridico_homologacao_irregularidades](../dados/dicionario/juridico.md#juridico_homologacao_irregularidades) | financeiro, trabalhista | `tipo` (trabalhista), `detalhe` (trabalhista), `valor_estimado` (financeiro), `valor_recuperado` (financeiro), `resolucao` (trabalhista), `registrada_por` (identificacao), `resolvida_por` (identificacao) |
+| [juridico_homologacao_verbas](../dados/dicionario/juridico.md#juridico_homologacao_verbas) | financeiro, trabalhista | `verba` (trabalhista), `descricao` (trabalhista), `valor_termo` (financeiro), `valor_devido` (financeiro) |
+| [juridico_homologacoes](../dados/dicionario/juridico.md#juridico_homologacoes) | identificacao, sens. sindical, trabalhista | `data_demissao` (trabalhista), `motivo` (trabalhista), `parecer_url` (trabalhista), `trabalhador_nao_filiado` (identificacao), `filiado_id` (sens. sindical), `trabalhador_nome` (identificacao), `trabalhador_cpf` (identificacao), `observacoes` (trabalhista), `resultado` (trabalhista), `ressalvas` (trabalhista), `data_pagamento` (trabalhista), `data_entrega_documentos` (trabalhista), `desfiliacao_situacao` (sens. sindical), `desfiliacao_modo` (nenhum), `desfiliacao_vinculo_id` (sens. sindical), `desfiliacao_data` (sens. sindical), `desfiliacao_obs` (sens. sindical), `desfiliacao_antes` (sens. sindical), `desfiliacao_decidida_em` (nenhum), `desfiliacao_decidida_por` (identificacao), `desfiliacao_desfeita_em` (nenhum) |
 | [juridico_processo_documentos](../dados/dicionario/juridico.md#juridico_processo_documentos) | identificacao, trabalhista | `nome` (identificacao), `enviado_por` (identificacao) |
 | [juridico_processo_eventos](../dados/dicionario/juridico.md#juridico_processo_eventos) | trabalhista | `titulo` (identificacao), `descricao` (identificacao), `local` (nenhum), `concluido_por` (identificacao), `registrado_por` (identificacao) |
 | [juridico_processo_publicacoes](../dados/dicionario/juridico.md#juridico_processo_publicacoes) | identificacao, trabalhista | `texto` (identificacao), `partes` (identificacao), `advogados` (identificacao), `explicacao` (trabalhista) |
@@ -433,7 +435,7 @@
 
 </details>
 
-<sub>Titulares registrados no banco para estas tabelas: advogados dos processos; dependentes; filiados; partes; partes dos processos; pessoas encaminhadas a escritórios; trabalhadores não filiados; usuários do sistema.</sub>
+<sub>Titulares registrados no banco para estas tabelas: advogados dos processos; dependentes; filiados; partes; partes dos processos; pessoas encaminhadas a escritórios; trabalhadores com rescisão homologada; trabalhadores não filiados; usuários do sistema.</sub>
 
 <a id="p10"></a>
 ## P10. Pessoal: RH dos funcionários da entidade
@@ -991,4 +993,4 @@ Até o desligamento, o Bubble ainda grava hospedagem, portal e anuênio, e guard
 
 ---
 
-Cobertura: 349 de 349 tabelas com dado pessoal atribuídas a 17 processos.
+Cobertura: 351 de 351 tabelas com dado pessoal atribuídas a 17 processos.

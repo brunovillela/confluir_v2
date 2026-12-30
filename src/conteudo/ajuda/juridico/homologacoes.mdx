@@ -1,6 +1,8 @@
 As **homologações** registram as rescisões de contrato de trabalho homologadas
-pelo sindicato, de **filiado** ou de **não-filiado**, com o parecer jurídico em
-PDF.
+pelo sindicato, de **filiado** ou de **não-filiado**: o resultado, as ressalvas,
+as verbas, as irregularidades, o prazo do pagamento e o parecer jurídico em PDF.
+Quando a pessoa é filiada, a homologação também pode encerrar o vínculo dela com
+a empresa.
 
 <RequerPermissao>Jurídico geral</RequerPermissao>, <RequerPermissao>Gestão jurídica</RequerPermissao> ou <RequerPermissao>Homologações</RequerPermissao>
 
@@ -20,7 +22,8 @@ filtrada.
   </Passo>
   <Passo titulo="Preencha as datas">
     **Data da homologação** é obrigatória. **Data da demissão** é opcional.
-    Use o calendário do campo ou digite a data completa.
+    Use o calendário do campo ou digite a data completa. Se souber, informe
+    também quando as verbas foram pagas e os documentos entregues.
   </Passo>
   <Passo titulo="Escolha o motivo e o empregador">
     Em **Motivo da rescisão** e **Empregador**, escolha na lista. Os dois podem
@@ -31,6 +34,11 @@ filtrada.
     menos três letras ou números do nome, CPF ou matrícula). Nome e CPF vêm da
     ficha. Para quem não é filiado, marque **Não-filiado** e preencha **Nome**
     (obrigatório) e **CPF** (opcional, só números).
+  </Passo>
+  <Passo titulo="Diga o resultado">
+    Em **Resultado**, escolha **Homologada sem ressalvas**, **Homologada com
+    ressalvas** ou **Não homologada**. Nas duas últimas abre um campo para
+    escrever as ressalvas ou o porquê.
   </Passo>
   <Passo titulo="Anote e anexe o parecer">
     Use **Observações** para pendências do acerto rescisório. Em **Parecer
@@ -46,12 +54,16 @@ Depois de salvar, a tela abre a página da homologação com a mensagem
 | Campo | Obrigatório | O que preencher |
 |---|---|---|
 | **Data da homologação** | Sim | Dia em que o sindicato homologou a rescisão |
-| **Data da demissão** | Não | Último dia do contrato, se você souber |
-| **Motivo da rescisão** | Não | Uma das cinco opções da tabela abaixo, ou **Não informado** |
+| **Data da demissão** | Não | Último dia do contrato. Dela saem o prazo do pagamento e a data da desfiliação |
+| **Verbas pagas em** | Não | Dia em que a empresa pagou a rescisão |
+| **Documentos entregues em** | Não | Dia em que a pessoa recebeu os documentos |
+| **Motivo da rescisão** | Não | Uma das oito opções da tabela abaixo, ou **Não informado** |
 | **Empregador** | Não | A fonte pagadora, da lista de empregadores cadastrados, ou **Não informado** |
 | **Trabalhador → Filiado** | Um dos dois | O filiado escolhido na busca |
 | **Trabalhador → Não-filiado: Nome** | Um dos dois | Nome completo de quem não é filiado |
 | **Trabalhador → Não-filiado: CPF** | Não | Só números. Quando preenchido, o sistema confere os dígitos |
+| **Resultado** | Não | Homologada sem ressalvas, com ressalvas ou não homologada |
+| **Ressalvas** | Com ressalvas | O que o trabalhador ressalvou no termo |
 | **Observações** | Não | Anotações sobre o acerto, pendências etc. |
 | **Parecer jurídico (PDF)** | Não | Só arquivo PDF |
 
@@ -64,6 +76,9 @@ Os motivos de rescisão são:
 | Acordo empregado e empregador |
 | Extinção antecipada de contrato por prazo determinado |
 | Extinção de contrato por prazo determinado |
+| Despedida por justa causa |
+| Rescisão indireta |
+| Falecimento do empregado |
 
 O empregador precisa estar cadastrado como fonte pagadora. Se ele não aparece
 na lista, peça o cadastro a quem cuida de
@@ -81,12 +96,76 @@ na lista, peça o cadastro a quem cuida de
 Clique na data, na primeira coluna da lista. A página mostra:
 
 - **no alto**, o nome do trabalhador e o selo **Filiado** ou **Não-filiado**;
-- **os dados**: Data da homologação, Data da demissão, Motivo da rescisão,
-  Empregador, CPF do trabalhador, Vínculo e Observações;
+- **os dados**: datas, motivo, empregador, CPF, vínculo, resultado, ressalvas e
+  observações, com o prazo do pagamento e os dias de atraso;
 - **o cartão Parecer jurídico**: o botão **Abrir parecer** ou, sem arquivo, o
   texto "Nenhum parecer anexado". Abaixo, quem registrou e as datas de cadastro
   e de atualização;
+- **o cartão Verbas rescisórias**;
+- **o cartão Irregularidades**;
+- **o cartão Filiação**, quando a pessoa é filiada;
 - **o cartão Editar homologação**, com o lápis.
+
+O botão **Encaminhar a um escritório** abre um
+[encaminhamento](/painel/ajuda/juridico/encaminhamentos) já preenchido com a
+pessoa, o empregador, as irregularidades em aberto e as ressalvas.
+
+## Prazo do pagamento
+
+A lei dá à empresa **dez dias a partir do término do contrato** para pagar as
+verbas e entregar os documentos (CLT, art. 477, § 6º). O sistema conta dez dias
+corridos depois da **Data da demissão** e compara com **Verbas pagas em** e
+**Documentos entregues em**. A conta não trata feriado, fim de semana nem aviso
+prévio: em caso de dúvida, vale a análise do advogado.
+
+## Verbas rescisórias
+
+No lápis do cartão, escolha cada verba e informe o valor que está **no termo** e
+o valor **devido** que vocês apuraram. Os dois são opcionais. A coluna
+**Faltou** é o devido menos o do termo. Quando a empresa pagou a mais numa
+verba, a sobra não reduz o que faltou em outra. **Salvar verbas** troca a lista
+inteira pela que está na tela.
+
+## Irregularidades
+
+Em **Registrar irregularidade**, escolha o tipo e, se der, o valor estimado e os
+detalhes. Ela fica **Em aberto** até alguém usar **Encerrar ou excluir** e
+dizer se a empresa corrigiu (com o valor recuperado) ou se terminou sem
+solução. Uma irregularidade encerrada pode ser reaberta.
+
+## Desfiliação a partir da homologação
+
+Cada entidade escolhe o que a homologação faz com a filiação. A opção fica em
+**Filiados → Desfiliações por homologação**, no cartão **O que a homologação faz
+com a filiação**, e pede <RequerPermissao>Gestão da filiação</RequerPermissao>.
+
+| Opção | O que acontece |
+|---|---|
+| **Não mexer na filiação** | A homologação fica só no Jurídico |
+| **Propor e esperar a confirmação** | Vira uma proposta. Nada muda no cadastro até alguém confirmar. É a opção de partida |
+| **Desfiliar ao salvar a homologação** | O vínculo é encerrado na hora. Os casos com dúvida continuam como proposta |
+
+As propostas ficam na mesma página e entram nas pendências de quem tem a Gestão
+da filiação. Só aparece quem tem vínculo aberto com a empresa da homologação. O
+sistema olha todos os cadastros com o mesmo CPF e ignora o vínculo que começou
+depois da demissão, porque a pessoa pode ter sido readmitida.
+
+Ao confirmar, o vínculo recebe a data, a saída da empresa e o motivo. Se não
+houver outro vínculo aberto, você escolhe se a pessoa passa a **Inativo** ou
+continua Ativo pagando direto à entidade. O sistema não manda aviso à pessoa.
+Na rescisão por falecimento, só o vínculo é encerrado: a condição se muda na
+ficha. Se a entidade usa o controle de descontos, a saída entra na lista de
+exclusões a comunicar à empresa.
+Se o vínculo deve continuar aberto, marque **O vínculo continua aberto** e diga
+por quê.
+
+A opção automática não age quando falta a data da demissão, quando a rescisão
+não foi homologada, quando há mais de um vínculo aberto com a empresa, quando a
+pessoa paga por Pix ou boleto, em caso de falecimento e nos registros vindos do
+sistema anterior.
+
+Para voltar atrás, use **Desfazer desfiliação** no cartão **Filiação** da
+homologação. Se o vínculo ou a condição mudou depois, a correção é pela ficha.
 
 ## Corrigir uma homologação
 
@@ -114,21 +193,23 @@ administra o sistema.
 |---|---|
 | Busca | Nome do trabalhador, empregador, motivo ou parte do CPF (pelo menos três dígitos) |
 | Ano | **Todos os anos** ou um dos anos que têm homologação |
-| Motivo | **Todos os motivos** ou um dos cinco motivos |
+| Motivo | **Todos os motivos** ou um dos oito motivos |
+| Situação | Com irregularidade em aberto, com ressalvas, não homologadas ou fora do prazo |
 | Vínculo | **Filiados e não-filiados**, **Somente filiados** ou **Somente não-filiados** |
 
 Clique em **Filtrar** para aplicar e em **Limpar** para voltar à lista
 completa. O número abaixo do título diz quantas homologações casam com os
 filtros. A lista mostra 30 por página.
 
-As colunas são Data, Trabalhador, CPF, Empregador, Motivo, Vínculo e Parecer
-("Sim" quando há PDF). Clique no título de Data, Trabalhador, Empregador ou
+As colunas são Data, Trabalhador, CPF, Empregador, Motivo, Vínculo, Resultado e
+Parecer ("Sim" quando há PDF). Clique no título de Data, Trabalhador, Empregador ou
 Motivo para ordenar; um segundo clique inverte a ordem.
 
 **Exportar CSV** baixa um arquivo que abre direto no Excel, com os filtros e a
 ordem da tela. As colunas são: Data da homologação, Data da demissão,
-Trabalhador, CPF, Vínculo, Empregador, Motivo, Parecer (Sim ou Não) e
-Observações. Cada exportação fica registrada na
+Trabalhador, CPF, Vínculo, Empregador, Motivo, Resultado, Ressalvas, Prazo do
+pagamento, Verbas pagas em, Documentos entregues em, Desfiliação, Parecer (Sim
+ou Não) e Observações. Cada exportação fica registrada na
 [Auditoria](/painel/ajuda/gestao/auditoria).
 
 <Aviso tipo="nota" titulo="A busca alcança todos os registros">

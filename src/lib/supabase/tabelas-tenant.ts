@@ -207,6 +207,8 @@ export const TABELAS_TENANT: ReadonlySet<string> = new Set([
   // supabase/juridico-configuracoes-tenant.sql (10/10)
   "juridico_configuracoes",
   "juridico_homologacoes",
+  "juridico_homologacao_verbas",
+  "juridico_homologacao_irregularidades",
   "juridico_processos",
   "juridico_processo_publicacoes",
   "juridico_processo_eventos",

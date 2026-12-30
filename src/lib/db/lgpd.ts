@@ -303,8 +303,8 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     .in("cpf", grafiasDoCpf(cpf))
     .not("filiacao_excluida", "is", true)
   const ids = (filiacoes ?? []).map((f) => String(f.id))
-  const [vinculos, telefones, enderecos, contatosEmergencia, dadosBancarios, pedidosConta, cupons, inscricoes, reembolsos, aceites, encaminhamentos] = await Promise.all([
-    porPessoa("filiacao_vinculos", ids, "id, fonte_pagadora_id, matricula, data_filiacao, data_desfiliacao, data_saida_demissao, regime, condicao"),
+  const [vinculos, telefones, enderecos, contatosEmergencia, dadosBancarios, pedidosConta, cupons, inscricoes, reembolsos, aceites, encaminhamentos, homologacoes] = await Promise.all([
+    porPessoa("filiacao_vinculos", ids, "id, fonte_pagadora_id, matricula, data_filiacao, data_desfiliacao, data_saida_demissao, desfiliacao_motivo, regime_trabalho, condicao_na_fonte"),
     porPessoa("telefones", ids, "numero, tipo, whatsapp, favorito"),
     porPessoa("enderecos", ids, "cep, logradouro, numero, complemento, bairro, cidade, estado, tipo_endereco"),
     porPessoa("filiacao_contatos_emergencia", ids, "nome, telefone, vinculo"),
@@ -316,6 +316,11 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     historicoAceites(cpf),
     // Só os da própria pessoa: o de dependente fica sob o titular, mas é de outra pessoa.
     porPessoa("juridico_encaminhamentos", ids, "pessoa_tipo, pessoa_email, pessoa_telefone, area, assunto, relato, situacao, desfecho, created_at, autorizado_em, encaminhado_em, encerrado_em"),
+    porPessoa(
+      "juridico_homologacoes",
+      ids,
+      "data, data_demissao, motivo, resultado, ressalvas, data_pagamento, data_entrega_documentos, observacoes, desfiliacao_data, juridico_homologacao_verbas(verba, descricao, valor_termo, valor_devido), juridico_homologacao_irregularidades(tipo, detalhe, valor_estimado, situacao, valor_recuperado, resolucao)"
+    ),
   ])
   return {
     geradoEm: new Date().toISOString(),
@@ -332,6 +337,7 @@ export async function dadosDoTitular(cpfBruto: string): Promise<Record<string, u
     reembolsos,
     aceites,
     encaminhamentosJuridicos: Array.isArray(encaminhamentos) ? (encaminhamentos as { pessoa_tipo: string }[]).filter((e) => e.pessoa_tipo === "filiado") : encaminhamentos,
+    homologacoes,
     observacao:
       "Os votos em assembleias são secretos e não são atribuíveis a você; só a participação fica registrada. Dados de saúde ocupacional podem ser pedidos à equipe de saúde.",
   }

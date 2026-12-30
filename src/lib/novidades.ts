@@ -64,6 +64,15 @@ export function porModulo(itens: ItemNovidade[]): { modulo: ModuloNovidade; text
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-30",
+    titulo: "Jurídico: homologação com verbas, irregularidades, ressalvas e prazo, ligada à desfiliação",
+    itens: [
+      { modulo: "Jurídico", texto: "Homologações: cada uma registra o resultado, as ressalvas, as verbas (no termo e devidas) e as irregularidades, com o valor recuperado. O sistema mostra o prazo de dez dias do pagamento e os dias de atraso." },
+      { modulo: "Jurídico", texto: "Homologações → Encaminhar a um escritório: abre o encaminhamento já preenchido com a pessoa, o empregador, as irregularidades em aberto e as ressalvas." },
+      { modulo: "Filiados", texto: "Desfiliações por homologação: reúne quem teve a rescisão homologada e ainda está com o vínculo aberto na empresa. A entidade escolhe se a homologação não mexe na filiação, propõe a desfiliação ou desfilia ao salvar. De partida, ela só propõe." },
+    ],
+  },
+  {
     id: "2026-12-29",
     titulo: "Documentos: políticas, manuais e procedimentos controlados, envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença",
     itens: [

@@ -1310,7 +1310,7 @@ Vínculos do filiado com cada fonte pagadora (empregador ou fundo de pensão): m
 
 Únicas: `UNIQUE (bubble_id)`
 
-Índices: `filiacao_vinculos_bubble_id_key`, `filiacao_vinculos_desfiliacao_motivo_idx`, `filiacao_vinculos_filiado_idx`, `filiacao_vinculos_fonte_idx`, `filiacao_vinculos_fonte_pg_matricula_busca_idx`, `filiacao_vinculos_matricula_busca_idx`, `filiacao_vinculos_pkey`, `filiacao_vinculos_reconstruido_idx`, `idx_filiacao_vinculos_condicao_fonte`
+Índices: `filiacao_vinculos_bubble_id_key`, `filiacao_vinculos_desfiliacao_motivo_idx`, `filiacao_vinculos_filiado_idx`, `filiacao_vinculos_fonte_idx`, `filiacao_vinculos_fonte_pg_matricula_busca_idx`, `filiacao_vinculos_id_emp_uidx`, `filiacao_vinculos_matricula_busca_idx`, `filiacao_vinculos_pkey`, `filiacao_vinculos_reconstruido_idx`, `idx_filiacao_vinculos_condicao_fonte`
 
 ## filiacoes
 

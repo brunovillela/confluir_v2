@@ -598,6 +598,14 @@ export default async function FiliadosPage({
         )}
         {podeRegistrar && (
           <CartaoArea
+            titulo="Desfiliações por homologação"
+            descricao="Rescisões homologadas de quem ainda tem o vínculo aberto na empresa"
+            href="/painel/filiados/homologacoes"
+            icone={UserRoundMinus}
+          />
+        )}
+        {podeRegistrar && (
+          <CartaoArea
             titulo="Filiações coletivas"
             descricao="Processos deliberados em assembleia e prazos de desistência"
             href="/painel/filiados/coletivas"

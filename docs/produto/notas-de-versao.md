@@ -4,6 +4,17 @@
 
 O que mudou para quem usa o Confluir, da entrega mais recente para a mais antiga, separado por módulo. É o mesmo conteúdo do aviso "O que há de novo" dentro do sistema. O detalhe técnico de cada entrega está no histórico do git; as decisões de arquitetura, em [`docs/arquitetura/adr/`](../arquitetura/adr/LEIA-ME.md).
 
+## 30/12/2026 — Jurídico: homologação com verbas, irregularidades, ressalvas e prazo, ligada à desfiliação
+
+### Filiados
+
+- Desfiliações por homologação: reúne quem teve a rescisão homologada e ainda está com o vínculo aberto na empresa. A entidade escolhe se a homologação não mexe na filiação, propõe a desfiliação ou desfilia ao salvar. De partida, ela só propõe.
+
+### Jurídico
+
+- Homologações: cada uma registra o resultado, as ressalvas, as verbas (no termo e devidas) e as irregularidades, com o valor recuperado. O sistema mostra o prazo de dez dias do pagamento e os dias de atraso.
+- Homologações → Encaminhar a um escritório: abre o encaminhamento já preenchido com a pessoa, o empregador, as irregularidades em aberto e as ressalvas.
+
 ## 29/12/2026 — Documentos: políticas, manuais e procedimentos controlados, envio de vários arquivos e prazo de guarda; Treinamentos: turmas com ficha de presença
 
 ### Geral

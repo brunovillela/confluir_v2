@@ -7,7 +7,7 @@
  */
 
 /**
- * Motivos de rescisão homologados. Os seis primeiros vêm dos dados migrados
+ * Motivos de rescisão homologados. Os cinco primeiros vêm dos dados migrados
  * do Bubble (grafias exatas — não alterar, senão o legado deixa de casar nos
  * filtros). Um registro pode não ter motivo (10 legados vieram nulos).
  */
@@ -17,6 +17,9 @@ export const MOTIVOS_RESCISAO = [
   "Acordo empregado e empregador",
   "Extinção antecipada de contrato por prazo determinado",
   "Extinção de contrato por prazo determinado",
+  "Despedida por justa causa",
+  "Rescisão indireta",
+  "Falecimento do empregado",
 ] as const
 
 export type MotivoRescisao = (typeof MOTIVOS_RESCISAO)[number]

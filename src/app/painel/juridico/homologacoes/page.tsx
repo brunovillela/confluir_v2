@@ -49,6 +49,8 @@ import { Input } from "@/components/ui/input"
 import { EstadoVazio } from "@/components/estado-vazio"
 import { CabecalhoPagina } from "@/components/cabecalho-pagina"
 import { NomeFiliado, podeAbrirCadastro } from "@/components/nome-filiado"
+import { contarPropostas } from "@/lib/db/juridico-homologacao"
+import { FILTROS_SITUACAO, filtroSituacaoValido, rotuloResultado } from "@/lib/juridico-homologacao"
 
 export const metadata: Metadata = { title: "Homologações — Confluir" }
 
@@ -79,18 +81,20 @@ export default async function HomologacoesPage({
     motivo: motivoValido(p.motivo ?? "") ? p.motivo : "",
     filiacao: filtroFiliacaoValido(filiacaoBruta) ? filiacaoBruta : "todos",
     fonteId: p.fonte ?? "",
+    situacao: filtroSituacaoValido(p.situacao ?? "") ? p.situacao : "",
   }
 
   // Busca, ordenação e paginação no banco: a lista não para em 1.000.
-  const [{ linhas, total, totalPaginas, pagina: paginaAtual, disponivel }, fontes, anos] = await Promise.all([
+  const [{ linhas, total, totalPaginas, pagina: paginaAtual, disponivel }, fontes, anos, propostas] = await Promise.all([
     listarHomologacoes({ filtros, ordem, dir: direcao, pagina: { pagina, porPagina } }),
     listarFontesPagadoras(),
     anosDasHomologacoes(),
+    contarPropostas(),
   ])
   const fonteSelecionada = fontes.find((f) => f.id === filtros.fonteId)
 
   const temFiltro =
-    Boolean(filtros.busca || filtros.ano || filtros.motivo || filtros.fonteId) ||
+    Boolean(filtros.busca || filtros.ano || filtros.motivo || filtros.fonteId || filtros.situacao) ||
     filtros.filiacao !== "todos"
 
   // Preserva filtros ao ordenar; ordem/dir/página são recalculados.
@@ -145,6 +149,20 @@ export default async function HomologacoesPage({
           <AlertDescription>
             {/* Falta supabase/juridico.sql. */}
             As homologações ainda não estão ativadas nesta instalação. Avise o suporte do Confluir.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {propostas > 0 && (
+        <Alert>
+          <AlertDescription>
+            {propostas === 1 ? "Uma homologação de filiado espera" : `${propostas} homologações de filiados esperam`} decisão da Filiação sobre o vínculo com a empresa, que
+            continua aberto.{" "}
+            {sessao.permissoes.filiacao_gestao === true && (
+              <Link href="/painel/filiados/homologacoes" className="font-medium underline">
+                Ver as propostas
+              </Link>
+            )}
           </AlertDescription>
         </Alert>
       )}
@@ -214,6 +232,14 @@ export default async function HomologacoesPage({
                   </option>
                 ))}
               </SelectNativo>
+              <SelectNativo name="situacao" defaultValue={filtros.situacao} className="w-auto max-w-52 truncate" aria-label="Situação">
+                <option value="">Todas as situações</option>
+                {FILTROS_SITUACAO.map((f) => (
+                  <option key={f.valor} value={f.valor}>
+                    {f.rotulo}
+                  </option>
+                ))}
+              </SelectNativo>
 
               <Button type="submit" variant="outline" size="sm">
                 <Filter />
@@ -264,6 +290,7 @@ export default async function HomologacoesPage({
                       <Coluna chave="empregador" ordem={ordem} dir={direcao} href={linkOrdem} />
                       <Coluna chave="motivo" ordem={ordem} dir={direcao} href={linkOrdem} />
                       <TableHead>Vínculo</TableHead>
+                      <TableHead>Resultado</TableHead>
                       <TableHead>Parecer</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -305,6 +332,13 @@ export default async function HomologacoesPage({
                             <Badge variant="secondary">Filiado</Badge>
                           ) : (
                             <Badge variant="outline">Não-filiado</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {h.resultado ? (
+                            <Badge variant={h.resultado === "homologada" ? "secondary" : "outline"}>{rotuloResultado(h.resultado)}</Badge>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">—</span>
                           )}
                         </TableCell>
                         <TableCell>
